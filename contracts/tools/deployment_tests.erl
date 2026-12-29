@@ -8,7 +8,6 @@
 %% posted, posted, or `hidden`: posted where this node can't see it until reveal/0.
 chain(Sources) ->
     #{source => fun(Name) -> maps:get(Name, Sources) end,
-      details => fun(_, _) -> #{<<"compiler">> => <<"9">>} end,
       build => fun build/1,
       submit => fun submit/1,
       expired => fun(TTL) -> get(height) > TTL end,
@@ -19,7 +18,8 @@ build(Op) ->
     N = get(built) + 1,
     put(built, N),
     Tx = {N, length(get(sent)) + 1, Op},  % the next nonce, as far as this node knows
-    {hash(Tx), Tx, get(height) + 20}.
+    Details = case Op of {create, _, _} -> #{<<"compiler">> => get(compiler)}; _ -> #{} end,
+    {hash(Tx), Tx, get(height) + 20, Details}.
 
 hash({N, _, _}) -> <<"th_", (integer_to_binary(N))/binary>>.
 
@@ -48,7 +48,7 @@ reveal() -> mine(get(hidden)).
 
 fresh() ->
     [put(K, V) || {K, V} <- [{built, 0}, {height, 0}, {mined, #{}}, {sent, []}, {saved, #{}},
-                             {stop, none}, {revert, none}]].
+                             {stop, none}, {revert, none}, {compiler, <<"9">>}]].
 
 sources() -> #{<<"platform">> => <<"p1">>, <<"quote-request">> => <<"q1">>, <<"shipment-escrow">> => <<"e1">>}.
 
@@ -141,6 +141,29 @@ changed_platform_is_refused_test() ->
     M = deployed(),
     ?assertThrow({fail, _}, deployment:run(chain((sources())#{<<"platform">> := <<"p2">>}), M)),
     ?assertEqual(?ALL, sent()).
+
+%% The first run's Platform may be on the chain although the manifest doesn't know it yet.
+changed_platform_is_refused_mid_deployment_test() ->
+    [begin
+         fresh(),
+         put(stop, {1, When}),
+         ?assertThrow(stopped, deployment:run(chain(sources()), #{})),
+         put(stop, none),
+         ?assertThrow({fail, _}, deployment:run(chain((sources())#{<<"platform">> := <<"p2">>}), get(saved))),
+         ?assertEqual(1, get(built))
+     end || When <- [before_post, after_post, hidden]].
+
+%% A resumed run may use other tools: the manifest must describe the build that was sent.
+resumed_run_records_the_original_build_test() ->
+    [begin
+         fresh(),
+         put(stop, {2, When}),
+         ?assertThrow(stopped, deployment:run(chain(sources()), #{})),
+         put(stop, none), put(compiler, <<"10">>), put(height, Height),
+         M = deployment:run(chain(sources()), get(saved)),
+         ?assertEqual({When, Height, Compiler}, {When, Height, maps:get(<<"compiler">>, contract(<<"quote-request">>, M))})
+     end || {When, Height, Compiler} <- [{before_post, 0, <<"9">>}, {after_post, 0, <<"9">>},
+                                         {before_post, 21, <<"10">>}]].
 
 %% A node that doesn't know a finished step, a contract or a vote, must not trigger another.
 unknown_deployment_is_refused_test() ->

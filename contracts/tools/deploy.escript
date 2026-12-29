@@ -70,12 +70,13 @@ create_keys(File) ->
 
 chain(Keys, Network, ManifestFile) ->
     #{source => fun(Name) -> sha256(platform_ops:source(Name)) end,
-      details => fun details/2,
       build => fun(Op) ->
                    io:format("~ts~n", [describe(Op)]),
-                   platform_ops:sign(signer(Op, Keys), Network, fun(Address, Nonce, TTL) ->
-                       unsigned(Op, Address, Nonce, TTL, Keys)
-                   end)
+                   {Hash, Signed, TTL} =
+                       platform_ops:sign(signer(Op, Keys), Network, fun(Address, Nonce, Until) ->
+                           unsigned(Op, Address, Nonce, Until, Keys)
+                       end),
+                   {Hash, Signed, TTL, details(Op)}
                end,
       submit => fun chain_tx:submit/1,
       expired => fun chain_tx:expired/1,
@@ -132,9 +133,10 @@ in_use(#{<<"contracts">> := #{<<"platform">> := #{<<"address">> := Platform}}}, 
         Unexpected -> abort("the platform should have refused a test request with BAD_QUORUM, but: ~p", [Unexpected])
     end.
 
-details(Name, Platform) ->
+details({create, Name, Platform}) ->
     #{byte_code := Bytecode, compiler_version := Version} = platform_ops:compile(Name, Platform),
-    #{<<"compiler">> => iolist_to_binary(["sophia ", Version]), <<"bytecode_sha256">> => sha256(Bytecode)}.
+    #{<<"compiler">> => iolist_to_binary(["sophia ", Version]), <<"bytecode_sha256">> => sha256(Bytecode)};
+details(_) -> #{}.
 
 sha256(Bin) -> binary:encode_hex(crypto:hash(sha256, Bin), lowercase).
 

@@ -6,9 +6,9 @@
 %% Everything that touches a chain comes in as functions, so the steps are tested without one
 %% (deployment_tests.erl):
 %%   source(Name)             the SHA-256 of a contract's source
-%%   details(Name, Platform)  what else to record about its build (compiler, bytecode hash)
-%%   build(Op)                {TxHash, Signed, TTL} for {create, Name, Platform | none},
+%%   build(Op)                {TxHash, Signed, TTL, Details} for {create, Name, Platform | none},
 %%                            {propose, Name, Platform, Template} or {approve, Id, Platform}
+%%                            Details is what to record about the build (compiler, bytecode)
 %%   submit(Signed)           posts it and waits until it's mined
 %%   expired(TTL)             whether a transaction with this TTL can no longer be mined
 %%   find(TxHash)             a mined transaction's result, as #{ok, contract, value, height, reason},
@@ -31,7 +31,7 @@ address(Name, Manifest) -> maps:get(<<"address">>, entry([<<"contracts">>, Name]
 %% A platform is never replaced here: its live escrows would be left on the old one, and every
 %% service follows its address. A changed template is deployed and voted in again; escrows
 %% already booked keep the code they started with (ADR 0011).
-create(Name, Platform, Chain = #{source := Source, details := Details}, Manifest) ->
+create(Name, Platform, Chain = #{source := Source}, Manifest) ->
     Path = [<<"contracts">>, Name],
     Sha = Source(Name),
     Wanted = case Platform of
@@ -40,13 +40,14 @@ create(Name, Platform, Chain = #{source := Source, details := Details}, Manifest
              end,
     Old = entry(Path, Manifest),
     Same = maps:with(maps:keys(Wanted), Old) =:= Wanted,
-    Name =:= <<"platform">> andalso is_map_key(<<"address">>, Old) andalso not Same
-        andalso fail("platform.aes has changed since it was deployed. A new platform needs new templates and "
+    %% Even an unfinished one: its transaction may be mined already, or still could be.
+    Name =:= <<"platform">> andalso is_map_key(<<"tx">>, Old) andalso not Same
+        andalso fail("platform.aes has changed since this deployment started. A new platform needs new templates and "
                      "leaves its open escrows behind, so it's a separate decision (deploy runbook)", []),
     Start = case Same of true -> Old; false -> Wanted end,
     {Entry, Result} = transaction(Path, <<"tx">>, {create, Name, Platform}, Start, Chain, Manifest),
     Done = Entry#{<<"address">> => maps:get(contract, Result), <<"height">> => maps:get(height, Result)},
-    keep(Path, maps:merge(Details(Name, Platform), Done), Chain, Manifest).
+    keep(Path, Done, Chain, Manifest).
 
 vote(Name, Platform, Chain, Manifest) ->
     Path = [<<"votes">>, Name],
@@ -94,8 +95,8 @@ send(Path, Key, Op, Entry, Chain = #{build := Build, submit := Submit}, Manifest
             Submit(Signed),
             {maps:get(Key, Entry), Entry};
         false ->
-            {Hash, Signed, TTL} = Build(Op),
-            Sent = Entry#{Key => Hash, <<"pending">> => #{<<"tx">> => Hash, <<"signed">> => Signed, <<"ttl">> => TTL}},
+            {Hash, Signed, TTL, Details} = Build(Op),
+            Sent = (maps:merge(Entry, Details))#{Key => Hash, <<"pending">> => #{<<"tx">> => Hash, <<"signed">> => Signed, <<"ttl">> => TTL}},
             keep(Path, Sent, Chain, Manifest),
             Submit(Signed),
             {Hash, Sent}
