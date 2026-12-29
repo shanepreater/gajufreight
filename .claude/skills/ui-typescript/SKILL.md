@@ -13,6 +13,10 @@ You own `apps/dashboard` and the TypeScript in `packages/`. Read [docs/hld.md](.
 - **Chain is truth, API is a cache.** Show where data came from: *pending* (in a microblock, ~3 s) vs *final* (two keyblocks, ~3–4 min). Never show a payout as done until it's final.
 - **Contract errors are part of the API.** Map `UPPER_SNAKE` error strings (`ONLY_SHIPPER`, `BAD_STATE`, …) to clear messages in one place.
 
+## Stack
+
+React and Vite, as a static app with no server code ([ADR 0023](../../../docs/adr/0023-ui-framework.md), which lists the libraries). Use the browser's own dialogs and popovers. Never load anything from a CDN.
+
 ## Screens
 
 Build from the approved journeys and wireframes in `docs/ux/` and `docs/wireframes/`, owned by the `ux-designer` skill. Its wireframe rules and accessibility checklist are requirements here, not suggestions.
