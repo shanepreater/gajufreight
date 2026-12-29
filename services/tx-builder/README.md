@@ -24,7 +24,7 @@ TX_BUILDER_CONTRACTS=contracts/build/testnet services/tx-builder/run.sh
 | Request | Body | Returns |
 | :--- | :--- | :--- |
 | `GET /health` | — | `status`, loaded `contracts` |
-| `POST /calls` | `contract`, `contract_name`, `function`, `args` (Sophia literals), `caller`; optional `amount`, `nonce`, `ttl`, `gas`, `dry_run` | `tx` (unsigned `tx_…`), `nonce` (from mined state), `ttl`, `dry_run_gas`, `fee_estimate` (puck) |
+| `POST /calls` | `contract`, `contract_name`, `function`, `args` (Sophia literals), `caller`; optional `amount`, `nonce`, `ttl`, `gas`, `dry_run` | `tx` (unsigned `tx_…`), `nonce` (from mined state), `ttl`, `dry_run_gas`, `fee_estimate` (puck), `returned`, `refusal` |
 | `POST /calls/decode` | `contract_name`, `call_data` (`cb_…`, as the node returns it) | `{function, args}`, the arguments by name: records as objects, `None` as `null` |
 | `POST /creates` | `contract_name`, `args`, `caller`; optional as above | as above |
 | `POST /signed/check` | `unsigned`, `signed` (`tx_…`), `signer`, `network_id` | `{valid: true, tx_hash}`, or `{valid: false, reason}`: `MALFORMED`, `TX_CHANGED` or `BAD_SIGNATURE`. The relay submits nothing this refuses |
@@ -32,6 +32,8 @@ TX_BUILDER_CONTRACTS=contracts/build/testnet services/tx-builder/run.sh
 | `POST /events/decode` | `contract_name`, `log` (as the node returns it) | `[{event, address, fields}]` |
 
 A missing field, a field of the wrong type or an unknown contract is a 400 with the reason.
+
+**The dry run** also says what would happen. `refusal` is why the call would fail: the contract's error code (`NOT_INVITED`), or the node's words (`insufficient_funds`). `returned` is the value the call returns, records by field name, so a read-only entrypoint is read by building a call to it and never signing it. Both are null if the node gave no usable answer.
 
 **Fee estimate:** `(dry-run gas + fixed charge) × gas price`. A dry run reports execution gas only (E18), and the fixed charge grows slightly with transaction size, so the estimate runs about 1% low for larger calls (a booking: 1.989 × 10¹⁴ puck estimated, 2.013 × 10¹⁴ measured). A create's charge is instead the base plus its size in code and source: for the 4.4 KB escrow with 7.4 KB of source that's about 223,700 gas, which matches the 2.23 × 10¹⁴ puck E14 measured.
 

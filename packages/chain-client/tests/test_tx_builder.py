@@ -1,6 +1,6 @@
 import json
 import os
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 
 import httpx2
 import pytest
@@ -65,6 +65,27 @@ def test_builds_a_create_with_a_fixed_nonce_and_ttl() -> None:
     assert tx.fee_estimate is None
     assert seen[0]["nonce"] == 4
     assert seen[0]["ttl"] == 100
+
+
+def test_a_dry_run_says_what_would_happen() -> None:
+    answers: Iterator[dict[str, object]] = iter(
+        [{"refusal": "NOT_INVITED", "returned": None}, {"returned": {"fee_bps": 100}}]
+    )
+    with answering(
+        lambda _: httpx2.Response(200, json={**UNSIGNED, **next(answers)})
+    ) as client:
+        refused, read = (
+            client.build_call(
+                contract="ct_1",
+                contract_name="quote-request",
+                function=function,
+                args=[],
+                caller="ak_1",
+            )
+            for function in ("withdraw", "fees")
+        )
+    assert (refused.refusal, refused.returned) == ("NOT_INVITED", None)
+    assert (read.refusal, read.returned) == (None, {"fee_bps": 100})
 
 
 @pytest.mark.parametrize("build", ["build_call", "build_create"])

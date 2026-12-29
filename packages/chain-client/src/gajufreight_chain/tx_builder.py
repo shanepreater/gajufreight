@@ -25,9 +25,13 @@ class UnsignedTx(BaseModel):
     """An unsigned transaction and what signing it will cost.
 
     ``fee_estimate`` (puck) is dry-run gas plus the charge a call or a create carries
-    beyond it (spike E18), times the gas price; it is ``None`` when the dry run failed
-    (e.g. the caller's account doesn't exist yet). It runs about 1% low for large calls,
-    whose fixed charge is a little higher.
+    beyond it (spike E18), times the gas price; it is ``None`` when there was no dry run
+    to measure (e.g. the caller's account doesn't exist yet). It runs about 1% low for
+    large calls, whose fixed charge is a little higher.
+
+    ``refusal`` is why the dry run failed, so it isn't worth signing: the contract's own
+    error code, or the node's words. ``returned`` is what the call returned, by name, so
+    a read-only entrypoint is read by building a call to it and never signing it.
     """
 
     model_config = ConfigDict(frozen=True)
@@ -37,6 +41,8 @@ class UnsignedTx(BaseModel):
     ttl: int
     dry_run_gas: int | None
     fee_estimate: int | None
+    refusal: str | None = None
+    returned: object = None
 
 
 class SignedCheck(BaseModel):

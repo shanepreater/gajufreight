@@ -32,6 +32,8 @@ tx_builder_test_() ->
       fun http_rejects_bad_requests/0,
       fun http_names_missing_or_mistyped_fields/0,
       fun creates_and_calls_carry_different_charges/0,
+      fun a_dry_run_reports_what_the_call_would_do/0,
+      fun a_dry_run_reports_why_a_call_would_be_refused/0,
       fun the_app_restarts_on_the_same_port/0]}.
 
 book_args() ->
@@ -186,6 +188,43 @@ strings_that_are_not_text_are_shown_as_hex() ->
     ?assertEqual({ok, #{function => <<"fingerprint">>,
                         args => #{<<"t">> => #{<<"price">> => 1, <<"location">> => <<"#fffe">>}}}},
                  tx_builder_fate:decode_call(<<"probe-escrow">>, gmser_api_encoder:encode(contract_bytearray, Data))).
+
+%% Answers recorded from testnet (2026-12-29), for the fields we read.
+dry_run(Type, Value) ->
+    {ok, #{"results" => [#{"call_obj" => #{"gas_used" => 2042, "return_type" => Type,
+                                           "return_value" => Value},
+                           "result" => "ok"}]}}.
+
+a_dry_run_reports_what_the_call_would_do() ->
+    Outcome = fun(Type, Value) -> tx_builder_calls:outcome(dry_run("ok", Value), Type) end,
+    %% QuoteRequest.fees() of a real quote.
+    Names = ["fee_bps", "min_fee", "bond_bps", "confirm_window", "arbiter_fee_bps",
+             "min_arbiter_fee", "deposit_window"],
+    Fees = {record, [{N, integer} || N <- Names] ++ [{"treasury", address}]},
+    #{dry_run_gas := 2042, refusal := null, returned := Returned} =
+        Outcome(Fees, "cb_i28kb4gN4Lazp2P/wABvggGgb4GIb4gN4Lazp2P/wG+CBWCfAKBuQz2z4LY+JRaXymbtbT55s1zaJGukNJqhoB16lpB1abkkqz8="),
+    ?assertMatch(#{<<"fee_bps">> := 100, <<"min_fee">> := 1000000000000000000,
+                   <<"bond_bps">> := 0, <<"treasury">> := <<"ak_", _/binary>>}, Returned),
+    %% agreement() before there is one: None.
+    Option = {variant, [{"None", []}, {"Some", [integer]}]},
+    ?assertMatch(#{refusal := null, returned := null}, Outcome(Option, "cb_r4IAAQA/aHG2bw==")),
+    %% A value we can't show never stops the transaction being built.
+    ?assertMatch(#{dry_run_gas := 2042, refusal := null, returned := null}, Outcome(void, "cb_junk")).
+
+a_dry_run_reports_why_a_call_would_be_refused() ->
+    Refusal = fun(Answer) -> maps:with([dry_run_gas, refusal, returned], tx_builder_calls:outcome(Answer, integer)) end,
+    ?assertEqual(#{dry_run_gas => 2042, refusal => <<"NOT_INVITED">>, returned => null},
+                 Refusal(dry_run("revert", "cb_LU5PVF9JTlZJVEVE7dOw3A=="))),
+    ?assertEqual(#{dry_run_gas => 2042, refusal => <<"Function with hash <<65,15,204,157>> is not payable">>,
+                   returned => null},
+                 Refusal(dry_run("error", "cb_RnVuY3Rpb24gd2l0aCBoYXNoIDw8NjUsMTUsMjA0LDE1Nz4+IGlzIG5vdCBwYXlhYmxlBvk6Nw=="))),
+    ?assertEqual(#{dry_run_gas => null, refusal => <<"insufficient_funds">>, returned => null},
+                 Refusal({ok, #{"results" => [#{"reason" => "Internal error:\n  insufficient_funds\n",
+                                                "result" => "error"}]}})),
+    %% Refused, even if the reason can't be read.
+    ?assertMatch(#{refusal := <<"reverted">>}, Refusal(dry_run("revert", "cb_junk"))),
+    %% No answer isn't a refusal.
+    ?assertEqual(#{dry_run_gas => null, refusal => null, returned => null}, Refusal({error, timeout})).
 
 unknown_names_are_errors() ->
     ?assertEqual({error, {unknown_contract, <<"nope">>}}, tx_builder_contracts:get(<<"nope">>)),

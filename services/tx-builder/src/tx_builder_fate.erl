@@ -6,7 +6,7 @@
 %%% hash blake2b((manifest, consignee)) is formed.
 -module(tx_builder_fate).
 
--export([hash/1, decode_events/2, decode_call/2, topic/1]).
+-export([hash/1, decode_events/2, decode_call/2, decode_value/2, payload/1, topic/1]).
 
 %% Parts: [#{contract_name, function, argument, value}].
 hash(Parts) ->
@@ -101,6 +101,17 @@ named(ArgDefs, Args) ->
     try {ok, maps:from_list([{list_to_binary(Arg), json_value(Type, Value)}
                              || {{Arg, Type}, Value} <- lists:zip(ArgDefs, Args)])}
     catch error:_ -> error
+    end.
+
+%% What a call returned, as JSON; error if it isn't a value of that Sophia type.
+decode_value(Type, Encoded) ->
+    maybe
+        {ok, Bytes} ?= gmser_api_encoder:safe_decode(contract_bytearray, Encoded),
+        try {ok, json_value(Type, gmb_fate_encoding:deserialize(Bytes))}
+        catch error:_ -> error
+        end
+    else
+        _ -> error
     end.
 
 %% A FATE value as JSON, by its Sophia type: records as objects, None as null, Some(x) as x.
