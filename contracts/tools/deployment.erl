@@ -69,6 +69,9 @@ vote(Name, Platform, Chain, Manifest) ->
 %% transaction is posted again, which can't take effect twice, and a new one is made only once the
 %% old one has expired.
 transaction(Path, Key, Op, Entry, Chain = #{find := Find}, Manifest) ->
+    %% Asked before looking the transaction up: one that has expired by now is either found or can
+    %% never be mined, but one that expires after the look-up may have been mined in between.
+    Resend = waiting(Key, Entry, Chain),
     Known = case Entry of
                 #{Key := Recorded} -> Find(Recorded);
                 _ -> missing
@@ -78,7 +81,7 @@ transaction(Path, Key, Op, Entry, Chain = #{find := Find}, Manifest) ->
             fail("~ts was finished, but this node doesn't know its transaction ~ts: is it the right node?",
                  [lists:join("/", Path), maps:get(Key, Entry, <<"(none)">>)]);
         missing ->
-            {New, Sent} = send(Path, Key, Op, Entry, Chain, Manifest),
+            {New, Sent} = send(Resend, Path, Key, Op, Entry, Chain, Manifest),
             {settled(New, Sent), succeeded(Path, Op, New, Find(New), Chain, Manifest)};
         Result ->
             Old = maps:get(Key, Entry),
@@ -89,8 +92,8 @@ transaction(Path, Key, Op, Entry, Chain = #{find := Find}, Manifest) ->
 settled(Hash, Entry = #{<<"pending">> := #{<<"tx">> := Hash}}) -> maps:remove(<<"pending">>, Entry);
 settled(_, Entry) -> Entry.
 
-send(Path, Key, Op, Entry, Chain = #{build := Build, submit := Submit}, Manifest) ->
-    case waiting(Key, Entry, Chain) of
+send(Resend, Path, Key, Op, Entry, Chain = #{build := Build, submit := Submit}, Manifest) ->
+    case Resend of
         {true, Signed} ->
             Submit(Signed),
             {maps:get(Key, Entry), Entry};

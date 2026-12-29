@@ -111,6 +111,24 @@ transaction_unseen_by_this_node_is_not_replaced_test() ->
          ?assertEqual(<<"ct_1">>, maps:get(<<"address">>, contract(<<"platform">>, M)))
      end || N <- lists:seq(1, 7)].
 
+%% Mined just after the look-up, as the chain passes its last block: it can't be replaced.
+transaction_mined_after_the_look_up_is_not_replaced_test() ->
+    [begin
+         fresh(),
+         put(stop, {N, hidden}),
+         ?assertThrow(stopped, deployment:run(chain(sources()), #{})),
+         put(stop, none),
+         Hidden = hash(get(hidden)),
+         Chain = #{find := Find} = chain(sources()),
+         Late = fun(Hash) ->
+                    Seen = Find(Hash),
+                    Hash =:= Hidden andalso Seen =:= missing andalso begin reveal(), put(height, 21) end,
+                    Seen
+                end,
+         deployment:run(Chain#{find := Late}, get(saved)),
+         ?assertEqual({N, ?ALL, 7}, {N, sent(), get(built)})
+     end || N <- lists:seq(1, 7)].
+
 %% Once a lost transaction can no longer be mined, a new one takes its place.
 expired_transaction_is_replaced_test() ->
     [begin
