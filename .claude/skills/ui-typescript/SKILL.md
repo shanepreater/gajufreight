@@ -25,6 +25,14 @@ Style with Tailwind v4 on [`docs/brand/brand.css`](../../../docs/brand/brand.css
 
 Base the UI off of the wireframes in `docs/wireframes/`. Follow the layout, spacing, and component usage as specified there. Then **iterate** using screenshots of the running application to prove it conforms to the wireframes and brand guidelines.
 
+## Languages
+
+English and Japanese from the first screen, French likely ([ADR 0024](../../../docs/adr/0024-languages.md)).
+
+- No text in components, including `aria-label`, `alt` and CSS `content`. Every string is a message, in every launch language.
+- Whole sentences with named placeholders. Never join fragments.
+- Format numbers, dates and lists with `Intl`. Pass amounts as exact decimal text.
+
 ## TypeScript rules
 
 - `strict: true`. No `any`. Validate API responses at the boundary (a schema validator) before using them.
@@ -47,3 +55,4 @@ Base the UI off of the wireframes in `docs/wireframes/`. Follow the layout, spac
 - [ ] Amounts are `bigint` end to end.
 - [ ] Exhaustive status handling. New contract errors are mapped.
 - [ ] Accessibility checked. Works at mobile width.
+- [ ] Works in English, Japanese and the stretched test language.

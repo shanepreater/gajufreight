@@ -34,6 +34,7 @@ Each candidate was built with the same page on Vite 8 (2026-12-29), and loaded i
    | Installing and working offline | `vite-plugin-pwa`, with our own service worker |
    | Offline scan queue | IndexedDB through `idb` |
    | Styling | Tailwind v4 on `brand.css` |
+   | Languages | `react-intl` ([ADR 0024](0024-languages.md)) |
    | Dialogs, popovers and session unlock | The browser's own `<dialog>`, popover and WebAuthn |
 
 3. **Label scanning uses `barcode-detector`, backed by `zxing-wasm`, on every browser.** Safari on iOS [has no built-in reader](https://caniuse.com/wf-barcode), and one reader everywhere means one behaviour to test.
