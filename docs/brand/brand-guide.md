@@ -68,6 +68,16 @@ Tokens are semantic, so one class works in both themes. The dark theme follows t
 - **Danger red marks errors and irreversible actions only.** It is never used as a second brand colour.
 - **Printed labels are always black on white,** whatever the screen theme.
 
+### Depth
+
+Screens sit on a **canvas**, with **panels** on it and **wells** inside panels. These are aliases of `surface` and `surface-alt`, not new colours, so the panel is the lighter layer in both themes:
+
+| Layer | Light | Dark | Use |
+| :--- | :--- | :--- | :--- |
+| `--gf-canvas` | `surface-alt` | `surface` | Page background |
+| `--gf-panel` | `surface` | `surface-alt` | Cards, header, footer |
+| `--gf-well` | `surface-alt` | `surface` | A filled area inside a panel |
+
 ### Approved pairs (WCAG 2.2 AA)
 
 Text needs 4.5:1. Borders, focus rings and marks need 3:1. The [colour chart](colour-chart.html) recomputes these ratios from the stylesheet, and `npm run check --prefix scripts/wireframes` fails if this table, the chart or `brand.css` disagree.
@@ -91,6 +101,10 @@ Text needs 4.5:1. Borders, focus rings and marks need 3:1. The [colour chart](co
 | `danger` | `surface` | Error text | 4.5:1 | 6.47:1 | 6.41:1 |
 | `danger` | `danger-surface` | Error badge | 4.5:1 | 5.91:1 | 5.84:1 |
 | `ink` | `danger-surface` | Irreversible panel | 4.5:1 | 16.22:1 | 15.45:1 |
+| `accent-text` | `surface-alt` | Links on the page canvas | 4.5:1 | 4.71:1 | 6.34:1 |
+| `info` | `surface-alt` | Focus ring and pending text on panels | 4.5:1 | 5.67:1 | 5.77:1 |
+| `danger` | `surface-alt` | Error text on panels | 4.5:1 | 5.88:1 | 5.31:1 |
+| `line-strong` | `surface-alt` | Control borders on panels | 3:1 | 4.39:1 | 5.78:1 |
 
 ## 4. Typography
 
@@ -99,7 +113,7 @@ Text needs 4.5:1. Borders, focus rings and marks need 3:1. The [colour chart](co
 
   | Size | Tailwind class | Use |
   | :--- | :--- | :--- |
-  | 32 px | `text-2xl` | Shipment reference on its detail page |
+  | 32 px | `text-2xl` | Shipment reference on its detail page, the one key amount on a screen |
   | 24 px | `text-xl` | `h1` |
   | 20 px | `text-lg` | `h2` |
   | 16 px | `text-base` | Body |
@@ -120,7 +134,7 @@ Text needs 4.5:1. Borders, focus rings and marks need 3:1. The [colour chart](co
 
 ## 5. Shape, space and targets
 
-- **Radius:** `--radius-sm` (4 px) for badges, `--radius-md` (6 px) for controls and cards, `--radius-pill` for chips and steps.
+- **Radius:** `--radius-sm` (4 px) for badges, `--radius-md` (6 px) for controls, `--radius-lg` (10 px) for cards and dialogs, `--radius-pill` for chips and steps.
 - **Spacing:** Tailwind's 4 px scale. Gaps between siblings are 0.5, 0.75 or 1 rem.
 - **Targets:** every control is at least 44 px (`--spacing-target`). For radios and checkboxes, the whole `.choice` label is the target.
 - **Focus:** a 3 px `info` ring with a 2 px offset on every focusable element. Never remove it.
@@ -131,13 +145,24 @@ The components are defined in `brand.css` (`@layer components`), and the dashboa
 
 | Class | Meaning |
 | :--- | :--- |
-| `.btn`, `.btn.primary`, `.btn.danger`, `.btn.block` | Actions. There is one primary action per view, and `danger` (a double red border) is for disputes and destructive actions |
+| `.btn`, `.btn.primary`, `.btn.danger`, `.btn.block` | Actions. There is one primary action per view. `danger` (a thick red border) is for disputes and destructive actions, and `quiet` is a text-only action |
 | `.badge` + `pending` / `final` / `ok` / `warn` / `error` / `money` / `custody` | Status, always shown with a glyph and a word |
 | `.steps` | Progress through a flow. The current step is orange |
 | `.irreversible` | Required before any action that can't be undone, with the exact amount and recipient |
-| `.grids-qr` | **Authorises** an action: a double orange frame, "Sign with your wallet" |
+| `.grids-qr` | **Authorises** an action: a double orange frame, "Sign with your wallet", always beside its button |
 | `.label-qr` | **Identifies** a package: a dashed charcoal frame, "Package label". It must never look like `.grids-qr` |
-| `.timeline`, `.meter`, `.card`, `.choice`, `.scan-list`, `.viewfinder`, `.counter` | Shipment history, quorum and countdowns, grouping, choices, field scanning |
+| `.env` | *Testnet demo*, beside the logo on every screen that isn't mainnet |
+| `.icon` + `.i-<name>`, `.tile` | Line icons that take the text colour, always beside a word and hidden from screen readers. A tile gives one a tinted square at the start of a row |
+| `.page-head`, `.crumb`, `.facts` | Page title with its status and actions; the way back; label and value pairs |
+| `.alert` + `info` / `warn` / `error` / `success` | What happened, then one next step. Always an icon and a bold first line |
+| `.route` | The stops, with the current one in orange. Stops passed are ticked, and stops ahead are dashed |
+| `.sums` + `.payments` | The money: *paid + held = price*, over a bar with one part per payment. Paid is solid, releasing is striped, held is outlined, and each is labelled |
+| `.figure` | The one key amount: what this person pays, stakes or receives |
+| `.queue` | *Needs your action*: most urgent first, one action per row |
+| `.sign-modal` + `.stages` | Signing: what you're agreeing to, beside the wallet request and its three stages |
+| `.empty`, `.skeleton`, `.field-error` | Nothing here yet; loading; what to fix, under its field |
+| `.table-rows` | A table whose rows become labelled lists on a phone (`data-label` on each cell) |
+| `.timeline`, `.meter`, `.card`, `.choice`, `.scan-list`, `.viewfinder`, `.counter` | Shipment history (a filled dot has happened, an orange ring is now, a dashed ring is next), quorum and countdowns, grouping, choices, field scanning |
 | `.help` + `.help-pop` | A `?` button (44 px, labelled "Help: <topic>") that opens a native `popover` with the nuances of one step, plus a *Close* button. Keep the screen itself to one plain line |
 | `a.badge` | A status badge that leads to its detail (for example "1 missing" → the missing-item breakdown). It's underlined, with a 44 px hit area |
 | `.feedback-btn` | *Feedback*, in the same place in every app header, next to who is signed in |
