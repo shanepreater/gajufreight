@@ -112,7 +112,13 @@ altered_or_wrongly_signed_answers_are_refused() ->
     %% Our transaction, signed by someone else or for another network.
     Refused(<<"BAD_SIGNATURE">>, hz:sign_tx(Tx, OtherSecret, "groot.testnet")),
     Refused(<<"BAD_SIGNATURE">>, hz:sign_tx(Tx, Secret, "groot.mainnet")),
-    Refused(<<"BAD_SIGNATURE">>, wrap([<<0:512>>], Tx)).
+    Refused(<<"BAD_SIGNATURE">>, wrap([<<0:512>>], Tx)),
+    %% The same signature written a second way (S plus the group order) has another hash.
+    {ok, Good} = gmser_api_encoder:safe_decode(transaction, hz:sign_tx(Tx, Secret, "groot.testnet")),
+    [{signatures, [<<R:32/binary, S:256/little>>]}, _] =
+        gmser_chain_objects:deserialize(signed_tx, 1, [{signatures, [binary]}, {transaction, binary}], Good),
+    Order = (1 bsl 252) + 27742317777372353535851937790883648493,
+    Refused(<<"BAD_SIGNATURE">>, wrap([<<R/binary, (S + Order):256/little>>], Tx)).
 
 malformed_answers_are_refused_not_crashes() ->
     {Signer, _} = keypair(1),

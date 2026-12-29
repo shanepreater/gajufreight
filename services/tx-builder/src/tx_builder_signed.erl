@@ -5,6 +5,10 @@
 
 -export([check/1]).
 
+%% The order of ed25519's group. Adding it to a signature's S gives a second valid form with
+%% another hash, so only the form with S below it is accepted (RFC 8032, 5.1.7).
+-define(ORDER, ((1 bsl 252) + 27742317777372353535851937790883648493)).
+
 %% Returns the signed transaction's hash, or why it's refused. A refusal is a result, not a
 %% request error, so the caller can't mistake "couldn't check" for "checked and refused".
 check(#{unsigned := Unsigned, signed := Signed, signer := Signer, network_id := NetworkID}) ->
@@ -15,6 +19,8 @@ check(#{unsigned := Unsigned, signed := Signed, signer := Signer, network_id := 
         {ok, Signature, Inner} ?= unwrap(Bytes),
         {same, true} ?= {same, Inner =:= Built},
         {ok, InnerHash} = eblake2:blake2b(32, Inner),
+        <<_:32/binary, S:256/little>> = Signature,
+        true ?= S < ?ORDER,
         true ?= ecu_eddsa:sign_verify_detached(Signature, <<NetworkID/binary, InnerHash/binary>>,
                                                PubKey),
         {ok, Hash} = eblake2:blake2b(32, Bytes),
