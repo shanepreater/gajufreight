@@ -6,10 +6,13 @@ the brand guide (docs/brand/brand-guide.md) and type is Montserrat, so install
 it to present (free from Google Fonts; otherwise PowerPoint substitutes a
 system font). ``logo-horizontal.png`` is ``docs/brand/logo/logo-horizontal.svg``
 rendered at 1600 px and cropped, because PowerPoint can't place SVG reliably.
+The ``screen-*.png`` files are the approved designs (docs/wireframes), captured
+in a browser: replace them with the real app's screens as those are built.
 
 Every claim here must match the design docs: fees (ADR 0018), verification
-(ADR 0019), what's public on-chain (HLD §6.8) and the rollout (deployment
-plan §5). State each figure on one slide only, so it can't go stale.
+(ADR 0019), what's public on-chain (HLD §6.8), the rollout (deployment
+plan §5) and what's built so far (M1 build plan, progress log). State each figure
+on one slide only, so it can't go stale.
 """
 
 from dataclasses import dataclass
@@ -21,6 +24,7 @@ from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.presentation import Presentation as Deck
 from pptx.slide import Slide
+from pptx.table import _Cell
 from pptx.util import Emu, Inches, Length, Pt
 
 HERE = Path(__file__).parent
@@ -97,6 +101,30 @@ def add_box(
     shape.fill.fore_color.rgb = fill
     shape.line.fill.background()
     shape.shadow.inherit = False
+
+
+def style_cell(
+    cell: _Cell,
+    text: str,
+    fill: RGBColor,
+    *,
+    size: int,
+    bold: bool,
+    color: RGBColor,
+    align: PP_ALIGN = PP_ALIGN.LEFT,
+) -> None:
+    """Fill one table cell."""
+    cell.fill.solid()
+    cell.fill.fore_color.rgb = fill
+    cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+    paragraph = cell.text_frame.paragraphs[0]
+    paragraph.alignment = align
+    run = paragraph.add_run()
+    run.text = text
+    run.font.name = FONT
+    run.font.size = Pt(size)
+    run.font.bold = bold
+    run.font.color.rgb = color
 
 
 def new_slide(deck: Deck, eyebrow: str, title: str, notes: str) -> Slide:
@@ -224,7 +252,7 @@ def title_slide(deck: Deck) -> None:
         Inches(6.3),
         Inches(10),
         Inches(0.5),
-        "Pilot programme · 2026",
+        "Pilot programme",
         14,
         bold=True,
         color=ACCENT_TEXT,
@@ -309,8 +337,113 @@ def solution_slide(deck: Deck) -> None:
     add_cards(slide, steps, Inches(2.6), Inches(3.6))
 
 
+def screens_slide(deck: Deck) -> None:
+    """Slide 4: what using it looks like."""
+    slide = new_slide(
+        deck,
+        "What it looks like",
+        "One record, with the right view for each party",
+        "These are the approved designs: the app is being built to them now, in "
+        "English and Japanese. The companies and prices are made up. Left to "
+        "right: the shipper compares offers, everyone follows the shipment and "
+        "its payments, and the port scans each pallet in on a phone.",
+    )
+    height = Inches(3.45)
+    captions = [
+        ("compare", "Compare quotes like for like"),
+        ("track", "See where the goods and the money are"),
+        ("scan", "Scan in on a phone"),
+    ]
+    pictures = [
+        slide.shapes.add_picture(
+            str(HERE / f"screen-{name}.png"), MARGIN, Inches(2.05), height=height
+        )
+        for name, _ in captions
+    ]
+    gap = int((CONTENT_WIDTH - sum(p.width for p in pictures)) / (len(pictures) - 1))
+    left = int(MARGIN)
+    for picture, (_, caption) in zip(pictures, captions, strict=True):
+        picture.left = Emu(left)
+        picture.line.color.rgb = LINE
+        picture._element.nvPicPr.cNvPr.set("descr", f"Design: {caption}")
+        add_text(
+            slide,
+            picture.left,
+            Emu(picture.top + height + Inches(0.08)),
+            picture.width,
+            Inches(0.6),
+            caption,
+            13,
+            bold=True,
+        )
+        left += picture.width + gap
+    add_text(
+        slide,
+        Inches(4.3),
+        Inches(6.85),
+        Inches(7.6),
+        Inches(0.35),
+        "Design previews. The app is being built; companies and prices are made up.",
+        11,
+        color=MUTED,
+        align=PP_ALIGN.RIGHT,
+    )
+
+
+def example_slide(deck: Deck) -> None:
+    """Slide 5: one shipment's money, step by step (the storybook's example)."""
+    slide = new_slide(
+        deck,
+        "A worked example",
+        "Three pallets from Yantian to Tilburg, for 3,000 Gaju",
+        "This is the shipment in our storybook, with made-up companies. Paid "
+        "plus held always equals the agreed price. The forwarder has half the "
+        "money before the goods reach the door. Its 30 Gaju fee is 1% of the "
+        "price, paid once when it confirms: very small shipments pay a minimum "
+        "instead, see Pricing.",
+    )
+    rows = [
+        ("What happens", "Who signs", "Paid so far", "Still held"),
+        ("The shipper books and locks the price", "Shipper", "0", "3,000"),
+        ("The forwarder confirms and pays its 30 fee", "Forwarder", "0", "3,000"),
+        ("Scanned in at Yantian: 20%", "Port of origin", "600", "2,400"),
+        ("Scanned in at Rotterdam: 30%", "Port of arrival", "1,500", "1,500"),
+        ("Delivered in Tilburg: 50%", "Delivery company", "3,000", "0"),
+    ]
+    shape = slide.shapes.add_table(
+        len(rows), 4, MARGIN, Inches(2.3), CONTENT_WIDTH, Inches(3.4)
+    )
+    table = shape.table
+    widths = [Inches(5.4), Inches(2.5), Inches(2.2)]
+    for index, width in enumerate([*widths, Emu(CONTENT_WIDTH - sum(widths))]):
+        table.columns[index].width = width
+    for r, row in enumerate(rows):
+        for c, value in enumerate(row):
+            fill = INK if r == 0 else ACCENT_SURFACE if c == 2 else SURFACE
+            style_cell(
+                table.cell(r, c),
+                value,
+                fill,
+                size=14,
+                bold=r == 0 or c == 2,
+                color=SURFACE if r == 0 else MUTED if c == 1 else INK,
+                align=PP_ALIGN.RIGHT if c >= 2 else PP_ALIGN.LEFT,
+            )
+    add_text(
+        slide,
+        MARGIN,
+        Inches(5.95),
+        CONTENT_WIDTH,
+        Inches(0.6),
+        "Amounts in Gaju. The shipper pays the agreed price; the fee comes from "
+        "the forwarder.",
+        13,
+        color=MUTED,
+    )
+
+
 def comparison_slide(deck: Deck) -> None:
-    """Slide 4: side-by-side with the traditional approach."""
+    """Slide 6: side-by-side with the traditional approach."""
     slide = new_slide(
         deck,
         "Why switch",
@@ -333,7 +466,7 @@ def comparison_slide(deck: Deck) -> None:
         (
             "Getting paid",
             "On invoice terms, weeks after delivery",
-            "At each confirmed milestone, within minutes",
+            "At each confirmed milestone, usually within minutes",
         ),
         (
             "Proof of delivery",
@@ -370,24 +503,19 @@ def comparison_slide(deck: Deck) -> None:
     table.columns[2].width = Emu(int(CONTENT_WIDTH - Inches(6.9)))
     for r, row in enumerate(rows):
         for c, value in enumerate(row):
-            cell = table.cell(r, c)
-            cell.fill.solid()
             is_header = r == 0
-            cell.fill.fore_color.rgb = (
-                INK if is_header else ACCENT_SURFACE if c == 2 else SURFACE
+            style_cell(
+                table.cell(r, c),
+                value,
+                INK if is_header else ACCENT_SURFACE if c == 2 else SURFACE,
+                size=13 if is_header else 12,
+                bold=is_header or c == 0,
+                color=SURFACE if is_header else INK if c != 1 else MUTED,
             )
-            cell.vertical_anchor = MSO_ANCHOR.MIDDLE
-            paragraph = cell.text_frame.paragraphs[0]
-            run = paragraph.add_run()
-            run.text = value
-            run.font.name = FONT
-            run.font.size = Pt(13 if is_header else 12)
-            run.font.bold = is_header or c == 0
-            run.font.color.rgb = SURFACE if is_header else INK if c != 1 else MUTED
 
 
 def shippers_slide(deck: Deck) -> None:
-    """Slide 5: what shippers gain."""
+    """Slide 7: what shippers gain."""
     slide = new_slide(
         deck,
         "For shippers",
@@ -426,7 +554,7 @@ def shippers_slide(deck: Deck) -> None:
 
 
 def forwarders_slide(deck: Deck) -> None:
-    """Slide 6: what forwarders and carriers gain."""
+    """Slide 8: what forwarders and carriers gain."""
     slide = new_slide(
         deck,
         "For forwarders and carriers",
@@ -465,7 +593,7 @@ def forwarders_slide(deck: Deck) -> None:
 
 
 def trust_slide(deck: Deck) -> None:
-    """Slide 7: why the system can be trusted."""
+    """Slide 9: why the system can be trusted."""
     slide = new_slide(
         deck,
         "Built-in trust",
@@ -509,7 +637,7 @@ def trust_slide(deck: Deck) -> None:
 
 
 def privacy_slide(deck: Deck) -> None:
-    """Slide 8: what's public and what stays private, stated plainly."""
+    """Slide 10: what's public and what stays private, stated plainly."""
     slide = new_slide(
         deck,
         "Privacy",
@@ -564,7 +692,7 @@ def privacy_slide(deck: Deck) -> None:
 
 
 def cost_slide(deck: Deck) -> None:
-    """Slide 9: what it costs each party."""
+    """Slide 11: what it costs each party."""
     slide = new_slide(
         deck,
         "Pricing",
@@ -604,31 +732,34 @@ def cost_slide(deck: Deck) -> None:
 
 
 def pilot_slide(deck: Deck) -> None:
-    """Slide 10: the ask."""
+    """Slide 12: where we are, and the ask."""
     slide = new_slide(
         deck,
         "Next steps",
-        "Join the pilot",
-        "We're looking for a handful of shippers and forwarders with real "
-        "lanes to shape the product. The testnet stage uses no real money.",
+        "The contracts are live on testnet. Join the pilot",
+        "Where we are, plainly: the contracts are deployed on Gajumaru's public "
+        "testnet, and a scripted test shipment has gone all the way from quote "
+        "to final payment there. The app's screens are designed and being "
+        "built. We're looking for a handful of shippers and forwarders with "
+        "real lanes to shape the product. The testnet stage uses no real money.",
     )
     add_cards(
         slide,
         [
             Point(
-                "Testnet alpha",
-                "Run real lanes end to end with test funds. No money at risk; "
-                "your feedback shapes the screens.",
+                "Now: testnet",
+                "The contracts are live, and a test shipment has run from quote "
+                "to final payment. The app is being built. No real money.",
             ),
             Point(
-                "Mainnet pilot",
+                "Next: mainnet pilot",
                 "Real payments with a cap on shipment value, after an external "
                 "audit of the contracts.",
             ),
             Point(
                 "What we need from you",
-                "A lane or two, a GajuDesk or GajuMobile wallet, and regular, "
-                "honest feedback.",
+                "A lane or two to try on testnet, a GajuDesk or GajuMobile "
+                "wallet, and regular, honest feedback.",
             ),
         ],
         Inches(2.4),
@@ -657,6 +788,8 @@ def build() -> None:
         title_slide,
         problem_slide,
         solution_slide,
+        screens_slide,
+        example_slide,
         comparison_slide,
         shippers_slide,
         forwarders_slide,
