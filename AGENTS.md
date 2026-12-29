@@ -6,6 +6,8 @@ GajuFreight: Sophia contracts on Gajumaru, one per stage ([ADR 0004](docs/adr/00
 
 **No feature is built without a plan the user has explicitly approved.** Record every decision in the [decision log](docs/decision-log.md). The plan covers goal and acceptance criteria, the layers and interfaces touched, the PR split, tests, risks and what's out of scope (use `solutions-architect`; in Claude Code, use plan mode). Stop and re-approve if scope, interfaces or dependencies change. Small fixes and fully specified changes are exempt.
 
+**Track all planned work as [GitHub issues](https://github.com/shanepreater/gajufreight/issues).** Search first and reuse or slice an existing issue; otherwise open one with a goal, acceptance criteria, dependencies, `area:` labels and a milestone or parent issue. PRs link their issue (`Closes #n`, or `Refs #n` for part of it). The repo is public: keep commercial plans, personal data and vulnerability details out of issues.
+
 ## Skills: load before working in an area
 
 | Skill | Area |
