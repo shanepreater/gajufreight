@@ -15,7 +15,7 @@ When I hand goods to a carrier I can't fully vouch for, I want my payment locked
 | Stage | Doing | Thinking | Feeling | Pain point | Opportunity |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Check | Reads the shipment: payee, consignee, packages and every agreed term, all locked | "Is this what we agreed?" | Cautious | Fear that something changed since the deal | Everything comes from the request and the accepted quote, labelled with who set it; nothing to retype, so nothing to get wrong |
-| **Fund** 💰 | Signs to lock 3,020 木 (GF-2026-0008) | "Can I get this back?" | Exposed | Fear of losing funds | State exactly when and how a refund is possible before signing |
+| **Fund** 💰 | Signs to lock 3,000 木 (GF-2026-0012) | "Can I get this back?" | Exposed | Fear of losing funds | State exactly when and how a refund is possible before signing |
 | Label | Prints and sticks one label per pallet | "Did I put P2's label on P2?" | Busy | Mixed-up labels | Each label shows "2 of 3" and the package description, not just a QR |
 | Track | Glances at the timeline | "Is it moving?" | Reassured or anxious | No news feels like bad news | Exceptions (a missing pallet) appear at the top of *Needs your action* |
 | Outcome 💰 | Paid out, or claims a refund after the deadline | "Is it really over?" | Relieved | "Pending" vs "final" confusion | Show final only once the network's finality rule is met (witness finality on mainnet, a set depth on testnet; HLD §7 Q17), with a receipt |
@@ -29,7 +29,7 @@ When I hand goods to a carrier I can't fully vouch for, I want my payment locked
 Every choice was made earlier: the consignee, packages, arbiter panel and dispute terms in the request, and the price, schedule, deadline and attestors in the forwarder's quote ([ADR 0015](../adr/0015-forwarder-led-quoting.md) point 8). Booking passes only the manifest and consignee, which must match the request, and the escrow reads the terms from the quote ([ADR 0011](../adr/0011-agreed-booking-terms.md)).
 
 1. **Check the shipment:** payee and consignee, goods and packages (with the manifest fingerprint), and every agreed term, all read-only and each labelled with who set it: price, milestones, deadline (date *and* block height), attestors, arbiter panel with quorum, window and fallback, and the challenge window. To change the packages or consignee, the shipper withdraws and requests again.
-2. **Sign:** everything in plain language → **Create and fund 3,020 木**: one signature creates the shipment and locks the agreed price ([ADR 0005](../adr/0005-platform-booking-privacy.md)). Pending → final.
+2. **Sign:** everything in plain language → **Book and fund 3,000 木**: one signature creates the shipment and locks the agreed price ([ADR 0005](../adr/0005-platform-booking-privacy.md)). Pending → final.
 3. **Wait for the forwarder to confirm:** the shipment shows *Waiting for Tasman to confirm* with the deadline (about a day), and a **Cancel for a full refund** button. Tasman confirms in one signature, staking GajuFreight's fee as its bond ([sign-action](../wireframes/sign-action.html#confirm-booking), [ADR 0018](../adr/0018-confirmation-bond.md)); nothing else can happen until it does.
 4. **Print labels:** a sheet or per-unit labels.
 

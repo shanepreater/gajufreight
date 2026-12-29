@@ -20,7 +20,7 @@ When I reach a delivery address, I want to prove I delivered quickly, so I'm pai
 | Arrive | Opens the stop | "Which door, and what's for here?" | Rushed | Hunting for the right parcels | Stop address, door, and the packages expected here |
 | **Hand over** 📦 | Scans each package off the van | "Did I get them all?" | Rushed | Missing items found later | A running "2 of 3", with known-missing items already marked |
 | Prove | Takes photos, asks for the code | "Is that enough proof?" | Hurried | Arguments about deliveries later | At least 1 photo, then the code (or why there's none) |
-| **Sign** 💰 | Signs proof of delivery | "Am I done?" | Relieved | No signal | It queues offline. Pending, then final |
+| **Sign** 💰 | Signs proof of delivery | "Am I done?" | Relieved | No signal | Saved on the phone, then signed once there's signal ([ADR 0012](../adr/0012-transaction-building-and-grids-relay.md)). Pending, then final |
 
 ## Flow
 
@@ -38,4 +38,4 @@ When I reach a delivery address, I want to prove I delivered quickly, so I'm pai
 - **Wrong code:** "2 tries left". After 5 tries, entry locks, and the driver delivers without a code.
 - **Not an attestor on this shipment** (joined after booking): blocked before scanning, with who can sign instead.
 - **Package not on board:** recorded as missing, and the delivery still goes ahead. The final payment is held for 24 h.
-- **No signal:** the signature queues and sends later. The scan times are in the evidence.
+- **No signal:** the delivery is saved on the phone, and the app asks for the signature once there's signal. The scan times are in the evidence.

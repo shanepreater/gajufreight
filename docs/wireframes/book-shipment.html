@@ -3,76 +3,55 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Book shipment · GajuFreight wireframes</title>
+  <title>Book and fund · GajuFreight design</title>
   <link rel="icon" href="../brand/logo/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="wireframes.built.css">
 </head>
 <body>
-  <div class="wf-bar"><a href="index.html">← All screens</a><span>Book shipment · shipper, desktop · a read-only check, then one signature</span></div>
-  <header class="app-head"><a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="row"><span class="who">Aroha Home Goods</span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
-  <main class="max-w-[820px] stack">
-    <h1>Create shipment from agreed terms</h1>
-    <p class="muted">Everything here was fixed by your request and Tasman's accepted quote, so there's nothing left to choose: check it and sign once.</p>
-    <ol class="steps" aria-label="Booking steps">
-      <li>0 · <a href="negotiation.html">Quote accepted</a> ✓</li><li aria-current="step">1 · Check the shipment</li><li>2 · Sign</li>
-    </ol>
-
-    <form class="stack" aria-label="New shipment">
-      <fieldset>
-        <legend>Parties</legend>
-        <table><tbody>
-          <tr><th scope="row">Paid to</th><td>Tasman Freight Forwarding <span class="mono">ak_5Tq…8Wd</span> <small>· from the accepted quote</small></td></tr>
-          <tr><th scope="row">Consignee</th><td>Lindqvist Retail BV <small>· from your request; no wallet needed, as Tasman's final-mile agent proves delivery</small></td></tr>
-        </tbody></table>
-      </fieldset>
-
-      <fieldset>
-        <legend>Goods and packages <span class="hint">from your request</span></legend>
-        <p>Homewares: lamps, kitchenware, textiles · 3 units of 120 × 100 × 150 cm, 450 kg each</p>
-        <div class="table-wrap">
-          <table aria-label="Packages (manifest)">
-            <thead><tr><th scope="col">Package ID <span class="hint">printed on the label</span></th><th scope="col">Description</th></tr></thead>
-            <tbody>
-              <tr><td class="mono">GF8-P1</td><td>Pallet 1: table lamps</td></tr>
-              <tr><td class="mono">GF8-P2</td><td>Pallet 2: kitchenware</td></tr>
-              <tr><td class="mono">GF8-P3</td><td>Pallet 3: textiles</td></tr>
-            </tbody>
-          </table>
+  <div class="wf-bar" data-theme="dark" role="region" aria-label="Design review">
+    <a href="index.html">← All screens</a><span>Demo step 4 of 9 · Book and fund</span><a href="sign-action.html">Next: Sign →</a>
+    <details><summary>Other states (5)</summary><span class="states"><a href="#review">shipper: book and fund</a><a href="#confirm">forwarder: confirm</a><a href="#short">shipper: balance too low</a><a href="#paused">shipper: bookings paused</a><a href="#late">forwarder: too late to confirm</a></span></details>
+    <details><summary>Design notes</summary><p>Everything is read-only and comes from the accepted quote, so the only decision is whether to sign. The forwarder's confirmation mirrors it: what they stake, what they'll earn, and the deadline. The 1% stake is GajuFreight's fee, and the page never suggests it comes back. The app shows the fee the contract works out and why, never a fixed 1%: the fee is at least 1 木 but never above 10% of the price, so a 3 木 shipment pays 0.3 木 (10%).</p><p>If nobody confirms, the contract doesn't refund by itself: one side has to cancel. The late states say so.</p></details>
+  </div>
+  <div class="state" id="confirm" role="group" aria-label="Forwarder confirms">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#forwarder">My shipments</a><a href="legs-board.html">Legs</a></nav>
+    <span class="row"><span class="who">Tasman Freight Forwarding <small>· Forwarder</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html#forwarder"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Confirm the booking</h1><span class="badge ok">3,000 木 already locked</span></div><p class="muted">GF-2026-0012 · Aroha Home Goods · Yantian → Tilburg</p></div></div>
+      <div class="grid lg:grid-cols-[1.6fr_1fr] items-start">
+        <div class="stack">
+        <section class="card"><div class="row spread"><h2 class="m-0">What you agreed</h2><span class="badge">■ Locked</span></div>
+          <dl class="facts">
+            <div><dt>Price</dt><dd><strong>3,000 木</strong></dd></div>
+            <div><dt>Paid as it moves</dt><dd><strong class="amount">600 木</strong> when Yantian Terminal Services scans it in<br><strong class="amount">900 木</strong> when Maasvlakte Port Services scans it in<br><strong class="amount">1,500 木</strong> on delivery</dd></div>
+            <div><dt>Delivered by</dt><dd>Sat 5 Dec 2026, 09:00 <small>block 1,222,140</small></dd></div>
+            <div><dt>Who confirms</dt><dd>Yantian Terminal Services, Maasvlakte Port Services, Delta Customs Brokers, Brabant Road Haulage</dd></div>
+            <div><dt>If you disagree</dt><dd>2 of 3 arbiters within 3 days, else 50% to you <small>Freight Arbitration Desk, Marine Surveyors Guild, Independent Cargo Assessor</small></dd></div>
+            <div><dt>Challenge window</dt><dd>1 day, if a delivery is confirmed without the code</dd></div>
+          </dl>
+          <p class="text-sm muted">Read straight from the accepted quote, so nothing can change between agreeing and booking.</p></section>
+        <section class="card"><h2>What's being shipped</h2>
+          <dl class="facts">
+            <div><dt>To</dt><dd>Lindqvist Retail BV <small>Lindqvist DC, Kraaivenstraat 21, 5048 AB Tilburg</small></dd></div>
+            <div><dt>Load</dt><dd>3 pallets, 120 × 100 × 150 cm, 450 kg each</dd></div>
+            <div><dt>Packages</dt><dd><span class="mono">GF12-P1</span> Table lamps<br><span class="mono">GF12-P2</span> Kitchenware<br><span class="mono">GF12-P3</span> Textiles</dd></div>
+          </dl>
+        </section>
         </div>
-        <p class="muted">Manifest fingerprint (goes on-chain): <span class="mono">5f1c…a9e2</span>, matching your request. To change the packages or the consignee, withdraw and request again: the quote was given for exactly these.</p>
-      </fieldset>
-
-      <fieldset>
-        <legend>Agreed terms <span class="badge final">Locked</span></legend>
-        <table><tbody>
-          <tr><th scope="row">Price</th><td><strong>3,020 木</strong> <small>· set by Tasman, after your counters</small></td></tr>
-          <tr><th scope="row">Milestones</th><td>20% (604 木) when Yantian Terminal Services scans it in · 80% (2,416 木) on delivery</td></tr>
-          <tr><th scope="row">Deadline</th><td>Refund available if not delivered by <strong>3 Nov 2026</strong> (block #23,761) <small>· set by Tasman, inside your 5 Nov</small></td></tr>
-          <tr><th scope="row">Attestors</th><td>Yantian Terminal Services, Maasvlakte Port Services, Delta Customs Brokers, Brabant Road Haulage's final-mile agent <small>· set by Tasman</small></td></tr>
-          <tr><th scope="row">Arbiter panel <button class="help" type="button" popovertarget="h-panel" aria-label="Help: how the arbiter panel works"></button></th><td>Freight Arbitration Desk, Marine Surveyors Guild, Independent Cargo Assessor: <strong>2 of 3</strong> must agree within <strong>3 days</strong>, else <strong>50%</strong> to Tasman <small>· set by you</small></td></tr>
-          <tr><th scope="row">Challenge window <button class="help" type="button" popovertarget="h-challenge" aria-label="Help: the challenge window"></button></th><td><strong>1 day</strong> <small>· set by you</small></td></tr>
-        </tbody></table>
-        <div class="help-pop" id="h-panel" popover><h3>How the arbiter panel works</h3><p>If anyone disputes the shipment, these arbiters decide how the unpaid amount is split. They can't be you, Tasman or the consignee. They are verified arbiters, paid a share of a 2% fee whichever way they vote; raising a dispute costs a deposit of the same amount, back to you if you win at least half.</p><p>The split applies as soon as enough of them agree. If they don't agree in time, the fallback share applies, so a stuck panel can never freeze the money.</p><button class="btn" type="button" popovertarget="h-panel" popovertargetaction="hide">Close</button></div>
-        <div class="help-pop" id="h-challenge" popover><h3>The challenge window</h3><p>If an attestor confirms delivery without the consignee's delivery code, the final payment waits this long so you can dispute it, or the delivery agent can flag the consignee's problem for you to raise. With the code, it's paid at once (ADR 0006).</p><button class="btn" type="button" popovertarget="h-challenge" popovertargetaction="hide">Close</button></div>
-        <p class="muted">These come from the accepted quote and are read from it on-chain when the shipment is created, so they can't be edited here (a mismatch is <code>NOT_AGREED</code>). They're public on the Gajumaru chain.</p>
-      </fieldset>
-
-      <fieldset>
-        <legend>Sign</legend>
-        <ul>
-          <li><strong>3,020 木</strong> is locked as the shipment is created: one signature does both.</li>
-          <li>That's all you pay. GajuFreight's fee (1%, at least 1 木) is paid by Tasman, not out of your price, and refunds carry no fee.</li>
-          <li>Tasman then confirms the booking within a day, staking the fee as a bond. Until it does, you can cancel for a full refund.</li>
-          <li>Paid to <strong>Tasman</strong> as the milestones are scanned and when delivery is confirmed.</li>
-          <li>Refunded to you if it isn't delivered by <strong>3 Nov 2026</strong>.</li>
-          <li><strong>3 packages</strong>; you'll print one label per package next.</li>
-        </ul>
-        <p class="irreversible">This locks 3,020 木. Once Tasman confirms, you can't withdraw it yourself; it leaves only by delivery, refund after the deadline, or the arbiter panel.</p>
-        <div class="row"><a class="btn primary" href="sign-action.html#book">Create and fund 3,020 木</a><button class="btn" type="button">Not yet</button></div>
-      </fieldset>
-    </form>
-
-    <div class="note">Creating and funding is <strong>one signature</strong> (ADR 0005): there is no "booked but not funded" state. Until you sign, the shipment is only a draft in the app; after it, it waits for Tasman to confirm, and until then you can cancel for a full refund (ADR 0018). QPQ confirm a create transaction carries an amount; the Phase 0 spike checks that the escrow's <code>init</code> sees it (HLD Q12).</div>
+        <aside class="card stack lg:sticky lg:top-4" aria-label="Confirm"><div><p class="m-0 text-sm muted font-semibold">You stake to confirm</p><p class="figure">30 木</p><p class="m-0 text-sm muted">GajuFreight's 1% fee, paid as you confirm</p></div>
+          <dl class="facts">
+            <div><dt>You'll be paid</dt><dd><strong>3,000 木</strong> in full</dd></div>
+            <div><dt>Confirm by</dt><dd><strong>Sat 31 Oct, 10:08</strong> <small>block 1,205,363</small></dd></div>
+          </dl>
+          <p class="irreversible">The 30 木 isn't returned, whatever happens to the shipment.</p>
+          <a class="btn primary block" href="sign-action.html#confirm-booking">Confirm and stake 30 木</a><a class="btn block" href="sign-action.html#decline-booking">Decline the booking</a>
+          <p class="text-sm muted">Declining costs only the network fee, and Aroha gets everything back.</p>
+        </aside>
+      </div>
   </main>
   <footer class="app-foot">
     <details>
@@ -84,5 +63,171 @@
       </dl>
     </details>
   </footer>
+  </div>
+  <div class="state" id="short" role="group" aria-label="Balance too low">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html" aria-current="page">My shipments</a><a href="request-quotes.html">Request quotes</a></nav>
+    <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Book with Tasman Freight Forwarding</h1></div><p class="muted">GF-2026-0012 · Yantian → Tilburg · quote accepted 30 Oct, 10:04</p></div></div>
+    <div class="alert warn" role="status"><span class="icon i-coin" aria-hidden="true"></span><div><strong>You need 590 木 more</strong><p>Booking locks 3,000 木 plus a network fee of about 0.0002 木. You have 2,410 木.</p></div><a class="btn" href="https://faucet.testnet.gajumaru.io">Get test 木</a></div>
+      <div class="grid lg:grid-cols-[1.6fr_1fr] items-start">
+        <div class="stack">
+        <section class="card"><div class="row spread"><h2 class="m-0">What you agreed</h2><span class="badge">■ Locked</span></div>
+          <dl class="facts">
+            <div><dt>Price</dt><dd><strong>3,000 木</strong></dd></div>
+            <div><dt>Paid as it moves</dt><dd><strong class="amount">600 木</strong> when Yantian Terminal Services scans it in<br><strong class="amount">900 木</strong> when Maasvlakte Port Services scans it in<br><strong class="amount">1,500 木</strong> on delivery</dd></div>
+            <div><dt>Delivered by</dt><dd>Sat 5 Dec 2026, 09:00 <small>block 1,222,140</small></dd></div>
+            <div><dt>Who confirms</dt><dd>Yantian Terminal Services, Maasvlakte Port Services, Delta Customs Brokers, Brabant Road Haulage</dd></div>
+            <div><dt>If you disagree</dt><dd>2 of 3 arbiters within 3 days, else 50% to Tasman <small>Freight Arbitration Desk, Marine Surveyors Guild, Independent Cargo Assessor</small></dd></div>
+            <div><dt>Challenge window</dt><dd>1 day, if a delivery is confirmed without the code</dd></div>
+          </dl>
+          <p class="text-sm muted">Read straight from the accepted quote, so nothing can change between agreeing and booking.</p></section>
+        <section class="card"><h2>What's being shipped</h2>
+          <dl class="facts">
+            <div><dt>To</dt><dd>Lindqvist Retail BV <small>Lindqvist DC, Kraaivenstraat 21, 5048 AB Tilburg</small></dd></div>
+            <div><dt>Load</dt><dd>3 pallets, 120 × 100 × 150 cm, 450 kg each</dd></div>
+            <div><dt>Packages</dt><dd><span class="mono">GF12-P1</span> Table lamps<br><span class="mono">GF12-P2</span> Kitchenware<br><span class="mono">GF12-P3</span> Textiles</dd></div>
+          </dl>
+        </section>
+        </div>
+        <aside class="card stack lg:sticky lg:top-4" aria-label="Payment"><div><p class="m-0 text-sm muted font-semibold">You lock in escrow</p><p class="figure">3,000 木</p><p class="m-0 text-sm muted">Your balance: 2,410 木</p></div>
+          <p class="text-sm">That's all you pay. GajuFreight's 1% fee is paid by Tasman.</p>
+          <button class="btn primary block" type="button" disabled>Book and fund 3,000 木</button><a class="btn block" href="my-shipments.html">Not yet</a>
+          <h3>What happens next</h3><ol class="timeline"><li class="now"><strong>You book and fund</strong><span class="when">One signature does both</span></li><li class="next"><strong>Tasman confirms</strong><span class="when">Within a day. Until then you can cancel for a full refund</span></li><li class="next"><strong>Goods move, payments release</strong><span class="when">Each one when an independent company confirms it</span></li></ol>
+        </aside>
+      </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="paused" role="group" aria-label="Bookings paused">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html" aria-current="page">My shipments</a><a href="request-quotes.html">Request quotes</a></nav>
+    <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Book with Tasman Freight Forwarding</h1></div><p class="muted">GF-2026-0012 · Yantian → Tilburg · quote accepted 30 Oct, 10:04</p></div></div>
+    <div class="alert warn" role="status"><span class="icon i-alert" aria-hidden="true"></span><div><strong>New bookings are paused</strong><p>GajuFreight has paused new quotes and bookings. Shipments already booked carry on as normal, and your agreement with Tasman still stands.</p></div></div>
+      <div class="grid lg:grid-cols-[1.6fr_1fr] items-start">
+        <div class="stack">
+        <section class="card"><div class="row spread"><h2 class="m-0">What you agreed</h2><span class="badge">■ Locked</span></div>
+          <dl class="facts">
+            <div><dt>Price</dt><dd><strong>3,000 木</strong></dd></div>
+            <div><dt>Paid as it moves</dt><dd><strong class="amount">600 木</strong> when Yantian Terminal Services scans it in<br><strong class="amount">900 木</strong> when Maasvlakte Port Services scans it in<br><strong class="amount">1,500 木</strong> on delivery</dd></div>
+            <div><dt>Delivered by</dt><dd>Sat 5 Dec 2026, 09:00 <small>block 1,222,140</small></dd></div>
+            <div><dt>Who confirms</dt><dd>Yantian Terminal Services, Maasvlakte Port Services, Delta Customs Brokers, Brabant Road Haulage</dd></div>
+            <div><dt>If you disagree</dt><dd>2 of 3 arbiters within 3 days, else 50% to Tasman <small>Freight Arbitration Desk, Marine Surveyors Guild, Independent Cargo Assessor</small></dd></div>
+            <div><dt>Challenge window</dt><dd>1 day, if a delivery is confirmed without the code</dd></div>
+          </dl>
+          <p class="text-sm muted">Read straight from the accepted quote, so nothing can change between agreeing and booking.</p></section>
+        <section class="card"><h2>What's being shipped</h2>
+          <dl class="facts">
+            <div><dt>To</dt><dd>Lindqvist Retail BV <small>Lindqvist DC, Kraaivenstraat 21, 5048 AB Tilburg</small></dd></div>
+            <div><dt>Load</dt><dd>3 pallets, 120 × 100 × 150 cm, 450 kg each</dd></div>
+            <div><dt>Packages</dt><dd><span class="mono">GF12-P1</span> Table lamps<br><span class="mono">GF12-P2</span> Kitchenware<br><span class="mono">GF12-P3</span> Textiles</dd></div>
+          </dl>
+        </section>
+        </div>
+        <aside class="card stack lg:sticky lg:top-4" aria-label="Payment"><div><p class="m-0 text-sm muted font-semibold">You lock in escrow</p><p class="figure">3,000 木</p><p class="m-0 text-sm muted">Your balance: 6,412 木</p></div>
+          <p class="text-sm">That's all you pay. GajuFreight's 1% fee is paid by Tasman.</p>
+          <button class="btn primary block" type="button" disabled>Book and fund 3,000 木</button><a class="btn block" href="my-shipments.html">Not yet</a>
+          <h3>What happens next</h3><ol class="timeline"><li class="now"><strong>You book and fund</strong><span class="when">One signature does both</span></li><li class="next"><strong>Tasman confirms</strong><span class="when">Within a day. Until then you can cancel for a full refund</span></li><li class="next"><strong>Goods move, payments release</strong><span class="when">Each one when an independent company confirms it</span></li></ol>
+        </aside>
+      </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="late" role="group" aria-label="Too late to confirm">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#forwarder">My shipments</a><a href="legs-board.html">Legs</a></nav>
+    <span class="row"><span class="who">Tasman Freight Forwarding <small>· Forwarder</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html#forwarder"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">GF-2026-0012</h1><span class="badge warn">Not confirmed in time</span></div><p class="muted">Aroha Home Goods · Yantian → Tilburg</p></div></div>
+      <div class="card empty"><span class="tile warn"><span class="icon i-clock" aria-hidden="true"></span></span><h2 class="m-0">The time to confirm has passed</h2><p>It ended Sat 31 Oct, 10:08. Aroha's 3,000 木 stays locked until one of you cancels, so release it now if you can't take the job. If you still want it, ask Aroha to send a new request.</p><div class="row mt-2"><a class="btn primary" href="sign-action.html#decline-booking">Release Aroha's money</a><button class="btn" type="button">Message Aroha</button></div></div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state default" id="review" role="group" aria-label="Book and fund">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html" aria-current="page">My shipments</a><a href="request-quotes.html">Request quotes</a></nav>
+    <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Book with Tasman Freight Forwarding</h1></div><p class="muted">GF-2026-0012 · Yantian → Tilburg · quote accepted 30 Oct, 10:04</p></div></div>
+      <div class="grid lg:grid-cols-[1.6fr_1fr] items-start">
+        <div class="stack">
+        <section class="card"><div class="row spread"><h2 class="m-0">What you agreed</h2><span class="badge">■ Locked</span></div>
+          <dl class="facts">
+            <div><dt>Price</dt><dd><strong>3,000 木</strong></dd></div>
+            <div><dt>Paid as it moves</dt><dd><strong class="amount">600 木</strong> when Yantian Terminal Services scans it in<br><strong class="amount">900 木</strong> when Maasvlakte Port Services scans it in<br><strong class="amount">1,500 木</strong> on delivery</dd></div>
+            <div><dt>Delivered by</dt><dd>Sat 5 Dec 2026, 09:00 <small>block 1,222,140</small></dd></div>
+            <div><dt>Who confirms</dt><dd>Yantian Terminal Services, Maasvlakte Port Services, Delta Customs Brokers, Brabant Road Haulage</dd></div>
+            <div><dt>If you disagree</dt><dd>2 of 3 arbiters within 3 days, else 50% to Tasman <small>Freight Arbitration Desk, Marine Surveyors Guild, Independent Cargo Assessor</small></dd></div>
+            <div><dt>Challenge window</dt><dd>1 day, if a delivery is confirmed without the code</dd></div>
+          </dl>
+          <p class="text-sm muted">Read straight from the accepted quote, so nothing can change between agreeing and booking.</p></section>
+        <section class="card"><h2>What's being shipped</h2>
+          <dl class="facts">
+            <div><dt>To</dt><dd>Lindqvist Retail BV <small>Lindqvist DC, Kraaivenstraat 21, 5048 AB Tilburg</small></dd></div>
+            <div><dt>Load</dt><dd>3 pallets, 120 × 100 × 150 cm, 450 kg each</dd></div>
+            <div><dt>Packages</dt><dd><span class="mono">GF12-P1</span> Table lamps<br><span class="mono">GF12-P2</span> Kitchenware<br><span class="mono">GF12-P3</span> Textiles</dd></div>
+          </dl>
+        </section>
+        </div>
+        <aside class="card stack lg:sticky lg:top-4" aria-label="Payment"><div><p class="m-0 text-sm muted font-semibold">You lock in escrow</p><p class="figure">3,000 木</p><p class="m-0 text-sm muted">Your balance: 6,412 木</p></div>
+          <p class="text-sm">That's all you pay. GajuFreight's 1% fee is paid by Tasman.</p>
+          <a class="btn primary block" href="sign-action.html#book">Book and fund 3,000 木</a><a class="btn block" href="my-shipments.html">Not yet</a>
+          <h3>What happens next</h3><ol class="timeline"><li class="now"><strong>You book and fund</strong><span class="when">One signature does both</span></li><li class="next"><strong>Tasman confirms</strong><span class="when">Within a day. Until then you can cancel for a full refund</span></li><li class="next"><strong>Goods move, payments release</strong><span class="when">Each one when an independent company confirms it</span></li></ol>
+        </aside>
+      </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
 </body>
 </html>

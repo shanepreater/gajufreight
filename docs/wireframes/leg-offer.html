@@ -3,47 +3,218 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Leg request · GajuFreight wireframes</title>
+  <title>Leg offer · GajuFreight design</title>
   <link rel="icon" href="../brand/logo/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="wireframes.built.css">
 </head>
 <body>
-  <div class="wf-bar"><a href="index.html">← All screens</a><span>Leg request · carrier, phone · round 2</span></div>
-  <div class="device" aria-label="Leg request">
-    <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight">Leg request</span><span class="row"><span class="who">Brabant Road Haulage</span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
-    <main class="stack">
-      <h1>Rotterdam → Tilburg</h1>
-      <p class="muted">Tasman Freight Forwarding asks you to quote · shipment <span class="whitespace-nowrap">GF-2026-0010</span> · 3 units of 120 × 100 × 150 cm, 450 kg each</p>
-      <table>
-        <tbody>
-          <tr><th scope="row">Pick up</th><td>Maasvlakte II, Rotterdam · from 28 Oct</td></tr>
-          <tr><th scope="row">Deliver to</th><td>Lindqvist DC, Tilburg · by 30 Oct</td></tr>
-          <tr><th scope="row">Confirmed by</th><td>Lindqvist Retail BV (the consignee), or an attestor</td></tr>
-          <tr><th scope="row">Funds</th><td><span class="badge warn">Not yet locked</span> Tasman funds the leg after accepting your quote; you then confirm it before pickup (no bond needed at present)</td></tr>
-        </tbody>
-      </table>
-      <label for="leg-price">Your price <span class="hint">All on delivery · 🔒 visible only to you and Tasman in the app · no platform fee on legs</span></label>
-      <input id="leg-price" value="420 木">
-      <a class="btn primary block" href="sign-action.html#quote-leg">Send quote</a>
-      <a class="btn block" href="sign-action.html#decline">Decline this leg</a>
-      <div class="card stack" role="note">
-        <p class="m-0"><strong>State shown after Tasman counters:</strong> "Tasman asks for <strong>400 木</strong> (counter 1 of 3)." <em>Revise your quote</em> or <em>Decline</em>. Only Tasman can accept.</p>
-      </div>
-      <p class="muted">Each step costs a small network fee, shown in GajuMobile before you sign.</p>
-    </main>
-    <footer class="app-foot">
-      <details>
-        <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
-        <dl>
-          <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
-          <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
-          <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
-        </dl>
-      </details>
-    </footer>
+  <div class="wf-bar" data-theme="dark" role="region" aria-label="Design review">
+    <a href="index.html">← All screens</a><span>Leg, carrier</span>
+    <details><summary>States (8)</summary><span class="states"><a href="#offer">offer</a><a href="#countered">countered</a><a href="#accepted">accepted</a><a href="#confirm">confirm</a><a href="#on-the-way">on the way</a><a href="#paid">paid</a><a href="#extra">extra</a><a href="#lost">lost</a></span></details>
+    <details><summary>Design notes</summary><p>The carrier's side of a leg, on a phone: quote, wait, confirm, move, get paid. The two moments that cost a carrier money are setting off before the leg is funded, and before confirming it, so both say so.</p><p>Quote prices are public on-chain, so the field says so. Legs need no stake at the current settings (ADR 0018); if admins set a bond rate, the amount appears in step 4.</p></details>
   </div>
-  <main>
-    <div class="note">Carriers price their own leg, as forwarders do for the shipment (ADR 0015): the forwarder can counter up to 3 times and accepts. Carriers are wary of forwarders paying late, so the first thing they see is whether the money is locked and who confirms the handover. After funding, this card shows <em>Funds locked ✓ 400 木</em>, and on the day it opens the round-1 scan session.</div>
-  </main>
+  <div class="wf-head"><h2>Take a leg</h2><p>Brabant Road Haulage, on a phone</p></div>
+  <div class="phones">
+    <figure id="offer">
+      <figcaption><b>1. A job to quote for</b> · from My shipments</figcaption>
+      <div class="device">
+        <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight"></span><span class="env">Testnet demo</span><span class="row"><a class="btn feedback-btn" href="connect-wallet.html#session" aria-label="Signed in as Ruud Janssen: switch or sign out">Ruud J. ▾</a><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+        <main class="stack">
+          <div><p class="m-0 text-sm muted">Tasman Freight Forwarding · GF-2026-0010</p><h1 class="m-0">Rotterdam → Tilburg</h1></div>
+          <dl class="facts">
+            <div><dt>Collect</dt><dd>Maasvlakte II, Rotterdam <small>Tue 3 Nov, from 08:00</small></dd></div>
+            <div><dt>Deliver</dt><dd>Lindqvist DC, Tilburg <small>by Thu 5 Nov, 17:00</small></dd></div>
+            <div><dt>Load</dt><dd>3 pallets, 450 kg each</dd></div>
+            <div><dt>Paid</dt><dd>When Tasman confirms the delivery</dd></div>
+            <div><dt>Quote by</dt><dd>Sat 31 Oct, 12:00</dd></div>
+          </dl>
+          <div><label for="leg-price">Your price</label><span class="hint" id="leg-price-h">Public on-chain. No GajuFreight fee on legs</span><input id="leg-price" value="420 木" aria-describedby="leg-price-h"></div>
+          <a class="btn block primary" href="sign-action.html#quote-leg">Send quote</a>
+          <a class="btn block " href="sign-action.html#decline-leg">Decline</a>
+        </main>
+        <footer class="app-foot">
+          <details>
+            <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+            <dl>
+              <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+              <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+              <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+            </dl>
+          </details>
+        </footer>
+      </div>
+    </figure>
+    <figure id="countered">
+      <figcaption><b>2. They counter</b> · your turn</figcaption>
+      <div class="device">
+        <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight"></span><span class="env">Testnet demo</span><span class="row"><a class="btn feedback-btn" href="connect-wallet.html#session" aria-label="Signed in as Ruud Janssen: switch or sign out">Ruud J. ▾</a><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+        <main class="stack">
+          <div><p class="m-0 text-sm muted">Tasman Freight Forwarding · GF-2026-0010</p><h1 class="m-0">Rotterdam → Tilburg</h1><span class="badge pending">Your turn</span></div>
+          <div class="card fill"><p class="m-0 muted text-sm font-semibold">Tasman asks for</p><p class="figure">400 木</p><p class="m-0 text-sm">Your quote was 420 木 · counter 1 of 3</p></div>
+          <div><label for="leg-new">Your new price</label><input id="leg-new" value="400 木"></div>
+          <a class="btn block primary" href="sign-action.html#revise-leg">Send 400 木</a>
+          <a class="btn block " href="sign-action.html#decline-leg">Decline</a>
+        </main>
+        <footer class="app-foot">
+          <details>
+            <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+            <dl>
+              <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+              <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+              <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+            </dl>
+          </details>
+        </footer>
+      </div>
+    </figure>
+    <figure id="accepted">
+      <figcaption><b>3. Accepted</b> · wait before you set off</figcaption>
+      <div class="device">
+        <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight"></span><span class="env">Testnet demo</span><span class="row"><a class="btn feedback-btn" href="connect-wallet.html#session" aria-label="Signed in as Ruud Janssen: switch or sign out">Ruud J. ▾</a><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+        <main class="stack">
+          <div class="empty py-6"><span class="tile success"><span class="icon i-check" aria-hidden="true"></span></span><h1 class="m-0">You got the job</h1><p>400 木, Rotterdam → Tilburg</p></div>
+    <div class="alert warn" role="status"><span class="icon i-lock" aria-hidden="true"></span><div><strong>Don't set off yet</strong><p>Tasman hasn't funded this leg. We'll show it here as soon as the money is locked.</p></div></div>
+          <dl class="facts">
+            <div><dt>Collect</dt><dd>Maasvlakte II, Rotterdam <small>Tue 3 Nov, from 08:00</small></dd></div>
+            <div><dt>Deliver</dt><dd>Lindqvist DC, Tilburg <small>by Thu 5 Nov, 17:00</small></dd></div>
+            <div><dt>Load</dt><dd>3 pallets, 450 kg each</dd></div>
+          </dl>
+        </main>
+        <footer class="app-foot">
+          <details>
+            <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+            <dl>
+              <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+              <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+              <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+            </dl>
+          </details>
+        </footer>
+      </div>
+    </figure>
+    <figure id="confirm">
+      <figcaption><b>4. Funded: confirm</b> · money is locked first</figcaption>
+      <div class="device">
+        <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight"></span><span class="env">Testnet demo</span><span class="row"><a class="btn feedback-btn" href="connect-wallet.html#session" aria-label="Signed in as Ruud Janssen: switch or sign out">Ruud J. ▾</a><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+        <main class="stack">
+          <div><p class="m-0 text-sm muted">Tasman Freight Forwarding · GF-2026-0010</p><h1 class="m-0">Rotterdam → Tilburg</h1><span class="badge money">400 木 locked for you</span></div>
+          <dl class="facts">
+            <div><dt>Collect</dt><dd>Maasvlakte II, Rotterdam <small>Tue 3 Nov, from 08:00</small></dd></div>
+            <div><dt>Deliver</dt><dd>Lindqvist DC, Tilburg <small>by Thu 5 Nov, 17:00</small></dd></div>
+            <div><dt>Load</dt><dd>3 pallets, 450 kg each</dd></div>
+            <div><dt>Confirm by</dt><dd>Tue 3 Nov, 09:00 <small>block 1,206,780</small></dd></div>
+            <div><dt>You stake</dt><dd>Nothing at present</dd></div>
+          </dl>
+          <p class="irreversible">Once you confirm, the job is yours. If you step back later, Tasman gets back what you haven't earned.</p>
+          <a class="btn block primary" href="sign-action.html#confirm-leg">Confirm the job</a>
+          <a class="btn block " href="sign-action.html#cancel-leg-carrier">Turn it down</a>
+        </main>
+        <footer class="app-foot">
+          <details>
+            <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+            <dl>
+              <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+              <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+              <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+            </dl>
+          </details>
+        </footer>
+      </div>
+    </figure>
+    <figure id="on-the-way">
+      <figcaption><b>On the way</b> · scan at each end</figcaption>
+      <div class="device">
+        <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight"></span><span class="env">Testnet demo</span><span class="row"><a class="btn feedback-btn" href="connect-wallet.html#session" aria-label="Signed in as Ruud Janssen: switch or sign out">Ruud J. ▾</a><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+        <main class="stack">
+          <div><p class="m-0 text-sm muted">Tasman Freight Forwarding · GF-2026-0010</p><h1 class="m-0">Rotterdam → Tilburg</h1><span class="badge custody">In your care</span></div>
+          <div class="card fill"><p class="m-0 muted text-sm font-semibold">Held for you</p><p class="figure">400 木</p></div>
+          <dl class="facts">
+            <div><dt>Collected</dt><dd>Tue 3 Nov, 08:40, 3 of 3</dd></div>
+            <div><dt>Next</dt><dd>Prove delivery at Lindqvist DC</dd></div>
+          </dl>
+          <a class="btn block primary" href="proof-of-delivery.html">Start the delivery</a>
+          <a class="btn block " href="sign-action.html#step-back-leg">I can't finish this job</a>
+        </main>
+        <footer class="app-foot">
+          <details>
+            <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+            <dl>
+              <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+              <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+              <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+            </dl>
+          </details>
+        </footer>
+      </div>
+    </figure>
+    <figure id="paid">
+      <figcaption><b>5. Paid</b> · after the delivery</figcaption>
+      <div class="device">
+        <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight"></span><span class="env">Testnet demo</span><span class="row"><a class="btn feedback-btn" href="connect-wallet.html#session" aria-label="Signed in as Ruud Janssen: switch or sign out">Ruud J. ▾</a><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+        <main class="stack">
+          <div class="empty py-6"><span class="tile success"><span class="icon i-coin" aria-hidden="true"></span></span><h1 class="m-0">400 木 paid to you</h1><p>Tasman confirmed the delivery on 5 Nov, 11:05. It's final.</p></div>
+          <button class="btn block" type="button">Download receipt</button>
+          <a class="btn block " href="#extra">Waiting time or another cost?</a>
+        </main>
+        <footer class="app-foot">
+          <details>
+            <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+            <dl>
+              <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+              <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+              <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+            </dl>
+          </details>
+        </footer>
+      </div>
+    </figure>
+  </div>
+  <div class="wf-head"><h2>Less often</h2><p>The same job when it doesn't go to plan</p></div>
+  <div class="phones">
+    <figure id="lost">
+      <figcaption><b>Not chosen</b> · said plainly</figcaption>
+      <div class="device">
+        <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight"></span><span class="env">Testnet demo</span><span class="row"><a class="btn feedback-btn" href="connect-wallet.html#session" aria-label="Signed in as Ruud Janssen: switch or sign out">Ruud J. ▾</a><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+        <main class="stack">
+          <div class="empty py-6"><span class="tile"><span class="icon i-file" aria-hidden="true"></span></span><h1 class="m-0">Tasman chose another carrier</h1><p>Rotterdam → Tilburg, 3 Nov. Your 420 木 quote is closed.</p></div>
+          <a class="btn block " href="my-shipments.html#carrier">Back to my jobs</a>
+        </main>
+        <footer class="app-foot">
+          <details>
+            <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+            <dl>
+              <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+              <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+              <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+            </dl>
+          </details>
+        </footer>
+      </div>
+    </figure>
+    <figure id="extra">
+      <figcaption><b>Ask for an extra cost</b> · even after you're paid</figcaption>
+      <div class="device">
+        <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight"></span><span class="env">Testnet demo</span><span class="row"><a class="btn feedback-btn" href="connect-wallet.html#session" aria-label="Signed in as Ruud Janssen: switch or sign out">Ruud J. ▾</a><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+        <main class="stack">
+          <div><p class="m-0 text-sm muted">Tasman Freight Forwarding · GF-2026-0010</p><h1 class="m-0">Extra charge</h1></div>
+          <div><label for="ex-k">What for?</label><select id="ex-k"><option selected>Waiting time</option><option>Delivering again</option><option>Something else</option></select></div>
+          <div><label for="ex-a">Amount</label><input id="ex-a" value="35 木"></div>
+          <div><label for="ex-f">Proof</label><span class="hint" id="ex-f-h">A gate record or invoice</span><input id="ex-f" value="" type="file" aria-describedby="ex-f-h"></div>
+          <p class="text-sm muted">Tasman can pay it or decline it.</p>
+          <a class="btn block primary" href="sign-action.html#propose-leg-charge">Review and sign</a>
+        </main>
+        <footer class="app-foot">
+          <details>
+            <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+            <dl>
+              <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+              <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+              <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+            </dl>
+          </details>
+        </footer>
+      </div>
+    </figure>
+  </div>
 </body>
 </html>

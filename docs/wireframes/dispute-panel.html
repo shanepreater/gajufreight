@@ -3,66 +3,53 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dispute and vote · GajuFreight wireframes</title>
+  <title>Dispute · GajuFreight design</title>
   <link rel="icon" href="../brand/logo/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="wireframes.built.css">
 </head>
 <body>
-  <div class="wf-bar"><a href="index.html">← All screens</a><span>Dispute and vote · arbiter panel member, desktop</span></div>
-  <header class="app-head"><a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="row"><span class="who">Marine Surveyors Guild · arbiter</span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+  <div class="wf-bar" data-theme="dark" role="region" aria-label="Design review">
+    <a href="index.html">← All screens</a><span>Dispute</span>
+    <details><summary>States (15)</summary><span class="states"><a href="#flagged">shipper: flagged</a><a href="#raised">shipper: with the arbiters</a><a href="#ruled">shipper: ruled</a><a href="#deadlock">shipper: no decision</a><a href="#fallback-paid">shipper: 50% split paid</a><a href="#lapse">shipper: flag ran out</a><a href="#lapsed">shipper: flag closed</a><a href="#f-flagged">forwarder: flagged</a><a href="#f-raised">forwarder: with the arbiters</a><a href="#f-ruled">forwarder: ruled</a><a href="#vote">arbiter: vote</a><a href="#voted">arbiter: voted</a><a href="#a-ruled">arbiter: settled</a><a href="#a-deadlock">arbiter: no decision</a><a href="#read-only">not on the panel</a></span></details>
+    <details><summary>Design notes</summary><p>One page follows a dispute from flag to payout, for the shipper, the forwarder and the arbiters. Every payout table adds up: what went in (900 木 unpaid plus the 18 木 deposit) equals what came out.</p><p>The consignee never signs or pays (ADR 0022). Brabant flags for them, and only the shipper can then raise it, because the goods were already delivered. While the flag is open the challenge day keeps running, so the first screen says plainly what doing nothing means.</p><p>An arbiter sees the other votes only after voting. The shipper and forwarder see who has voted, but not how, until it's settled. The votes are public on-chain, so this protects fairness in the app, not secrecy.</p></details>
+  </div>
+  <div class="state" id="flagged" role="group" aria-label="Flagged, shipper">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html">My shipments</a><a href="request-quotes.html">Request quotes</a></nav>
+    <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
   <main class="stack">
-    <div class="row spread">
-      <div><h1>Dispute: GF-2026-0008</h1><p class="muted">Lindqvist Retail BV (consignee) reported it through Brabant, the delivery company · raised by Aroha Home Goods with an 18 木 deposit · 31 Oct 14:05</p></div>
-      <div class="min-w-65 card fill">
-        <strong>Time left to decide: 2 d 14 h</strong>
-        <div class="meter" role="img" aria-label="Arbitration window: 13 percent used"><span class="w-[13%]"></span></div>
-        <small>If no 2 votes match by 3 Nov 14:05 (block #24,980), the fallback applies: <strong>50%</strong> to the carrier.</small>
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">GF-2026-0008</h1><span class="badge warn">Problem flagged</span></div><p class="muted">Yantian → Tilburg · Aroha Home Goods with Tasman Freight Forwarding · 1 of 3 pallets missing</p></div></div>
+    <div class="alert warn" role="status"><span class="icon i-alert" aria-hidden="true"></span><div><strong>Raise this by Mon 2 Nov, 16:20, or Tasman can be paid</strong><p>Lindqvist says a pallet never came, and only you can act on it. The last 900 木 is frozen until then. Your day to challenge the delivery ended while it was flagged, so if the flag runs out the 900 木 can go to Tasman straight away. <span class="muted">Block 1,206,447</span></p></div></div>
+    <div class="grid lg:grid-cols-[1.6fr_1fr] items-start">
+      <div class="stack">
+        <section class="card"><h2>What went wrong</h2>
+        <blockquote class="m-0"><p>“Pallet 2, the kitchenware, never arrived.”</p></blockquote>
+        <p class="text-sm muted">Lindqvist Retail BV, who received the goods. They told Brabant Road Haulage, who flagged it on 30 Oct, 16:20.</p>
+        <h3>Evidence</h3><ul class="scan-list">
+          <li><span class="icon i-check text-success" aria-hidden="true"></span><span class="grow"><strong>Left Yantian with 3 of 3 pallets</strong><br><small>1 Oct, 16:40 · seal SL-448120 · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-alert text-warning" aria-hidden="true"></span><span class="grow"><strong>Reached Rotterdam with 2 of 3. GF8-P2 missing</strong><br><small>28 Oct, 07:55 · Maasvlakte Port Services · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-copy text-warning" aria-hidden="true"></span><span class="grow"><strong>GF8-P1’s label was also scanned at Antwerp</strong><br><small>28 Oct, while the pallet was in Rotterdam · <span class="badge warn">Possible copy</span></small></span></li>
+          <li><span class="icon i-alert text-warning" aria-hidden="true"></span><span class="grow"><strong>Delivered 2 of 3 to Tilburg</strong><br><small>30 Oct, 10:42 · Brabant Road Haulage · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-camera" aria-hidden="true"></span><span class="grow"><strong>2 photos from the delivery</strong><br><small>30 Oct · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+        </ul>
+        <a class="btn" href="shipment-detail.html#missing">See every scan</a>
+        </section>
+      </div>
+      <div class="stack">
+        <section class="card stack"><div><p class="m-0 text-sm muted font-semibold">Deposit to raise it</p><p class="figure">18 木</p></div>
+          <p class="m-0">2% of the 900 木 in dispute. You get it back if the arbiters give you at least half.</p>
+          <a class="btn primary block" href="sign-action.html#dispute-shipper">Raise the dispute</a>
+          <p class="text-sm muted">3 independent arbiters then have 3 days to decide the split.</p></section>
+    <section class="card" aria-label="Payment">
+      <div class="row spread mb-3"><h2 class="m-0">Payment</h2><span class="row gap-0 text-sm muted"><span class="icon i-shield" aria-hidden="true"></span>&nbsp;Held by the contract, not by GajuFreight</span></div>
+      <dl class="sums list"><div><dt><span class="icon i-check" aria-hidden="true"></span> Paid to Tasman</dt><dd>2,100 木</dd></div><div class="op" aria-hidden="true">+</div><div><dt><span class="icon i-lock" aria-hidden="true"></span> Frozen</dt><dd>900 木</dd></div><div class="op" aria-hidden="true">=</div><div class="total"><dt>Agreed price</dt><dd>3,000 木</dd></div></dl>
+      <p class="muted mt-3 mb-0">Payments already made never reverse. Only the 900 木 can be split.</p>
+    </section>
       </div>
     </div>
-
-    <div class="grid">
-      <section aria-labelledby="claim" class="stack">
-        <h2 id="claim">The claim</h2>
-        <blockquote class="card">"Pallet GF8-P2 never arrived (see Rotterdam scan-in)."</blockquote>
-        <h3>Evidence</h3>
-        <ul>
-          <li>Yantian scan-out: <strong>3 of 3</strong>, seal SL-448120 <span class="badge ok">Matches on-chain hash</span></li>
-          <li>Rotterdam scan-in: <strong>2 of 3</strong>, GF8-P2 missing <span class="badge ok">Matches on-chain hash</span></li>
-          <li>Antwerp: GF8-P1 label seen while P1 was in Rotterdam <span class="badge warn">Possible clone</span></li>
-          <li>Delivery photos (2) from the consignee <span class="badge ok">Matches on-chain hash</span></li>
-        </ul>
-        <p><a href="shipment-detail.html">Full timeline and custody</a></p>
-      </section>
-
-      <section aria-labelledby="panel" class="stack">
-        <h2 id="panel">The panel: 2 of 3 must agree</h2>
-        <div class="meter" role="img" aria-label="Quorum progress: 1 of 2 matching votes"><span class="w-1/2"></span></div>
-        <p aria-live="polite"><strong>1 of 3</strong> arbiters have voted · 2 matching votes settle it</p>
-        <table>
-          <thead><tr><th scope="col">Arbiter</th><th scope="col">Vote: carrier share</th></tr></thead>
-          <tbody>
-            <tr><td>Freight Arbitration Desk</td><td><em>Voted · hidden until you vote</em></td></tr>
-            <tr><td>Marine Surveyors Guild (you)</td><td><em>Not voted</em></td></tr>
-            <tr><td>Independent Cargo Assessor</td><td><em>Not voted</em></td></tr>
-            <tr><td colspan="2"><small>All three are verified arbiters. Aroha proposed the panel; Tasman could have swapped one.</small></td></tr>
-          </tbody>
-        </table>
-
-        <h2 id="vote">Your vote</h2>
-        <label for="split">Carrier's share <span class="hint">The rest is refunded to the shipper</span></label>
-        <input id="split" type="range" min="0" max="100" value="67" aria-valuetext="67 percent to the carrier">
-        <p>Splits the <strong>unpaid 900 木</strong> (2,100 木 was paid at milestones), after the 18 木 arbiter fee: <strong>67%</strong> → Tasman Freight Forwarding <strong>590.94 木</strong> · Aroha Home Goods <strong>291.06 木</strong></p>
-        <div class="row">
-        </div>
-        <p class="muted">You're paid for voting, not for the outcome: 9 木 each if two of you vote, whichever split you choose. An arbiter who doesn't vote isn't paid, and it shows on their record.</p>
-        <p class="irreversible">If your vote makes 2 matching votes, the funds are split immediately. This can't be undone.</p>
-        <a class="btn primary" href="sign-action.html#vote">Sign vote: 67%</a>
-        <p class="muted">Other votes appear after you sign. <button class="help" type="button" popovertarget="h-votes" aria-label="Help: why other votes are hidden"></button></p>
-        <div class="help-pop" id="h-votes" popover><h3>Why other votes are hidden</h3><p>You see the other arbiters' votes only after you've cast yours, so nobody is swayed before deciding.</p><p>You can change your vote until the dispute settles.</p><button class="btn" type="button" popovertarget="h-votes" popovertargetaction="hide">Close</button></div>
-      </section>
-    </div>
-
-    <div class="note">After the window, the box at the top switches to <em>Apply the fallback split (50%)</em>, which any party or arbiter can use. Someone not on the panel sees this page read-only, because voting would be rejected (<code>ONLY_ARBITER</code>).</div>
   </main>
   <footer class="app-foot">
     <details>
@@ -74,5 +61,730 @@
       </dl>
     </details>
   </footer>
+  </div>
+  <div class="state" id="raised" role="group" aria-label="With the arbiters, shipper">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html">My shipments</a><a href="request-quotes.html">Request quotes</a></nav>
+    <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">GF-2026-0008</h1><span class="badge pending">With the arbiters</span></div><p class="muted">Yantian → Tilburg · Aroha Home Goods with Tasman Freight Forwarding · 1 of 3 pallets missing</p></div></div>
+    <div class="alert info" role="status"><span class="icon i-scales" aria-hidden="true"></span><div><strong>The arbiters are deciding</strong><p>You raised this on Sat 31 Oct, 14:05. There's nothing more to sign. We'll show the split here as soon as it's final.</p></div></div>
+    <div class="grid lg:grid-cols-[1.6fr_1fr] items-start">
+      <div class="stack">
+        <section class="card"><h2>2 days 14 hours left</h2>
+        <div class="meter" role="img" aria-label="Time used to decide"><span class="w-[13%]"></span></div>
+        <p class="mb-0 mt-3">If no two votes match by Tue 3 Nov, 14:05, the split agreed at booking applies: 50% each. <span class="muted">Block 1,206,882</span></p>
+        </section>
+        <section class="card"><h2>What went wrong</h2>
+        <blockquote class="m-0"><p>“Pallet 2, the kitchenware, never arrived.”</p></blockquote>
+        <p class="text-sm muted">Lindqvist Retail BV, who received the goods. They told Brabant Road Haulage, who flagged it on 30 Oct, 16:20.</p>
+        <h3>Evidence</h3><ul class="scan-list">
+          <li><span class="icon i-check text-success" aria-hidden="true"></span><span class="grow"><strong>Left Yantian with 3 of 3 pallets</strong><br><small>1 Oct, 16:40 · seal SL-448120 · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-alert text-warning" aria-hidden="true"></span><span class="grow"><strong>Reached Rotterdam with 2 of 3. GF8-P2 missing</strong><br><small>28 Oct, 07:55 · Maasvlakte Port Services · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-copy text-warning" aria-hidden="true"></span><span class="grow"><strong>GF8-P1’s label was also scanned at Antwerp</strong><br><small>28 Oct, while the pallet was in Rotterdam · <span class="badge warn">Possible copy</span></small></span></li>
+          <li><span class="icon i-alert text-warning" aria-hidden="true"></span><span class="grow"><strong>Delivered 2 of 3 to Tilburg</strong><br><small>30 Oct, 10:42 · Brabant Road Haulage · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-camera" aria-hidden="true"></span><span class="grow"><strong>2 photos from the delivery</strong><br><small>30 Oct · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+        </ul>
+        <a class="btn" href="shipment-detail.html#missing">See every scan</a>
+        </section>
+      </div>
+      <div class="stack">
+    <section class="card" aria-label="Payment">
+      <div class="row spread mb-3"><h2 class="m-0">Payment</h2><span class="row gap-0 text-sm muted"><span class="icon i-shield" aria-hidden="true"></span>&nbsp;Held by the contract, not by GajuFreight</span></div>
+      <dl class="sums list"><div><dt><span class="icon i-check" aria-hidden="true"></span> Paid to Tasman</dt><dd>2,100 木</dd></div><div class="op" aria-hidden="true">+</div><div><dt><span class="icon i-lock" aria-hidden="true"></span> Frozen</dt><dd>900 木</dd></div><div class="op" aria-hidden="true">=</div><div class="total"><dt>Agreed price</dt><dd>3,000 木</dd></div></dl>
+      <p class="muted mt-3 mb-0">Payments already made never reverse. Only the 900 木 can be split.</p>
+    </section>
+        <section class="card"><h2>The arbiters</h2>
+        <p><strong>2 of 3 must choose the same split</strong></p><ul class="scan-list">
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Freight Arbitration Desk</strong><br><small>Voted</small></span><span class="badge ok">Voted</span></li>
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Marine Surveyors Guild</strong><br><small>Not voted yet</small></span></li>
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Independent Cargo Assessor</strong><br><small>Not voted yet</small></span></li>
+        </ul>
+        </section>
+        <section class="card"><h2>Your deposit</h2>
+        <p class="mb-0"><strong>18 木</strong>, returned if you get at least half of the 900 木.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="ruled" role="group" aria-label="Ruled, shipper">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html">My shipments</a><a href="request-quotes.html">Request quotes</a></nav>
+    <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">GF-2026-0008</h1><span class="badge final">Settled</span></div><p class="muted">Yantian → Tilburg · Aroha Home Goods with Tasman Freight Forwarding · 1 of 3 pallets missing</p></div></div>
+    <div class="alert success" role="status"><span class="icon i-scales" aria-hidden="true"></span><div><strong>The arbiters split it 67% to Tasman, 33% to Aroha</strong><p>You received 291.06 木. Settled Mon 2 Nov, 11:20. It's final and nothing is left in escrow.</p></div><button class="btn" type="button"><span class="icon i-file" aria-hidden="true"></span> Download receipt</button></div>
+    <div class="grid lg:grid-cols-[1.6fr_1fr] items-start">
+      <div class="stack">
+        <section class="card"><h2>How it was paid out</h2>
+        <table><thead><tr><th scope="col">Who</th><th scope="col">Why</th><th scope="col" class="text-right">Gets</th></tr></thead><tbody>
+          <tr><th scope="row">Tasman</th><td>67% of 882 木, plus the deposit</td><td class="amount text-right">608.94 木</td></tr>
+          <tr><th scope="row">Aroha</th><td>33% of 882 木</td><td class="amount text-right">291.06 木</td></tr>
+          <tr><th scope="row">3 arbiters</th><td>6 木 each for voting</td><td class="amount text-right">18 木</td></tr>
+          <tr><th scope="row" class="font-bold">Total</th><td>900 木 unpaid + 18 木 deposit</td><td class="amount text-right font-bold">918 木</td></tr></tbody></table>
+        <p class="text-sm muted mt-3 mb-0">The deposit goes back to whoever raised the dispute only if they get at least half. Aroha got 33%, so it went to Tasman.</p>
+        </section>
+        <section class="card"><h2>What went wrong</h2>
+        <blockquote class="m-0"><p>“Pallet 2, the kitchenware, never arrived.”</p></blockquote>
+        <p class="text-sm muted">Lindqvist Retail BV, who received the goods. They told Brabant Road Haulage, who flagged it on 30 Oct, 16:20.</p>
+        <h3>Evidence</h3><ul class="scan-list">
+          <li><span class="icon i-check text-success" aria-hidden="true"></span><span class="grow"><strong>Left Yantian with 3 of 3 pallets</strong><br><small>1 Oct, 16:40 · seal SL-448120 · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-alert text-warning" aria-hidden="true"></span><span class="grow"><strong>Reached Rotterdam with 2 of 3. GF8-P2 missing</strong><br><small>28 Oct, 07:55 · Maasvlakte Port Services · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-copy text-warning" aria-hidden="true"></span><span class="grow"><strong>GF8-P1’s label was also scanned at Antwerp</strong><br><small>28 Oct, while the pallet was in Rotterdam · <span class="badge warn">Possible copy</span></small></span></li>
+          <li><span class="icon i-alert text-warning" aria-hidden="true"></span><span class="grow"><strong>Delivered 2 of 3 to Tilburg</strong><br><small>30 Oct, 10:42 · Brabant Road Haulage · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-camera" aria-hidden="true"></span><span class="grow"><strong>2 photos from the delivery</strong><br><small>30 Oct · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+        </ul>
+        <a class="btn" href="shipment-detail.html#missing">See every scan</a>
+        </section>
+      </div>
+      <div class="stack">
+        <section class="card"><h2>The arbiters</h2>
+        <p><strong>2 votes matched, at 67%</strong></p><ul class="scan-list">
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Freight Arbitration Desk</strong><br><small>Voted 80% to Tasman, 20% to Aroha</small></span><strong class="amount">80%</strong></li>
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Marine Surveyors Guild</strong><br><small>Voted 67% to Tasman, 33% to Aroha</small></span><strong class="amount">67%</strong></li>
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Independent Cargo Assessor</strong><br><small>Voted 67% to Tasman, 33% to Aroha</small></span><strong class="amount">67%</strong></li>
+        </ul>
+        </section>
+        <section class="card"><h2>The whole shipment</h2>
+        <dl class="facts">
+          <div><dt>Tasman</dt><dd>2,100 木 along the way + 590.94 木 by ruling</dd></div>
+          <div><dt>Aroha</dt><dd>291.06 木 back by ruling</dd></div>
+          <div><dt>Arbiters</dt><dd>18 木</dd></div>
+          <div><dt>Adds up to</dt><dd><strong>3,000 木</strong>, the agreed price</dd></div>
+        </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="deadlock" role="group" aria-label="No decision, shipper">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html">My shipments</a><a href="request-quotes.html">Request quotes</a></nav>
+    <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">GF-2026-0008</h1><span class="badge warn">No decision in time</span></div><p class="muted">Aroha Home Goods with Tasman Freight Forwarding</p></div></div>
+    <div class="alert warn" role="status"><span class="icon i-clock" aria-hidden="true"></span><div><strong>Two votes never matched</strong><p>The arbiters' time ended Tue 3 Nov, 14:05. The split agreed at booking now applies: 50% each. Anyone on the shipment, or any of its arbiters, can sign to pay it out.</p></div><a class="btn primary" href="sign-action.html#fallback">Apply the 50% split</a></div>
+    <div class="grid lg:grid-cols-[1.6fr_1fr] items-start">
+      <div class="stack">
+        <section class="card"><h2>What this pays</h2>
+        <table><thead><tr><th scope="col">Who</th><th scope="col">Why</th><th scope="col" class="text-right">Gets</th></tr></thead><tbody>
+          <tr><th scope="row">Aroha</th><td>50% of 882 木, plus the deposit back</td><td class="amount text-right">459 木</td></tr>
+          <tr><th scope="row">Tasman</th><td>50% of 882 木</td><td class="amount text-right">441 木</td></tr>
+          <tr><th scope="row">2 arbiters</th><td>9 木 each for voting</td><td class="amount text-right">18 木</td></tr>
+          <tr><th scope="row" class="font-bold">Total</th><td>900 木 unpaid + 18 木 deposit</td><td class="amount text-right font-bold">918 木</td></tr></tbody></table>
+        <p class="text-sm muted mt-3 mb-0">If no arbiter had voted, there would be no fee: 450 木 each, and Aroha's deposit back.</p>
+        </section>
+      </div>
+      <div class="stack">
+        <section class="card"><h2>The arbiters</h2>
+        <p><strong>No two votes matched</strong></p><ul class="scan-list">
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Freight Arbitration Desk</strong><br><small>Voted 80% to Tasman</small></span><strong class="amount">80%</strong></li>
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Marine Surveyors Guild</strong><br><small>Voted 67% to Tasman</small></span><strong class="amount">67%</strong></li>
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Independent Cargo Assessor</strong><br><small>Didn't vote, so isn't paid</small></span><span class="badge warn">No vote</span></li>
+        </ul>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="fallback-paid" role="group" aria-label="Fallback paid, shipper">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html">My shipments</a><a href="request-quotes.html">Request quotes</a></nav>
+    <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">GF-2026-0008</h1><span class="badge final">Settled</span></div><p class="muted">Yantian → Tilburg · Aroha Home Goods with Tasman Freight Forwarding · 1 of 3 pallets missing</p></div></div>
+    <div class="alert success" role="status"><span class="icon i-scales" aria-hidden="true"></span><div><strong>Split 50% each, as agreed at booking</strong><p>You received 459 木, including your 18 木 deposit. Settled Tue 3 Nov, 15:10. It's final and nothing is left in escrow.</p></div></div>
+    <div class="grid lg:grid-cols-[1.6fr_1fr] items-start">
+      <div class="stack">
+        <section class="card"><h2>How it was paid out</h2>
+        <table><thead><tr><th scope="col">Who</th><th scope="col">Why</th><th scope="col" class="text-right">Gets</th></tr></thead><tbody>
+          <tr><th scope="row">Aroha</th><td>50% of 882 木, plus the deposit back</td><td class="amount text-right">459 木</td></tr>
+          <tr><th scope="row">Tasman</th><td>50% of 882 木</td><td class="amount text-right">441 木</td></tr>
+          <tr><th scope="row">2 arbiters</th><td>9 木 each for voting</td><td class="amount text-right">18 木</td></tr>
+          <tr><th scope="row" class="font-bold">Total</th><td>900 木 unpaid + 18 木 deposit</td><td class="amount text-right font-bold">918 木</td></tr></tbody></table>
+        </section>
+      </div>
+      <div class="stack">
+        <section class="card"><h2>The arbiters</h2>
+        <p><strong>No two votes matched</strong></p><ul class="scan-list">
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Freight Arbitration Desk</strong><br><small>Voted 80% to Tasman</small></span><strong class="amount">80%</strong></li>
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Marine Surveyors Guild</strong><br><small>Voted 67% to Tasman</small></span><strong class="amount">67%</strong></li>
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Independent Cargo Assessor</strong><br><small>Didn't vote, so wasn't paid</small></span><span class="badge warn">No vote</span></li>
+        </ul>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="lapse" role="group" aria-label="Flag ran out">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html">My shipments</a><a href="request-quotes.html">Request quotes</a></nav>
+    <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">GF-2026-0008</h1><span class="badge warn">Flag ran out</span></div><p class="muted">Yantian → Tilburg · Aroha Home Goods with Tasman Freight Forwarding · 1 of 3 pallets missing</p></div></div>
+    <div class="alert warn" role="status"><span class="icon i-clock" aria-hidden="true"></span><div><strong>Nobody raised this in time</strong><p>The time to raise it ended Mon 2 Nov, 16:20. Close the flag to put the delivery back to where it was.</p></div><a class="btn primary" href="sign-action.html#lapse">Close the flag</a></div>
+    <div class="grid lg:grid-cols-[1.6fr_1fr] items-start">
+      <div class="stack">
+        <section class="card"><h2>What went wrong</h2>
+        <blockquote class="m-0"><p>“Pallet 2, the kitchenware, never arrived.”</p></blockquote>
+        <p class="text-sm muted">Lindqvist Retail BV, who received the goods. They told Brabant Road Haulage, who flagged it on 30 Oct, 16:20.</p>
+        <h3>Evidence</h3><ul class="scan-list">
+          <li><span class="icon i-check text-success" aria-hidden="true"></span><span class="grow"><strong>Left Yantian with 3 of 3 pallets</strong><br><small>1 Oct, 16:40 · seal SL-448120 · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-alert text-warning" aria-hidden="true"></span><span class="grow"><strong>Reached Rotterdam with 2 of 3. GF8-P2 missing</strong><br><small>28 Oct, 07:55 · Maasvlakte Port Services · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-copy text-warning" aria-hidden="true"></span><span class="grow"><strong>GF8-P1’s label was also scanned at Antwerp</strong><br><small>28 Oct, while the pallet was in Rotterdam · <span class="badge warn">Possible copy</span></small></span></li>
+          <li><span class="icon i-alert text-warning" aria-hidden="true"></span><span class="grow"><strong>Delivered 2 of 3 to Tilburg</strong><br><small>30 Oct, 10:42 · Brabant Road Haulage · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-camera" aria-hidden="true"></span><span class="grow"><strong>2 photos from the delivery</strong><br><small>30 Oct · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+        </ul>
+        <a class="btn" href="shipment-detail.html#missing">See every scan</a>
+        </section>
+      </div>
+      <div class="stack">
+    <section class="card" aria-label="Payment">
+      <div class="row spread mb-3"><h2 class="m-0">Payment</h2><span class="row gap-0 text-sm muted"><span class="icon i-shield" aria-hidden="true"></span>&nbsp;Held by the contract, not by GajuFreight</span></div>
+      <dl class="sums list"><div><dt><span class="icon i-check" aria-hidden="true"></span> Paid to Tasman</dt><dd>2,100 木</dd></div><div class="op" aria-hidden="true">+</div><div><dt><span class="icon i-lock" aria-hidden="true"></span> Frozen</dt><dd>900 木</dd></div><div class="op" aria-hidden="true">=</div><div class="total"><dt>Agreed price</dt><dd>3,000 木</dd></div></dl>
+      <p class="muted mt-3 mb-0">Payments already made never reverse. Only the 900 木 can be split.</p>
+    </section>
+        <section class="card"><h2>What happens then</h2>
+        <p>The delivery can be released to Tasman. Until someone does that, you can still raise a dispute yourself.</p>
+        <p class="text-sm muted mb-0">A shipment can be flagged only once.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="lapsed" role="group" aria-label="Flag closed">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html">My shipments</a><a href="request-quotes.html">Request quotes</a></nav>
+    <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">GF-2026-0008</h1><span class="badge pending">Delivered, payment ready</span></div><p class="muted">Yantian → Tilburg · Aroha Home Goods with Tasman Freight Forwarding · 1 of 3 pallets missing</p></div></div>
+    <div class="alert warn" role="status"><span class="icon i-alert" aria-hidden="true"></span><div><strong>The last 900 木 can now be released to Tasman</strong><p>The flag is closed and the day to challenge the delivery is over. If you still disagree, raise a dispute before anyone releases it.</p></div><div class="row"><a class="btn danger" href="sign-action.html#dispute-shipper">Raise a dispute: 18 木</a><a class="btn" href="sign-action.html#release-held-0008">Release 900 木</a></div></div>
+    <div class="grid lg:grid-cols-[1.6fr_1fr] items-start">
+      <div class="stack">
+        <section class="card"><h2>What went wrong</h2>
+        <blockquote class="m-0"><p>“Pallet 2, the kitchenware, never arrived.”</p></blockquote>
+        <p class="text-sm muted">Lindqvist Retail BV, who received the goods. They told Brabant Road Haulage, who flagged it on 30 Oct, 16:20.</p>
+        <h3>Evidence</h3><ul class="scan-list">
+          <li><span class="icon i-check text-success" aria-hidden="true"></span><span class="grow"><strong>Left Yantian with 3 of 3 pallets</strong><br><small>1 Oct, 16:40 · seal SL-448120 · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-alert text-warning" aria-hidden="true"></span><span class="grow"><strong>Reached Rotterdam with 2 of 3. GF8-P2 missing</strong><br><small>28 Oct, 07:55 · Maasvlakte Port Services · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-copy text-warning" aria-hidden="true"></span><span class="grow"><strong>GF8-P1’s label was also scanned at Antwerp</strong><br><small>28 Oct, while the pallet was in Rotterdam · <span class="badge warn">Possible copy</span></small></span></li>
+          <li><span class="icon i-alert text-warning" aria-hidden="true"></span><span class="grow"><strong>Delivered 2 of 3 to Tilburg</strong><br><small>30 Oct, 10:42 · Brabant Road Haulage · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-camera" aria-hidden="true"></span><span class="grow"><strong>2 photos from the delivery</strong><br><small>30 Oct · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+        </ul>
+        <a class="btn" href="shipment-detail.html#missing">See every scan</a>
+        </section>
+      </div>
+      <div class="stack">
+    <section class="card" aria-label="Payment">
+      <div class="row spread mb-3"><h2 class="m-0">Payment</h2><span class="row gap-0 text-sm muted"><span class="icon i-shield" aria-hidden="true"></span>&nbsp;Held by the contract, not by GajuFreight</span></div>
+      <dl class="sums list"><div><dt><span class="icon i-check" aria-hidden="true"></span> Paid to Tasman</dt><dd>2,100 木</dd></div><div class="op" aria-hidden="true">+</div><div><dt><span class="icon i-lock" aria-hidden="true"></span> Held in escrow</dt><dd>900 木</dd></div><div class="op" aria-hidden="true">=</div><div class="total"><dt>Agreed price</dt><dd>3,000 木</dd></div></dl>
+      <p class="muted mt-3 mb-0">Payments already made never reverse. Only the 900 木 can be split.</p>
+    </section>
+      </div>
+    </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="f-flagged" role="group" aria-label="Flagged, forwarder">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#forwarder">My shipments</a><a href="legs-board.html">Legs</a></nav>
+    <span class="row"><span class="who">Tasman Freight Forwarding <small>· Forwarder</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html#forwarder"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">GF-2026-0008</h1><span class="badge warn">Problem flagged</span></div><p class="muted">Yantian → Tilburg · Aroha Home Goods with Tasman Freight Forwarding · 1 of 3 pallets missing</p></div></div>
+    <div class="alert info" role="status"><span class="icon i-clock" aria-hidden="true"></span><div><strong>Waiting for Aroha</strong><p>Lindqvist reported a missing pallet. Aroha has until Mon 2 Nov, 16:20 to raise a dispute. Until then the last 900 木 is frozen.</p></div></div>
+    <div class="grid lg:grid-cols-[1.6fr_1fr] items-start">
+      <div class="stack">
+        <section class="card"><h2>What went wrong</h2>
+        <blockquote class="m-0"><p>“Pallet 2, the kitchenware, never arrived.”</p></blockquote>
+        <p class="text-sm muted">Lindqvist Retail BV, who received the goods. They told Brabant Road Haulage, who flagged it on 30 Oct, 16:20.</p>
+        <h3>Evidence</h3><ul class="scan-list">
+          <li><span class="icon i-check text-success" aria-hidden="true"></span><span class="grow"><strong>Left Yantian with 3 of 3 pallets</strong><br><small>1 Oct, 16:40 · seal SL-448120 · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-alert text-warning" aria-hidden="true"></span><span class="grow"><strong>Reached Rotterdam with 2 of 3. GF8-P2 missing</strong><br><small>28 Oct, 07:55 · Maasvlakte Port Services · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-copy text-warning" aria-hidden="true"></span><span class="grow"><strong>GF8-P1’s label was also scanned at Antwerp</strong><br><small>28 Oct, while the pallet was in Rotterdam · <span class="badge warn">Possible copy</span></small></span></li>
+          <li><span class="icon i-alert text-warning" aria-hidden="true"></span><span class="grow"><strong>Delivered 2 of 3 to Tilburg</strong><br><small>30 Oct, 10:42 · Brabant Road Haulage · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-camera" aria-hidden="true"></span><span class="grow"><strong>2 photos from the delivery</strong><br><small>30 Oct · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+        </ul>
+        <a class="btn" href="shipment-detail.html#missing">See every scan</a>
+        </section>
+      </div>
+      <div class="stack">
+    <section class="card" aria-label="Payment">
+      <div class="row spread mb-3"><h2 class="m-0">Payment</h2><span class="row gap-0 text-sm muted"><span class="icon i-shield" aria-hidden="true"></span>&nbsp;Held by the contract, not by GajuFreight</span></div>
+      <dl class="sums list"><div><dt><span class="icon i-check" aria-hidden="true"></span> Paid to Tasman</dt><dd>2,100 木</dd></div><div class="op" aria-hidden="true">+</div><div><dt><span class="icon i-lock" aria-hidden="true"></span> Frozen</dt><dd>900 木</dd></div><div class="op" aria-hidden="true">=</div><div class="total"><dt>Agreed price</dt><dd>3,000 木</dd></div></dl>
+      <p class="muted mt-3 mb-0">Payments already made never reverse. Only the 900 木 can be split.</p>
+    </section>
+        <section class="card"><h2>What you can do</h2>
+        <p>Only Aroha can raise this one, because the goods have been delivered. If you can find the pallet or agree a fix, that may settle it sooner.</p>
+        <button class="btn block" type="button">Message Aroha</button>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="f-raised" role="group" aria-label="With the arbiters, forwarder">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#forwarder">My shipments</a><a href="legs-board.html">Legs</a></nav>
+    <span class="row"><span class="who">Tasman Freight Forwarding <small>· Forwarder</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html#forwarder"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">GF-2026-0008</h1><span class="badge pending">With the arbiters</span></div><p class="muted">Yantian → Tilburg · Aroha Home Goods with Tasman Freight Forwarding · 1 of 3 pallets missing</p></div></div>
+    <div class="alert info" role="status"><span class="icon i-scales" aria-hidden="true"></span><div><strong>Aroha raised a dispute</strong><p>2 of 3 arbiters must agree how to split the last 900 木. You keep the 2,100 木 already paid.</p></div></div>
+    <div class="grid lg:grid-cols-[1.6fr_1fr] items-start">
+      <div class="stack">
+        <section class="card"><h2>2 days 14 hours left</h2>
+        <div class="meter" role="img" aria-label="Time used to decide"><span class="w-[13%]"></span></div>
+        <p class="mb-0 mt-3">If no two votes match by Tue 3 Nov, 14:05, the split agreed at booking applies: 50% each. <span class="muted">Block 1,206,882</span></p>
+        </section>
+        <section class="card"><h2>What went wrong</h2>
+        <blockquote class="m-0"><p>“Pallet 2, the kitchenware, never arrived.”</p></blockquote>
+        <p class="text-sm muted">Lindqvist Retail BV, who received the goods. They told Brabant Road Haulage, who flagged it on 30 Oct, 16:20.</p>
+        <h3>Evidence</h3><ul class="scan-list">
+          <li><span class="icon i-check text-success" aria-hidden="true"></span><span class="grow"><strong>Left Yantian with 3 of 3 pallets</strong><br><small>1 Oct, 16:40 · seal SL-448120 · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-alert text-warning" aria-hidden="true"></span><span class="grow"><strong>Reached Rotterdam with 2 of 3. GF8-P2 missing</strong><br><small>28 Oct, 07:55 · Maasvlakte Port Services · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-copy text-warning" aria-hidden="true"></span><span class="grow"><strong>GF8-P1’s label was also scanned at Antwerp</strong><br><small>28 Oct, while the pallet was in Rotterdam · <span class="badge warn">Possible copy</span></small></span></li>
+          <li><span class="icon i-alert text-warning" aria-hidden="true"></span><span class="grow"><strong>Delivered 2 of 3 to Tilburg</strong><br><small>30 Oct, 10:42 · Brabant Road Haulage · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-camera" aria-hidden="true"></span><span class="grow"><strong>2 photos from the delivery</strong><br><small>30 Oct · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+        </ul>
+        <a class="btn" href="shipment-detail.html#missing">See every scan</a>
+        </section>
+      </div>
+      <div class="stack">
+    <section class="card" aria-label="Payment">
+      <div class="row spread mb-3"><h2 class="m-0">Payment</h2><span class="row gap-0 text-sm muted"><span class="icon i-shield" aria-hidden="true"></span>&nbsp;Held by the contract, not by GajuFreight</span></div>
+      <dl class="sums list"><div><dt><span class="icon i-check" aria-hidden="true"></span> Paid to Tasman</dt><dd>2,100 木</dd></div><div class="op" aria-hidden="true">+</div><div><dt><span class="icon i-lock" aria-hidden="true"></span> Frozen</dt><dd>900 木</dd></div><div class="op" aria-hidden="true">=</div><div class="total"><dt>Agreed price</dt><dd>3,000 木</dd></div></dl>
+      <p class="muted mt-3 mb-0">Payments already made never reverse. Only the 900 木 can be split.</p>
+    </section>
+        <section class="card"><h2>The arbiters</h2>
+        <p><strong>2 of 3 must choose the same split</strong></p><ul class="scan-list">
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Freight Arbitration Desk</strong><br><small>Voted</small></span><span class="badge ok">Voted</span></li>
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Marine Surveyors Guild</strong><br><small>Not voted yet</small></span></li>
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Independent Cargo Assessor</strong><br><small>Not voted yet</small></span></li>
+        </ul>
+        </section>
+        <section class="card"><h2>Add to the evidence</h2>
+        <p>The arbiters already see every scan. If you have more, send it to them.</p>
+        <button class="btn block" type="button">Add a document</button>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="f-ruled" role="group" aria-label="Ruled, forwarder">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#forwarder">My shipments</a><a href="legs-board.html">Legs</a></nav>
+    <span class="row"><span class="who">Tasman Freight Forwarding <small>· Forwarder</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html#forwarder"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">GF-2026-0008</h1><span class="badge final">Settled</span></div><p class="muted">Yantian → Tilburg · Aroha Home Goods with Tasman Freight Forwarding · 1 of 3 pallets missing</p></div></div>
+    <div class="alert success" role="status"><span class="icon i-scales" aria-hidden="true"></span><div><strong>The arbiters split it 67% to Tasman, 33% to Aroha</strong><p>You received 608.94 木, including Aroha's 18 木 deposit. Settled Mon 2 Nov, 11:20. It's final and nothing is left in escrow.</p></div><button class="btn" type="button"><span class="icon i-file" aria-hidden="true"></span> Download receipt</button></div>
+    <div class="grid lg:grid-cols-[1.6fr_1fr] items-start">
+      <div class="stack">
+        <section class="card"><h2>How it was paid out</h2>
+        <table><thead><tr><th scope="col">Who</th><th scope="col">Why</th><th scope="col" class="text-right">Gets</th></tr></thead><tbody>
+          <tr><th scope="row">Tasman</th><td>67% of 882 木, plus the deposit</td><td class="amount text-right">608.94 木</td></tr>
+          <tr><th scope="row">Aroha</th><td>33% of 882 木</td><td class="amount text-right">291.06 木</td></tr>
+          <tr><th scope="row">3 arbiters</th><td>6 木 each for voting</td><td class="amount text-right">18 木</td></tr>
+          <tr><th scope="row" class="font-bold">Total</th><td>900 木 unpaid + 18 木 deposit</td><td class="amount text-right font-bold">918 木</td></tr></tbody></table>
+        <p class="text-sm muted mt-3 mb-0">The deposit goes back to whoever raised the dispute only if they get at least half. Aroha got 33%, so it went to Tasman.</p>
+        </section>
+        <section class="card"><h2>What went wrong</h2>
+        <blockquote class="m-0"><p>“Pallet 2, the kitchenware, never arrived.”</p></blockquote>
+        <p class="text-sm muted">Lindqvist Retail BV, who received the goods. They told Brabant Road Haulage, who flagged it on 30 Oct, 16:20.</p>
+        <h3>Evidence</h3><ul class="scan-list">
+          <li><span class="icon i-check text-success" aria-hidden="true"></span><span class="grow"><strong>Left Yantian with 3 of 3 pallets</strong><br><small>1 Oct, 16:40 · seal SL-448120 · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-alert text-warning" aria-hidden="true"></span><span class="grow"><strong>Reached Rotterdam with 2 of 3. GF8-P2 missing</strong><br><small>28 Oct, 07:55 · Maasvlakte Port Services · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-copy text-warning" aria-hidden="true"></span><span class="grow"><strong>GF8-P1’s label was also scanned at Antwerp</strong><br><small>28 Oct, while the pallet was in Rotterdam · <span class="badge warn">Possible copy</span></small></span></li>
+          <li><span class="icon i-alert text-warning" aria-hidden="true"></span><span class="grow"><strong>Delivered 2 of 3 to Tilburg</strong><br><small>30 Oct, 10:42 · Brabant Road Haulage · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-camera" aria-hidden="true"></span><span class="grow"><strong>2 photos from the delivery</strong><br><small>30 Oct · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+        </ul>
+        <a class="btn" href="shipment-detail.html#missing">See every scan</a>
+        </section>
+      </div>
+      <div class="stack">
+        <section class="card"><h2>The arbiters</h2>
+        <p><strong>2 votes matched, at 67%</strong></p><ul class="scan-list">
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Freight Arbitration Desk</strong><br><small>Voted 80% to Tasman, 20% to Aroha</small></span><strong class="amount">80%</strong></li>
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Marine Surveyors Guild</strong><br><small>Voted 67% to Tasman, 33% to Aroha</small></span><strong class="amount">67%</strong></li>
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Independent Cargo Assessor</strong><br><small>Voted 67% to Tasman, 33% to Aroha</small></span><strong class="amount">67%</strong></li>
+        </ul>
+        </section>
+        <section class="card"><h2>The whole shipment</h2>
+        <dl class="facts">
+          <div><dt>Tasman</dt><dd>2,100 木 along the way + 590.94 木 by ruling</dd></div>
+          <div><dt>Aroha</dt><dd>291.06 木 back by ruling</dd></div>
+          <div><dt>Arbiters</dt><dd>18 木</dd></div>
+          <div><dt>Adds up to</dt><dd><strong>3,000 木</strong>, the agreed price</dd></div>
+        </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="voted" role="group" aria-label="Voted, arbiter">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#arbiter">Cases</a></nav>
+    <span class="row"><span class="who">Marine Surveyors Guild <small>· Arbiter</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html#arbiter"><span class="icon i-back" aria-hidden="true"></span> Cases</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Case GF-2026-0008</h1><span class="badge ok">You voted</span></div><p class="muted">Aroha Home Goods against Tasman Freight Forwarding</p></div></div>
+    <div class="alert info" role="status"><span class="icon i-clock" aria-hidden="true"></span><div><strong>No match yet: 1 vote still to come</strong><p>You chose 67% and the Freight Arbitration Desk chose 80%. You can change your vote until two match.</p></div><a class="btn" href="#vote">Change my vote</a></div>
+    <div class="grid lg:grid-cols-[1.6fr_1fr] items-start">
+      <div class="stack">
+        <section class="card"><h2>What went wrong</h2>
+        <blockquote class="m-0"><p>“Pallet 2, the kitchenware, never arrived.”</p></blockquote>
+        <p class="text-sm muted">Lindqvist Retail BV, who received the goods. They told Brabant Road Haulage, who flagged it on 30 Oct, 16:20.</p>
+        <h3>Evidence</h3><ul class="scan-list">
+          <li><span class="icon i-check text-success" aria-hidden="true"></span><span class="grow"><strong>Left Yantian with 3 of 3 pallets</strong><br><small>1 Oct, 16:40 · seal SL-448120 · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-alert text-warning" aria-hidden="true"></span><span class="grow"><strong>Reached Rotterdam with 2 of 3. GF8-P2 missing</strong><br><small>28 Oct, 07:55 · Maasvlakte Port Services · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-copy text-warning" aria-hidden="true"></span><span class="grow"><strong>GF8-P1’s label was also scanned at Antwerp</strong><br><small>28 Oct, while the pallet was in Rotterdam · <span class="badge warn">Possible copy</span></small></span></li>
+          <li><span class="icon i-alert text-warning" aria-hidden="true"></span><span class="grow"><strong>Delivered 2 of 3 to Tilburg</strong><br><small>30 Oct, 10:42 · Brabant Road Haulage · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-camera" aria-hidden="true"></span><span class="grow"><strong>2 photos from the delivery</strong><br><small>30 Oct · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+        </ul>
+        <a class="btn" href="shipment-detail.html#missing">See every scan</a>
+        </section>
+      </div>
+      <div class="stack">
+        <section class="card"><h2>The arbiters</h2>
+        <p><strong>Share for Tasman</strong></p><ul class="scan-list">
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Freight Arbitration Desk</strong><br><small>Voted Sat 31 Oct, 18:30</small></span><strong class="amount">80%</strong></li>
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Marine Surveyors Guild (you)</strong><br><small>Voted Sun 1 Nov, 09:15</small></span><strong class="amount">67%</strong></li>
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Independent Cargo Assessor</strong><br><small>Not voted yet</small></span></li>
+        </ul>
+        </section>
+        <section class="card"><h2>2 days 5 hours left</h2>
+        <div class="meter" role="img" aria-label="Time used to decide"><span class="w-[26%]"></span></div>
+        <p class="mb-0 mt-3">If no two votes match by Tue 3 Nov, 14:05, the split agreed at booking applies: 50% each. <span class="muted">Block 1,206,882</span></p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="a-ruled" role="group" aria-label="Settled, arbiter">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#arbiter">Cases</a></nav>
+    <span class="row"><span class="who">Marine Surveyors Guild <small>· Arbiter</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html#arbiter"><span class="icon i-back" aria-hidden="true"></span> Cases</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Case GF-2026-0008</h1><span class="badge final">Settled</span></div><p class="muted">Aroha Home Goods against Tasman Freight Forwarding</p></div></div>
+    <div class="alert success" role="status"><span class="icon i-coin" aria-hidden="true"></span><div><strong>You were paid 6 木 for voting</strong><p>The Independent Cargo Assessor also chose 67%, so the case settled Mon 2 Nov, 11:20.</p></div></div>
+    <div class="grid lg:grid-cols-[1.6fr_1fr] items-start">
+      <div class="stack">
+        <section class="card"><h2>How it was paid out</h2>
+        <table><thead><tr><th scope="col">Who</th><th scope="col">Why</th><th scope="col" class="text-right">Gets</th></tr></thead><tbody>
+          <tr><th scope="row">Tasman</th><td>67% of 882 木, plus the deposit</td><td class="amount text-right">608.94 木</td></tr>
+          <tr><th scope="row">Aroha</th><td>33% of 882 木</td><td class="amount text-right">291.06 木</td></tr>
+          <tr><th scope="row">3 arbiters</th><td>6 木 each for voting</td><td class="amount text-right">18 木</td></tr>
+          <tr><th scope="row" class="font-bold">Total</th><td>900 木 unpaid + 18 木 deposit</td><td class="amount text-right font-bold">918 木</td></tr></tbody></table>
+        <p class="text-sm muted mt-3 mb-0">The deposit goes back to whoever raised the dispute only if they get at least half. Aroha got 33%, so it went to Tasman.</p>
+        </section>
+      </div>
+      <div class="stack">
+        <section class="card"><h2>The arbiters</h2>
+        <p><strong>2 votes matched, at 67%</strong></p><ul class="scan-list">
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Freight Arbitration Desk</strong><br><small>Voted 80% to Tasman</small></span><strong class="amount">80%</strong></li>
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Marine Surveyors Guild (you)</strong><br><small>Voted 67% to Tasman</small></span><strong class="amount">67%</strong></li>
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Independent Cargo Assessor</strong><br><small>Voted 67% to Tasman</small></span><strong class="amount">67%</strong></li>
+        </ul>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="a-deadlock" role="group" aria-label="No decision, arbiter">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#arbiter">Cases</a></nav>
+    <span class="row"><span class="who">Marine Surveyors Guild <small>· Arbiter</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html#arbiter"><span class="icon i-back" aria-hidden="true"></span> Cases</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Case GF-2026-0008</h1><span class="badge warn">No decision in time</span></div><p class="muted">Aroha Home Goods against Tasman Freight Forwarding</p></div></div>
+    <div class="alert warn" role="status"><span class="icon i-clock" aria-hidden="true"></span><div><strong>Two votes never matched</strong><p>The arbiters' time ended Tue 3 Nov, 14:05. The split agreed at booking now applies: 50% each. Anyone on the shipment, or any of its arbiters, can sign to pay it out.</p></div><a class="btn primary" href="sign-action.html#fallback">Apply the 50% split</a></div>
+    <div class="grid lg:grid-cols-[1.6fr_1fr] items-start">
+      <div class="stack">
+        <section class="card"><h2>What this pays</h2>
+        <table><thead><tr><th scope="col">Who</th><th scope="col">Why</th><th scope="col" class="text-right">Gets</th></tr></thead><tbody>
+          <tr><th scope="row">Aroha</th><td>50% of 882 木, plus the deposit back</td><td class="amount text-right">459 木</td></tr>
+          <tr><th scope="row">Tasman</th><td>50% of 882 木</td><td class="amount text-right">441 木</td></tr>
+          <tr><th scope="row">2 arbiters</th><td>9 木 each for voting</td><td class="amount text-right">18 木</td></tr>
+          <tr><th scope="row" class="font-bold">Total</th><td>900 木 unpaid + 18 木 deposit</td><td class="amount text-right font-bold">918 木</td></tr></tbody></table>
+        <p class="text-sm muted mt-3 mb-0">If no arbiter had voted, there would be no fee: 450 木 each, and Aroha's deposit back.</p>
+        </section>
+      </div>
+      <div class="stack">
+        <section class="card"><h2>The arbiters</h2>
+        <p><strong>No two votes matched</strong></p><ul class="scan-list">
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Freight Arbitration Desk</strong><br><small>Voted 80% to Tasman</small></span><strong class="amount">80%</strong></li>
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Marine Surveyors Guild (you)</strong><br><small>Voted 67% to Tasman</small></span><strong class="amount">67%</strong></li>
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Independent Cargo Assessor</strong><br><small>Didn't vote, so isn't paid</small></span><span class="badge warn">No vote</span></li>
+        </ul>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="read-only" role="group" aria-label="Not on the panel">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#arbiter">Cases</a></nav>
+    <span class="row"><span class="who">Nordic Shipping Arbitration <small>· Arbiter</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html#arbiter"><span class="icon i-back" aria-hidden="true"></span> Cases</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Case GF-2026-0008</h1><span class="badge pending">With the arbiters</span></div><p class="muted">Aroha Home Goods against Tasman Freight Forwarding</p></div></div>
+    <div class="alert info" role="status"><span class="icon i-lock" aria-hidden="true"></span><div><strong>You can read this case, but not vote</strong><p>Only the three arbiters named when it was booked can vote. This account isn't one of them.</p></div></div>
+    <div class="grid lg:grid-cols-[1.6fr_1fr] items-start">
+      <div class="stack">
+        <section class="card"><h2>What went wrong</h2>
+        <blockquote class="m-0"><p>“Pallet 2, the kitchenware, never arrived.”</p></blockquote>
+        <p class="text-sm muted">Lindqvist Retail BV, who received the goods. They told Brabant Road Haulage, who flagged it on 30 Oct, 16:20.</p>
+        <h3>Evidence</h3><ul class="scan-list">
+          <li><span class="icon i-check text-success" aria-hidden="true"></span><span class="grow"><strong>Left Yantian with 3 of 3 pallets</strong><br><small>1 Oct, 16:40 · seal SL-448120 · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-alert text-warning" aria-hidden="true"></span><span class="grow"><strong>Reached Rotterdam with 2 of 3. GF8-P2 missing</strong><br><small>28 Oct, 07:55 · Maasvlakte Port Services · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-copy text-warning" aria-hidden="true"></span><span class="grow"><strong>GF8-P1’s label was also scanned at Antwerp</strong><br><small>28 Oct, while the pallet was in Rotterdam · <span class="badge warn">Possible copy</span></small></span></li>
+          <li><span class="icon i-alert text-warning" aria-hidden="true"></span><span class="grow"><strong>Delivered 2 of 3 to Tilburg</strong><br><small>30 Oct, 10:42 · Brabant Road Haulage · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-camera" aria-hidden="true"></span><span class="grow"><strong>2 photos from the delivery</strong><br><small>30 Oct · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+        </ul>
+        <a class="btn" href="shipment-detail.html#missing">See every scan</a>
+        </section>
+      </div>
+      <div class="stack">
+        <section class="card"><h2>The arbiters</h2>
+        <p><strong>2 of 3 must choose the same split</strong></p><ul class="scan-list">
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Freight Arbitration Desk</strong><br><small>Voted</small></span><span class="badge ok">Voted</span></li>
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Marine Surveyors Guild</strong><br><small>Not voted yet</small></span></li>
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Independent Cargo Assessor</strong><br><small>Not voted yet</small></span></li>
+        </ul>
+        </section>
+        <section class="card"><h2>2 days 14 hours left</h2>
+        <div class="meter" role="img" aria-label="Time used to decide"><span class="w-[13%]"></span></div>
+        <p class="mb-0 mt-3">If no two votes match by Tue 3 Nov, 14:05, the split agreed at booking applies: 50% each. <span class="muted">Block 1,206,882</span></p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state default" id="vote" role="group" aria-label="Vote, arbiter">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#arbiter">Cases</a></nav>
+    <span class="row"><span class="who">Marine Surveyors Guild <small>· Arbiter</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html#arbiter"><span class="icon i-back" aria-hidden="true"></span> Cases</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Case GF-2026-0008</h1><span class="badge pending">Your vote is needed</span></div><p class="muted">Aroha Home Goods against Tasman Freight Forwarding · raised Sat 31 Oct, 14:05</p></div></div>
+    <div class="grid lg:grid-cols-[1.6fr_1fr] items-start">
+      <div class="stack">
+        <section class="card"><h2>What went wrong</h2>
+        <blockquote class="m-0"><p>“Pallet 2, the kitchenware, never arrived.”</p></blockquote>
+        <p class="text-sm muted">Lindqvist Retail BV, who received the goods. They told Brabant Road Haulage, who flagged it on 30 Oct, 16:20.</p>
+        <h3>Evidence</h3><ul class="scan-list">
+          <li><span class="icon i-check text-success" aria-hidden="true"></span><span class="grow"><strong>Left Yantian with 3 of 3 pallets</strong><br><small>1 Oct, 16:40 · seal SL-448120 · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-alert text-warning" aria-hidden="true"></span><span class="grow"><strong>Reached Rotterdam with 2 of 3. GF8-P2 missing</strong><br><small>28 Oct, 07:55 · Maasvlakte Port Services · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-copy text-warning" aria-hidden="true"></span><span class="grow"><strong>GF8-P1’s label was also scanned at Antwerp</strong><br><small>28 Oct, while the pallet was in Rotterdam · <span class="badge warn">Possible copy</span></small></span></li>
+          <li><span class="icon i-alert text-warning" aria-hidden="true"></span><span class="grow"><strong>Delivered 2 of 3 to Tilburg</strong><br><small>30 Oct, 10:42 · Brabant Road Haulage · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+          <li><span class="icon i-camera" aria-hidden="true"></span><span class="grow"><strong>2 photos from the delivery</strong><br><small>30 Oct · <span class="badge ok">Matches on-chain hash</span></small></span></li>
+        </ul>
+        <a class="btn" href="shipment-detail.html#missing">See every scan</a>
+        </section>
+        <section class="card"><h2>What they agreed</h2>
+        <dl class="facts">
+          <div><dt>Price</dt><dd>3,000 木: 600 at Yantian, 1,500 at Rotterdam, 900 on delivery</dd></div>
+          <div><dt>Load</dt><dd>3 pallets of homewares, Yantian to Tilburg</dd></div>
+          <div><dt>Missing</dt><dd>GF8-P2, kitchenware: 1 of 3 pallets</dd></div>
+        </dl>
+        </section>
+      </div>
+      <div class="stack">
+        <section class="card stack" id="cast"><h2 class="mt-0">How should 900 木 be split?</h2>
+          <div><label for="split">Share for Tasman, the forwarder</label><input id="split" type="range" min="0" max="100" value="67" aria-valuetext="67 percent to Tasman, 33 percent to Aroha"></div>
+          <div class="row gap-x-6"><div><small>Tasman · 67%</small><p class="figure">590.94 木</p></div><div><small>Aroha · 33%</small><p class="figure">291.06 木</p></div></div>
+          <p class="text-sm muted">After 18 木 for the arbiters. You share that with whoever else votes, whichever way you vote: 6 to 18 木.</p>
+          <p class="irreversible">If your vote matches another, the money is split at once. It can't be undone.</p>
+          <a class="btn primary block" href="sign-action.html#vote">Sign vote: 67% to Tasman</a></section>
+        <section class="card"><h2>The arbiters</h2>
+        <p><strong>2 of 3 must choose the same split</strong></p><ul class="scan-list">
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Freight Arbitration Desk</strong><br><small>Hidden until you vote</small></span><span class="badge ok">Voted</span></li>
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Marine Surveyors Guild (you)</strong><br><small></small></span></li>
+          <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Independent Cargo Assessor</strong><br><small>Not voted yet</small></span></li>
+        </ul>
+        </section>
+        <section class="card"><h2>2 days 14 hours left</h2>
+        <div class="meter" role="img" aria-label="Time used to decide"><span class="w-[13%]"></span></div>
+        <p class="mb-0 mt-3">If no two votes match by Tue 3 Nov, 14:05, the split agreed at booking applies: 50% each. <span class="muted">Block 1,206,882</span></p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
 </body>
 </html>

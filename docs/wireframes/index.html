@@ -3,136 +3,140 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GajuFreight wireframes</title>
+  <title>All screens · GajuFreight design</title>
   <link rel="icon" href="../brand/logo/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="wireframes.built.css">
 </head>
 <body>
-  <div class="wf-bar"><span>GajuFreight wireframes · round 4 · low-fi layout, brand applied</span></div>
-  <main class="stack">
-    <h1>GajuFreight wireframes</h1>
-    <p class="muted">Clickable screens for every party, with a low-fi layout in the GajuFreight brand. They follow the user journeys in <code>docs/ux/</code> and use the demo's fictional parties and route (shipment <strong>GF-2026-0008</strong>: three pallets, Yantian → Rotterdam → Tilburg).</p>
-
-    <div class="card fill stack" aria-labelledby="where">
-      <h2 class="mt-0" id="where">Two ways to review the same screens</h2>
-      <p><strong>Locally:</strong> open this file (<code>docs/wireframes/index.html</code>) in any browser, or run <code>npm run open --prefix scripts/wireframes</code>. No server or install is needed.</p>
-      <p><strong>Online:</strong> the private <a href="https://claude.ai/artifact/AbnUNEw1cpCSgb4nFxo1gX">claude.ai review page</a> shows the same screens and prompts, works on a phone, and takes comments. It's republished each round.</p>
+  <div class="wf-bar" data-theme="dark"><span>Design review · round 6</span></div>
+  <main>
+    <div class="page-head"><div><h1 class="text-2xl">GajuFreight screens</h1><p class="muted">Finished designs for every route through the product, to approve before any of it is built.</p></div><div class="row"><a class="btn primary" href="my-shipments.html">Start the demo journey</a></div></div>
+    <section class="card" aria-labelledby="journey"><h2 id="journey">Demo journey</h2>
+      <p>One shipment from quote to payout: <strong>GF-2026-0012</strong>, three pallets from Yantian to Tilburg for 3,000 木. Follow the links, or use <em>Next</em> in the dark bar on each screen.</p>
+      <ol class="journey">
+        <li><div><small>Aroha, shipper</small><br><strong><a href="my-shipments.html">My shipments</a></strong></div><p class="m-0">Is the most urgent thing first, and is it clear what's at stake?</p></li>
+        <li><div><small>Aroha, shipper</small><br><strong><a href="request-quotes.html">Request quotes</a></strong></div><p class="m-0">Could you fill this in without help? Is it clear what's public?</p></li>
+        <li><div><small>Tasman, then Aroha</small><br><strong><a href="negotiation.html#fwd-view">Quote</a>, then <a href="negotiation.html#quotes">compare and accept</a></strong></div><p class="m-0">Can you compare price, payments and dates at a glance?</p></li>
+        <li><div><small>Aroha, then Tasman</small><br><strong><a href="book-shipment.html">Book and fund</a>, then <a href="book-shipment.html#confirm">confirm</a></strong></div><p class="m-0">Would you know when your money is locked, and how you'd get it back?</p></li>
+        <li><div><small>Whoever acts</small><br><strong><a href="sign-action.html">Sign</a></strong></div><p class="m-0">Do you know what you're signing, and when it's really done?</p></li>
+        <li><div><small>Everyone</small><br><strong><a href="shipment-detail.html">Shipment</a>, a payment <a href="shipment-detail.html#releasing">releasing</a>, then <a href="shipment-detail.html#paid">paid out</a></strong></div><p class="m-0">Where is it, what's paid, what's held? Does it always add up to 3,000 木?</p></li>
+        <li><div><small>Maasvlakte, port</small><br><strong><a href="scan-session.html">Scan in at Rotterdam</a></strong></div><p class="m-0">Gloves on, in the rain: could you do this in under a minute?</p></li>
+        <li><div><small>Brabant, driver</small><br><strong><a href="proof-of-delivery.html">Prove delivery</a></strong></div><p class="m-0">Is it as quick as what couriers use now?</p></li>
+        <li><div><small>Lindqvist, consignee</small><br><strong><a href="receive-delivery.html">Track and receive</a></strong></div><p class="m-0">Would you know when it arrives and what the code is for?</p></li>
+      </ol>
+    </section>
+    <h2 id="routes">Every route</h2>
+    <p class="muted"><span class="badge money">First demo</span> is in the first testnet demo. <span class="badge">○ Later</span> is designed now and built after it. Problems are shown on <a href="shipment-detail.html#missing">GF-2026-0008</a>, a second shipment where a pallet goes missing.</p>
+    <div class="sm:columns-2 lg:columns-3 gap-4">
+      <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">Sign in</h3><ul class="scan-list">
+        <li><span class="grow">Wallet: <a href="connect-wallet.html#sign-in">sign in</a>, <a href="connect-wallet.html#waiting">waiting</a>, <a href="connect-wallet.html#failed">not signed in</a></span><span class="badge money">First demo</span></li>
+        <li><span class="grow">Shared phone: <a href="connect-wallet.html#unlock">reopen</a>, <a href="connect-wallet.html#pin-entry">PIN</a>, <a href="connect-wallet.html#switch">switch person</a>, <a href="connect-wallet.html#session">account</a></span><span class="badge">○ Later</span></li>
+      </ul></section>
+      <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">Start the day</h3><ul class="scan-list">
+        <li><span class="grow">My shipments: <a href="my-shipments.html#shipper">shipper</a>, <a href="my-shipments.html#forwarder">forwarder</a></span><span class="badge money">First demo</span></li>
+        <li><span class="grow"><a href="my-shipments.html#carrier">carrier</a>, <a href="my-shipments.html#port">port</a>, <a href="my-shipments.html#arbiter">arbiter</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow"><a href="my-shipments.html#empty">nothing yet</a>, <a href="my-shipments.html#loading">loading</a>, <a href="my-shipments.html#stale">out of date</a></span><span class="badge money">First demo</span></li>
+      </ul></section>
+      <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">Agree a price</h3><ul class="scan-list">
+        <li><span class="grow">Request: <a href="request-quotes.html">new</a>, <a href="request-quotes.html#invalid">needs fixing</a></span><span class="badge money">First demo</span></li>
+        <li><span class="grow">Quote: <a href="negotiation.html#fwd-view">new request</a>, <a href="negotiation.html#sent">sent</a></span><span class="badge money">First demo</span></li>
+        <li><span class="grow">Compare and accept: <a href="negotiation.html#waiting">waiting</a>, <a href="negotiation.html#quotes">quotes in</a></span><span class="badge money">First demo</span></li>
+        <li><span class="grow">Counter: <a href="negotiation.html#counter">send</a>, <a href="negotiation.html#answering">waiting</a>, <a href="negotiation.html#fwd-counter">answer</a>, <a href="negotiation.html#final-offer">final quote</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Quote problems: <a href="negotiation.html#changed">terms changed</a>, <a href="negotiation.html#expired">expired</a>, <a href="negotiation.html#fwd-late">date too late</a>, <a href="negotiation.html#fwd-lost">not chosen</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Decline: <a href="negotiation.html#fwd-decline">forwarder declines</a>, <a href="negotiation.html#all-declined">all declined</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Withdraw: <a href="negotiation.html#withdraw">confirm</a>, <a href="negotiation.html#withdrawn">withdrawn</a></span><span class="badge">○ Later</span></li>
+      </ul></section>
+      <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">Book and confirm</h3><ul class="scan-list">
+        <li><span class="grow">Book and fund: <a href="book-shipment.html#review">review</a>, <a href="shipment-detail.html#awaiting">waiting for Tasman</a></span><span class="badge money">First demo</span></li>
+        <li><span class="grow">Confirm with the bond: <a href="book-shipment.html#confirm">forwarder</a></span><span class="badge money">First demo</span></li>
+        <li><span class="grow">Not confirmed: <a href="shipment-detail.html#not-confirmed">shipper takes it back</a>, <a href="book-shipment.html#late">forwarder too late</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Cancel: <a href="sign-action.html#cancel-booking">shipper</a>, <a href="sign-action.html#decline-booking">forwarder</a>, <a href="shipment-detail.html#cancelled">cancelled</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Book problems: <a href="book-shipment.html#short">balance too low</a>, <a href="book-shipment.html#paused">bookings paused</a></span><span class="badge">○ Later</span></li>
+      </ul></section>
+      <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">Sign</h3><ul class="scan-list">
+        <li><span class="grow">Every signature: <a href="sign-action.html#book">waiting</a>, <a href="sign-action.html#seen">seen</a>, <a href="sign-action.html#final">final</a></span><span class="badge money">First demo</span></li>
+        <li><span class="grow">When it fails: <a href="sign-action.html#rejected">turned down</a>, <a href="sign-action.html#expired">expired</a>, <a href="sign-action.html#refused">refused</a></span><span class="badge money">First demo</span></li>
+      </ul></section>
+      <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">Move and get paid</h3><ul class="scan-list">
+        <li><span class="grow">Shipment: <a href="shipment-detail.html#in-transit">in transit</a>, <a href="shipment-detail.html#releasing">releasing</a>, <a href="shipment-detail.html#paid">paid out</a></span><span class="badge money">First demo</span></li>
+        <li><span class="grow">Labels: <a href="print-labels.html#labels">print</a></span><span class="badge money">First demo</span></li>
+        <li><span class="grow"><a href="print-labels.html#reprint">reprint one</a>, <a href="print-labels.html#not-booked">not booked yet</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Forwarder: <a href="shipment-detail.html#forwarder">shipment</a></span><span class="badge money">First demo</span></li>
+        <li><span class="grow"><a href="shipment-detail.html#update">add an update</a>, <a href="shipment-detail.html#customs">customs clearance</a>, <a href="shipment-detail.html#confirmers">change who can confirm</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Scan in: <a href="scan-session.html#scan">scan</a>, <a href="scan-session.html#review">sign</a>, <a href="scan-session.html#done">done</a></span><span class="badge money">First demo</span></li>
+        <li><span class="grow">Scan problems: <a href="scan-session.html#exceptions">wrong labels</a>, <a href="scan-session.html#offline">no signal</a>, <a href="scan-session.html#not-allowed">not allowed</a>, <a href="scan-session.html#refresh">old list</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Deliver: <a href="proof-of-delivery.html#load">scan</a>, <a href="proof-of-delivery.html#code">code</a>, <a href="proof-of-delivery.html#sign">sign</a></span><span class="badge money">First demo</span></li>
+        <li><span class="grow">Confirm it yourself: <a href="sign-action.html#confirm-delivery">consignee with a wallet</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Track: <a href="receive-delivery.html#track">on its way</a>, <a href="receive-delivery.html#today">today</a>, <a href="receive-delivery.html#delivered">delivered</a></span><span class="badge money">First demo</span></li>
+      </ul></section>
+      <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">A pallet goes missing</h3><ul class="scan-list">
+        <li><span class="grow">Port: <a href="scan-session.html#missing">scan 2 of 3</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Shipper: <a href="shipment-detail.html#missing-gf8-p2">find it</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Driver: <a href="proof-of-delivery.html#short">deliver 2 of 3</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Consignee: <a href="receive-delivery.html#partly">what arrived</a>, <a href="receive-delivery.html#report">report it</a></span><span class="badge">○ Later</span></li>
+      </ul></section>
+      <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">Delivery held for a day</h3><ul class="scan-list">
+        <li><span class="grow">Driver: <a href="proof-of-delivery.html#no-code">no code</a>, <a href="proof-of-delivery.html#wrong-code">wrong code</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Shipper: <a href="shipment-detail.html#held">challenge or wait</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Release it: <a href="shipment-detail.html#release-due">shipper</a>, <a href="shipment-detail.html#f-release-due">forwarder</a></span><span class="badge">○ Later</span></li>
+      </ul></section>
+      <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">A dispute</h3><ul class="scan-list">
+        <li><span class="grow">Report: <a href="receive-delivery.html#report">consignee</a>, <a href="sign-action.html#flag-dispute">driver flags it</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Raise it directly: <a href="shipment-detail.html#raise-dispute">shipper</a>, <a href="shipment-detail.html#f-raise-dispute">forwarder</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Flagged: <a href="dispute-panel.html#flagged">shipper</a>, <a href="dispute-panel.html#f-flagged">forwarder</a>, <a href="sign-action.html#dispute-shipper">deposit</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Nobody raises it: <a href="dispute-panel.html#lapse">flag runs out</a>, <a href="dispute-panel.html#lapsed">after</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Decide: <a href="dispute-panel.html#raised">shipper</a>, <a href="dispute-panel.html#f-raised">forwarder</a>, <a href="dispute-panel.html#vote">arbiter votes</a>, <a href="dispute-panel.html#voted">waiting</a>, <a href="dispute-panel.html#read-only">not on the panel</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Ruling: <a href="dispute-panel.html#ruled">shipper</a>, <a href="dispute-panel.html#f-ruled">forwarder</a>, <a href="dispute-panel.html#a-ruled">arbiter</a>, <a href="receive-delivery.html#outcome">consignee</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">No decision: <a href="dispute-panel.html#deadlock">shipper</a>, <a href="dispute-panel.html#a-deadlock">arbiter</a>, <a href="dispute-panel.html#fallback-paid">split paid</a></span><span class="badge">○ Later</span></li>
+      </ul></section>
+      <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">A refund</h3><ul class="scan-list">
+        <li><span class="grow">After the deadline: <a href="refund.html#available">nothing paid yet</a>, <a href="refund.html#partly-paid">some paid</a>, <a href="refund.html#refunded">refunded</a>, <a href="refund.html#forwarder">forwarder</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Not possible: <a href="refund.html#too-early">too early</a>, <a href="refund.html#delivered-first">delivered first</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Forwarder steps back: <a href="sign-action.html#step-back">sign</a>, <a href="shipment-detail.html#stepped-back">shipper sees</a></span><span class="badge">○ Later</span></li>
+      </ul></section>
+      <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">Extra charges</h3><ul class="scan-list">
+        <li><span class="grow">Propose: <a href="shipment-detail.html#propose-charge">forwarder</a>, <a href="shipment-detail.html#f-charges">their charges</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Answer: <a href="shipment-detail.html#charges">shipper</a>, <a href="sign-action.html#accept-charge">pay</a>, <a href="sign-action.html#decline-charge">decline</a>, <a href="shipment-detail.html#charge-paid">paid</a></span><span class="badge">○ Later</span></li>
+      </ul></section>
+      <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">Messages and errors</h3><ul class="scan-list">
+        <li><span class="grow">Any screen: <a href="edge-states.html#no-wallet">wallet and network</a>, <a href="edge-states.html#signed-out">signing in</a>, <a href="edge-states.html#changed">on a shipment</a></span><span class="badge money">First demo</span></li>
+        <li><span class="grow">Contract refusals: <a href="edge-states.html">all of them</a></span><span class="badge">○ Later</span></li>
+      </ul></section>
+      <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">Legs</h3><ul class="scan-list">
+        <li><span class="grow">Find a carrier: <a href="legs-board.html#no-legs">no legs yet</a>, <a href="legs-board.html#add-leg">add a leg</a>, <a href="legs-board.html#leg-quotes">quotes in</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Quote: <a href="leg-offer.html#offer">offer</a>, <a href="leg-offer.html#countered">countered</a>, <a href="leg-offer.html#lost">not chosen</a>, <a href="sign-action.html#decline-leg">decline</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Fund and confirm: <a href="legs-board.html#board">fund</a>, <a href="legs-board.html#leg-unconfirmed">waiting</a>, <a href="leg-offer.html#accepted">accepted</a>, <a href="leg-offer.html#confirm">carrier confirms</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Carry and pay: <a href="legs-board.html#track-leg">track</a>, <a href="leg-offer.html#on-the-way">on the way</a>, <a href="legs-board.html#leg-delivered">pay the carrier</a>, <a href="leg-offer.html#paid">paid</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Extra charge: <a href="leg-offer.html#extra">ask</a>, <a href="legs-board.html#leg-charge">answer</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Carrier steps back: <a href="sign-action.html#step-back-leg">sign</a>, <a href="legs-board.html#leg-ended">free the budget</a></span><span class="badge">○ Later</span></li>
+      </ul></section>
+      <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">Companies</h3><ul class="scan-list">
+        <li><span class="grow">Set up: <a href="join.html#company">company</a>, <a href="join.html#wallet">wallet</a>, <a href="join.html#documents">documents</a>, <a href="join.html#team">team</a>, <a href="join.html#submitted">sent</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Join a team: <a href="join.html#invited">invited</a>, <a href="join.html#invite-ended">invite ended</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Your company: <a href="organisation.html#verified">owner</a>, <a href="organisation.html#handler">handler</a>, <a href="organisation.html#remove-member">remove someone</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Status: <a href="organisation.html#unverified">being checked</a>, <a href="organisation.html#rejected">turned down</a>, <a href="organisation.html#suspended">suspended</a></span><span class="badge">○ Later</span></li>
+      </ul></section>
+      <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">Admin</h3><ul class="scan-list">
+        <li><span class="grow">Settings: <a href="admin-settings.html#settings">all</a>, <a href="admin-settings.html#propose">propose</a>, <a href="admin-settings.html#invalid">not allowed</a>, <a href="admin-settings.html#review">approve</a>, <a href="admin-settings.html#pause">pause bookings</a>, <a href="admin-settings.html#not-admin">not an admin</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Admins: <a href="admin-settings.html#add-admin">add</a>, <a href="admin-settings.html#remove-admin">remove</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Verify companies: <a href="admin-settings.html#companies">waiting</a>, <a href="admin-settings.html#company">check</a>, <a href="admin-settings.html#reject">turn down</a>, <a href="admin-settings.html#suspend">suspend</a></span><span class="badge">○ Later</span></li>
+      </ul></section>
+      <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">Feedback</h3><ul class="scan-list">
+        <li><span class="grow">Send: <a href="feedback.html#write">write</a>, <a href="feedback.html#sent">sent</a>, <a href="feedback.html#failed">not sent</a></span><span class="badge">○ Later</span></li>
+      </ul></section>
     </div>
-
+    <h2>Two codes that never look alike</h2>
+    <div class="grid">
+      <div class="label-qr" role="group" aria-label="Example package label"><div class="qr" role="img" aria-label="Package label QR code"></div><div class="grow basis-40"><span class="kind">Package label</span>Says which package this is. Printed on the box; scanning it changes nothing on its own.</div></div>
+      <div class="grids-qr" role="group" aria-label="Example signing request"><div class="qr" role="img" aria-label="Signing request QR code"></div><div class="grow basis-40"><span class="kind">Sign with your wallet</span>Approves one action. Shown on screen, used once.</div></div>
+    </div>
     <h2>How to review</h2>
-    <ol>
-      <li>Start with your own role below and follow the links as that person would.</li>
-      <li>Ask whether each person can finish their job without help, and whether anything surprises them.</li>
-      <li>Comment on the review page, or in the PR. The next round lands in both places.</li>
-    </ol>
-    <div class="card stack" aria-labelledby="round5">
-      <h2 class="mt-0" id="round5">New in round 5: your round 4 review</h2>
-      <p>Each change answers a point in the <a href="../ux/review-round-4-feedback.md">round 4 feedback</a>. The design behind it is in ADRs 0006 to 0009.</p>
-      <ul>
-        <li><strong>Every screen:</strong> a <em>Feedback</em> button in the header, a footer with the version and a support reference, and <code>?</code> pop-ups for the detail (items 3, 6, 7).</li>
-        <li><strong>Missing items:</strong> the "1 missing" badge leads to who had it last and who should have it now (items 1, 2).</li>
-        <li><strong>Labels</strong> a handler can check by eye; <strong>leg cash flow</strong> by date (items 4, 5).</li>
-        <li><strong>Sign in once per shift</strong> and switch handlers on a shared phone (item 8).</li>
-        <li><strong>A searchable forwarder directory</strong>, and <strong>company sign-up</strong> with admin verification (items 10, 14).</li>
-        <li><strong>The driver proves delivery,</strong> and the consignee gets simple tracking (items 11, 12). Bulk shipping (item 13) waits for a spike.</li>
-      </ul>
-      <p class="muted">Round 4 brought the <a href="../brand/brand-guide.md">brand guide</a> and <a href="../brand/colour-chart.html">colour chart</a>.</p>
-    </div>
-    <div class="note">Dashed boxes like this are reviewer notes explaining a design choice. They're not part of the product.</div>
-
-    <div class="grid">
-      <section class="card" aria-labelledby="all">
-        <h2 id="all">Everyone</h2>
-        <ul>
-          <li><a href="connect-wallet.html">Connect wallet</a>: sign in once per shift, unlock, switch handler <span class="badge">New</span><br><small>Check: Could a busy port handler get back in within a second or two?</small></li>
-          <li><a href="my-shipments.html">My shipments</a>: the <em>Needs your action</em> queue first<br><small>Check: Does “Needs your action” put the most urgent thing first?</small></li>
-          <li><a href="sign-action.html">Sign action</a>: the shared signing step<br><small>Check: Would you know what you're signing, and when the money has really moved?</small></li>
-          <li><a href="shipment-detail.html#missing-gf8-p2">Shipment detail</a>: timeline, custody, and chasing a missing item <span class="badge">New</span><br><small>Check: Can you tell at a glance where each pallet is, and what's gone wrong?</small></li>
-          <li><a href="feedback.html">Send feedback</a>: from any screen <span class="badge">New</span><br><small>Check: Is it quick, and is it clear what's sent with it?</small></li>
-          <li><a href="edge-states.html">Edge states</a>: errors and recovery<br><small>Check: Does every error tell you what to do next?</small></li>
-        </ul>
-      </section>
-      <section class="card" aria-labelledby="shipper">
-        <h2 id="shipper">Shipper <small>(desktop)</small></h2>
-        <ul>
-          <li><a href="request-quotes.html">Request quotes</a>: describe the job once, find and invite forwarders <span class="badge">New</span><br><small>Check: With hundreds of forwarders, can you find the right few quickly?</small></li>
-          <li><a href="negotiation.html">Negotiation</a>: compare quotes, counter, accept<br><small>Check: Can you always tell who made the latest offer, and what you'd be agreeing to?</small></li>
-          <li><a href="book-shipment.html">Create shipment</a>: from the agreed terms, which are locked<br><small>Check: Are the panel and fallback terms understandable before you commit?</small></li>
-          <li><a href="print-labels.html">Print package labels</a><br><small>Check: Could someone in the warehouse put the right label on the right pallet?</small></li>
-          <li><a href="refund.html">Claim refund after the deadline</a><br><small>Check: Is it clear what you give up by reclaiming after the deadline?</small></li>
-        </ul>
-        <p class="muted">Journey: <code>docs/ux/book-and-fund-journey.md</code></p>
-      </section>
-      <section class="card" aria-labelledby="forwarder">
-        <h2 id="forwarder">Forwarder <small>(desktop) · new</small></h2>
-        <ul>
-          <li><a href="negotiation.html">Negotiation</a>: the same thread, seen from the forwarder's side<br><small>Check: Could you quote at a margin and see when an offer is about to lapse?</small></li>
-          <li><a href="legs-board.html">Legs board</a>: subcontract legs, fund them, see cash flow by date <span class="badge">New</span><br><small>Check: Can you see your margin and when you'll be out of pocket before milestones arrive?</small></li>
-        </ul>
-        <p class="muted">Journeys: <code>docs/ux/negotiate-price-journey.md</code>, <code>docs/ux/subcontract-legs-journey.md</code></p>
-      </section>
-      <section class="card" aria-labelledby="company">
-        <h2 id="company">Joining companies <small>(desktop)</small></h2>
-        <ul>
-          <li><a href="join.html">Join GajuFreight</a>: a forwarder, carrier or attestor signs up <span class="badge">New</span><br><small>Check: Could a small haulier get set up without help?</small></li>
-          <li><a href="organisation.html">Your company</a>: team, roles and record <span class="badge">New</span><br><small>Check: Could the owner remove a driver who's left, at once?</small></li>
-        </ul>
-        <p class="muted">Journey: <code>docs/ux/join-platform-journey.md</code></p>
-      </section>
-      <section class="card" aria-labelledby="admin">
-        <h2 id="admin">Admin team <small>(desktop) · new</small></h2>
-        <ul>
-          <li><a href="admin-settings.html">Platform settings</a>: company verification, counter limit, panel cap, fee and bond rates, time to confirm, verifier and admins <span class="badge">New</span><br><small>Check: Could one admin change the rules alone, or could the team lock itself out?</small></li>
-        </ul>
-        <p class="muted">Journey: <code>docs/ux/admin-settings-journey.md</code></p>
-      </section>
-      <section class="card" aria-labelledby="field">
-        <h2 id="field">Attestor and carrier <small>(phone)</small></h2>
-        <ul>
-          <li><a href="leg-offer.html">Leg request</a>: a carrier quotes for one leg, or declines<br><small>Check: Would you know the money is locked before you set off?</small></li>
-          <li><a href="scan-session.html">Scan in / scan out</a>: one checkpoint per location<br><small>Check: With gloves on and no signal, could you record three pallets in under a minute?</small></li>
-          <li><a href="proof-of-delivery.html">Proof of delivery</a>: the final-mile driver at the door <span class="badge">New</span><br><small>Check: At a busy door, could you deliver, photograph and sign in under a minute?</small></li>
-        </ul>
-        <p class="muted">Journeys: <code>docs/ux/scan-custody-journey.md</code>, <code>docs/ux/deliver-final-mile-journey.md</code></p>
-      </section>
-      <section class="card" aria-labelledby="consignee">
-        <h2 id="consignee">Consignee <small>(phone)</small></h2>
-        <ul>
-          <li><a href="receive-delivery.html">Track and receive</a>: where your goods are, your delivery code, report a problem <span class="badge">New</span><br><small>Check: Could you tell when it arrives, and what to do if something is missing?</small></li>
-        </ul>
-        <p class="muted">Journey: <code>docs/ux/receive-delivery-journey.md</code></p>
-      </section>
-      <section class="card" aria-labelledby="arbiter">
-        <h2 id="arbiter">Arbiter panel <small>(desktop)</small></h2>
-        <ul>
-          <li><a href="dispute-panel.html">Dispute and vote</a>: quorum progress, the fallback countdown and the arbiter fee<br><small>Check: Do you have enough to vote fairly, and do you know how close the panel is to a decision?</small></li>
-        </ul>
-        <p class="muted">Journey: <code>docs/ux/arbitrate-dispute-journey.md</code></p>
-      </section>
-    </div>
-
-    <h2 id="decisions">Decisions taken in round 2</h2>
-    <ol>
-      <li><strong>Booking and funding:</strong> one atomic signature (ADR 0005); since 11 Oct the forwarder then confirms with its bond (ADR 0018).</li>
-      <li><strong>Missing package at a scan:</strong> confirm in the app with a reason; not blocking.</li>
-      <li><strong>Panel votes:</strong> hidden from an arbiter until they've voted (privacy standard).</li>
-      <li><strong>Wrong-stage errors:</strong> "That isn't possible at this stage of the shipment."</li>
-      <li><strong>Negotiation rounds:</strong> limited to N, set by the Admin team (initially 5).</li>
-      <li><strong>Margins and leg costs:</strong> private to the forwarder and that carrier in the app.</li>
-    </ol>
-    <p class="muted">Round 3 applies them: the Admin settings screen, "Round 3 of 5" and the final offer in negotiation, the missing-package confirmation in the scan, and privacy notes on legs.</p>
-
-    <h2>Two kinds of QR code, never alike</h2>
-    <div class="grid">
-      <div class="label-qr" role="group" aria-label="Example package label">
-        <div class="qr" role="img" aria-label="Package label QR code for GF8-P1"></div>
-        <div><span class="kind">Package label: identifies only</span>Printed on the box. Scanning it changes nothing on its own.</div>
-      </div>
-      <div class="grids-qr" role="group" aria-label="Example signing request">
-        <div class="qr" role="img" aria-label="GRIDS signing QR code"></div>
-        <div><span class="kind">Sign with GajuDesk / GajuMobile: authorises</span>Shown on screen for one action. Scanning it with your wallet asks you to sign.</div>
-      </div>
-    </div>
+    <ul>
+      <li>The dark bar at the top of each screen is for reviewers: it moves between steps, lists the screen's other states, and holds the design notes. Everything below it is the product.</li>
+      <li>Try a phone width, and dark mode in your system settings.</li>
+      <li>Comment on the pull request.</li>
+    </ul>
+    <p class="muted">All companies are fictional and the money is test 木. Earlier rounds: <a href="../ux/review-round-4-feedback.md">round 4 feedback</a>, <a href="../brand/brand-guide.md">brand guide</a>, <a href="../brand/colour-chart.html">colour chart</a>.</p>
   </main>
 </body>
 </html>

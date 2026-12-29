@@ -3,121 +3,237 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Track and receive · GajuFreight wireframes</title>
+  <title>Track and receive · GajuFreight design</title>
   <link rel="icon" href="../brand/logo/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="wireframes.built.css">
 </head>
 <body>
-  <div class="wf-bar"><a href="index.html">← All screens</a><span>Track and receive a delivery · consignee, phone · round 5</span></div>
-  <div class="max-w-[1240px] mx-auto grid">
-    <div class="device" id="track" aria-label="Track your delivery">
-      <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight">Track</span><span class="row"><span class="who">Lindqvist Retail BV</span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
-      <main class="stack">
-        <p class="muted">From Aroha Home Goods · 3 pallets</p>
-        <h1>Arriving Thursday 30 Oct</h1>
-        <ol class="timeline">
-          <li><strong>Booked</strong> <span class="badge final">Done</span><br><small>1 Oct</small></li>
-          <li><strong>Left China</strong> <span class="badge final">Done</span><br><small>1 Oct · Yantian, Shenzhen</small></li>
-          <li class="exception"><strong>Arrived in the Netherlands</strong> <span class="badge warn">2 of 3 pallets</span><br><small>28 Oct · Rotterdam · pallet 2 is being traced</small></li>
-          <li><strong>Out for delivery</strong> <span class="badge pending">Today</span><br><small>Brabant Road Haulage · between 10:00 and 12:00</small></li>
-          <li><strong>Delivered</strong></li>
-        </ol>
-        <div class="card fill stack">
-          <p class="m-0"><strong>Your delivery code</strong> <button class="help" type="button" popovertarget="h-dcode" aria-label="Help: your delivery code"></button></p>
-          <p class="counter m-0">482 913</p>
-          <p class="hint">Give it to the driver when the goods arrive.</p>
-        </div>
-        <div class="help-pop" id="h-dcode" popover><h3>Your delivery code</h3><p>Give this code to the driver when your goods arrive. It proves they reached you. If everything has arrived, that completes the delivery and the forwarder is paid. If anything is missing (pallet 2 is still being traced), the payment is held for 24 hours anyway, so you can still report it.</p><p>Don't share it before the goods are in front of you. If you're out, the driver can leave them in a safe place with a photo instead; the payment is then held for 24 hours so you can report a problem.</p><button class="btn" type="button" popovertarget="h-dcode" popovertargetaction="hide">Close</button></div>
-        <a class="btn block" href="#report">Report a problem</a>
-      </main>
-      <footer class="app-foot">
-        <details>
-          <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
-          <dl>
-            <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
-            <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
-            <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
-          </dl>
-        </details>
-      </footer>
-    </div>
-    <div class="device" id="delivered" aria-label="Delivered">
-      <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight">Delivered</span><span class="row"><span class="who">Lindqvist Retail BV</span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
-      <main class="stack">
-        <h1>Delivered, 2 of 3 pallets</h1>
-        <p>30 Oct 10:42 · goods-in door 4 · received by J. de Vries · code given</p>
-        <div class="viewfinder" role="img" aria-label="Delivery photo: two pallets at goods-in door 4">Delivery photo (2)</div>
-        <ul class="scan-list" aria-label="What arrived">
-          <li><span class="sym" aria-hidden="true">✓</span><span>Pallet 1: table lamps</span></li>
-          <li><span class="sym" aria-hidden="true">✓</span><span>Pallet 3: textiles</span></li>
-          <li><span class="sym" aria-hidden="true">✕</span><span><strong>Pallet 2: kitchenware</strong> didn't arrive</span></li>
-        </ul>
-        <p class="card fill">Something wrong? You can report it until <strong>31 Oct 10:42</strong>. After that, the delivery stands.</p>
-        <a class="btn primary block" href="#report">Report a problem</a>
-        <a class="btn block" href="#track">Everything's fine</a>
-      </main>
-      <footer class="app-foot">
-        <details>
-          <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
-          <dl>
-            <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
-            <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
-            <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
-          </dl>
-        </details>
-      </footer>
-    </div>
-    <div class="device" id="report" aria-label="Report a problem">
-      <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight">Report</span><span class="row"><span class="who">Lindqvist Retail BV</span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
-      <main class="stack">
-        <h1>Report a problem</h1>
-        <fieldset class="mt-0">
-          <legend>What's wrong?</legend>
-          <label class="choice"><input type="radio" name="what" checked> Something didn't arrive</label>
-          <label class="choice"><input type="radio" name="what"> Something arrived damaged</label>
-          <label class="choice"><input type="radio" name="what"> Not delivered at all</label>
-        </fieldset>
-        <label for="reason">Tell us more</label>
-        <textarea id="reason" rows="3">Pallet 2 (kitchenware) never arrived.</textarea>
-        <button class="btn block" type="button">Add photos</button>
-        <p class="irreversible">Your report goes to Brabant Road Haulage, the delivery company, who flags it on the shipment; Aroha Home Goods then raises the dispute. You never pay or sign anything. <button class="help" type="button" popovertarget="h-dispute" aria-label="Help: what happens when you report"></button></p>
-        <div class="help-pop" id="h-dispute" popover><h3>What happens when you report</h3><p>Brabant flags the problem, which pauses the final payment. Aroha has 3 days to raise the dispute; then an independent panel of 3 verified arbiters looks at the scans, photos and what you send. If Aroha doesn't, the pause lifts.</p><p>When 2 of them agree, the frozen amount is split as they decide. If they don't agree within 3 days, the split agreed at booking applies. Payments already made along the way stay paid.</p><button class="btn" type="button" popovertarget="h-dispute" popovertargetaction="hide">Close</button></div>
-        <a class="btn primary block" href="#report-sent">Send the report to Brabant</a>
-        <p class="muted">Nothing to sign.</p>
-      </main>
-      <footer class="app-foot">
-        <details>
-          <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
-          <dl>
-            <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
-            <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
-            <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
-          </dl>
-        </details>
-      </footer>
-    </div>
-    <div class="device" id="report-sent" aria-label="Report sent">
-      <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight">Report</span><span class="row"><span class="who">Lindqvist Retail BV</span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
-      <main class="stack">
-        <h1>Report sent to Brabant</h1>
-        <p><span class="badge ok">Sent</span> Brabant Road Haulage has your report and photos. It flags the problem on the shipment, and Aroha Home Goods takes it from there.</p>
-        <p class="muted">You don't need to do anything else, and you never pay or sign. We'll let you know when Brabant has flagged it and when there's an outcome.</p>
-        <a class="btn primary block" href="#track">Back to tracking</a>
-      </main>
-      <footer class="app-foot">
-        <details>
-          <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
-          <dl>
-            <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
-            <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
-            <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
-          </dl>
-        </details>
-      </footer>
-    </div>
+  <div class="wf-bar" data-theme="dark" role="region" aria-label="Design review">
+    <a href="index.html">← All screens</a><span>Demo step 9 of 9 · Consignee tracking</span><a href="shipment-detail.html#paid">See it paid out →</a>
+    <details><summary>Other states (8)</summary><span class="states"><a href="#track">on its way</a><a href="#today">out for delivery</a><a href="#delivered">delivered</a><a href="#partly">pallet missing</a><a href="#report">report a problem</a><a href="#report-sent">report sent</a><a href="#outcome">outcome</a><a href="#expired-link">expired link</a></span></details>
+    <details><summary>Design notes</summary><p>Parcel-style tracking for someone with no wallet and no account: what stage, what day, one code, one way to report a problem. No prices, carriers' terms or chain details (privacy standard).</p><p>The consignee never pays or signs (ADR 0022). A report goes to the delivery company, who flag it, and the shipper raises the dispute.</p></details>
   </div>
-  <main>
-    <div class="note">Review items 11 and 12: in the normal flow the driver confirms delivery, with proof (proof-of-delivery.html), not the consignee. The consignee can still confirm as a fallback (HLD §4 rule 3), for example if no attestor is available. The consignee gets a parcel-style timeline in stages, a one-time code to give the driver, the proof once delivered, and a time-boxed way to report a problem, which goes through the delivery company (ADR 0022: the consignee never pays or signs for a dispute). No prices or legs are shown; only who is delivering it (privacy standard). The 24-hour window applies because a pallet is missing; with the code and nothing missing, the delivery is final at once (ADR 0006, proposed).</div>
-  </main>
+  <div class="wf-head"><h2>Track a delivery</h2><p>Lindqvist Retail BV, on a phone, from an emailed link</p></div>
+  <div class="phones">
+    <figure id="track">
+      <figcaption><b>1. On its way</b> · from the link in their email</figcaption>
+      <div class="device">
+        <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight"></span><span class="env">Testnet demo</span><span class="row"><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+        <main class="stack">
+          <p class="m-0 muted">From Aroha Home Goods · 3 pallets</p>
+          <h1>Arriving Tue 1 December</h1>
+          <div class="card">
+          <ol class="timeline">
+            <li class="next"><strong>Delivered</strong><span class="when">Tue 1 Dec, 10:00 to 12:00</span></li>
+            <li class="now"><strong>Cleared customs</strong><span class="when">30 Nov · Rotterdam</span></li>
+            <li><strong>Arrived in the Netherlands</strong><span class="when">28 Nov · all 3 pallets</span></li>
+            <li><strong>Left China</strong><span class="when">3 Nov · Yantian, Shenzhen</span></li>
+            <li><strong>Booked</strong><span class="when">30 Oct</span></li>
+          </ol>
+          </div>
+          <a class="btn block" href="#report">Report a problem</a>
+        </main>
+        <footer class="app-foot">
+          <details>
+            <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+            <dl>
+              <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+              <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+              <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+            </dl>
+          </details>
+        </footer>
+      </div>
+    </figure>
+    <figure id="today">
+      <figcaption><b>2. Out for delivery</b> · the code arrives</figcaption>
+      <div class="device">
+        <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight"></span><span class="env">Testnet demo</span><span class="row"><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+        <main class="stack">
+          <p class="m-0 muted">From Aroha Home Goods · 3 pallets</p>
+          <h1>Arriving today, 10:00 to 12:00</h1>
+          <p>With Brabant Road Haulage</p>
+          <div class="card text-center"><p class="m-0 font-semibold">Your delivery code <button class="help" type="button" popovertarget="h-dcode" aria-label="Help: your delivery code"></button></p><p class="counter my-2">482 913</p><p class="m-0 text-sm muted">Give it to the driver once your goods are in front of you</p></div>
+          <div class="help-pop" id="h-dcode" popover><h3>Your delivery code</h3><p>It proves the goods reached you. If everything is there, the delivery is complete and the forwarder is paid.</p><p>Don't share it before then. If you're out, the driver can leave them somewhere safe, and you have a day to report a problem.</p><button class="btn" type="button" popovertarget="h-dcode" popovertargetaction="hide">Close</button></div>
+          <div class="card">
+          <ol class="timeline">
+            <li class="now"><strong>Out for delivery</strong><span class="when">Today, 06:50</span></li>
+            <li><strong>Cleared customs</strong><span class="when">30 Nov · Rotterdam</span></li>
+            <li><strong>Arrived in the Netherlands</strong><span class="when">28 Nov · all 3 pallets</span></li>
+            <li><strong>Left China</strong><span class="when">3 Nov · Yantian, Shenzhen</span></li>
+          </ol>
+          </div>
+          <a class="btn block" href="#report">Report a problem</a>
+        </main>
+        <footer class="app-foot">
+          <details>
+            <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+            <dl>
+              <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+              <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+              <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+            </dl>
+          </details>
+        </footer>
+      </div>
+    </figure>
+    <figure id="delivered">
+      <figcaption><b>3. Delivered</b> · proof, nothing to sign</figcaption>
+      <div class="device">
+        <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight"></span><span class="env">Testnet demo</span><span class="row"><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+        <main class="stack">
+          <p class="m-0 muted">From Aroha Home Goods · 3 pallets</p>
+          <h1>Delivered</h1>
+    <div class="alert success" role="status"><span class="icon i-check" aria-hidden="true"></span><div><strong>All 3 pallets arrived</strong><p>Tue 1 Dec, 10:42 at goods-in door 4. Received by J. de Vries.</p></div></div>
+          <div class="card"><h2>What arrived</h2>
+          <ul class="scan-list" aria-label="Packages">
+            <li><span class="icon i-check text-success" aria-hidden="true"></span><span class="grow"><strong>Pallet 1</strong><br>Table lamps</span></li>
+            <li><span class="icon i-check text-success" aria-hidden="true"></span><span class="grow"><strong>Pallet 2</strong><br>Kitchenware</span></li>
+            <li><span class="icon i-check text-success" aria-hidden="true"></span><span class="grow"><strong>Pallet 3</strong><br>Textiles</span></li>
+          </ul>
+          </div>
+          <button class="btn block" type="button"><span class="icon i-camera" aria-hidden="true"></span> See 2 delivery photos</button>
+          <p class="text-sm muted">You gave the driver your code, so this delivery is complete. If you find a problem later, contact Aroha Home Goods.</p>
+        </main>
+        <footer class="app-foot">
+          <details>
+            <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+            <dl>
+              <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+              <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+              <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+            </dl>
+          </details>
+        </footer>
+      </div>
+    </figure>
+  </div>
+  <div class="wf-head"><h2>When there's a problem</h2><p>GF-2026-0008, where a pallet never arrived</p></div>
+  <div class="phones">
+    <figure id="partly">
+      <figcaption><b>Something is missing</b> · a day to report it</figcaption>
+      <div class="device">
+        <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight"></span><span class="env">Testnet demo</span><span class="row"><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+        <main class="stack">
+          <p class="m-0 muted">From Aroha Home Goods · 3 pallets</p>
+          <h1>2 of 3 pallets delivered</h1>
+    <div class="alert warn" role="status"><span class="icon i-alert" aria-hidden="true"></span><div><strong>Pallet 2 didn't arrive</strong><p>You can report it until Sat 31 Oct, 10:42. After that, the delivery stands.</p></div></div>
+          <div class="card"><h2>What arrived</h2>
+          <ul class="scan-list" aria-label="Packages">
+            <li><span class="icon i-check text-success" aria-hidden="true"></span><span class="grow"><strong>Pallet 1</strong><br>Table lamps</span></li>
+            <li><span class="icon i-cross text-danger" aria-hidden="true"></span><span class="grow"><strong>Pallet 2</strong><br>Kitchenware · didn't arrive</span></li>
+            <li><span class="icon i-check text-success" aria-hidden="true"></span><span class="grow"><strong>Pallet 3</strong><br>Textiles</span></li>
+          </ul>
+          </div>
+          <a class="btn block primary" href="#report">Report a problem</a>
+          <button class="btn block" type="button">Everything's fine</button>
+        </main>
+        <footer class="app-foot">
+          <details>
+            <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+            <dl>
+              <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+              <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+              <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+            </dl>
+          </details>
+        </footer>
+      </div>
+    </figure>
+    <figure id="report">
+      <figcaption><b>Report a problem</b> · one screen, no wallet</figcaption>
+      <div class="device">
+        <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight"></span><span class="env">Testnet demo</span><span class="row"><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+        <main class="stack">
+          <h1>What's wrong?</h1>
+          <fieldset class="card"><legend class="sr-only">What's wrong?</legend><label class="choice"><input type="radio" name="what" checked> Something didn't arrive</label><label class="choice"><input type="radio" name="what"> Something is damaged</label><label class="choice"><input type="radio" name="what"> Nothing came at all</label></fieldset>
+          <div><label for="reason">Tell us more</label><textarea id="reason" rows="3">Pallet 2 (kitchenware) never arrived.</textarea></div>
+          <button class="btn block" type="button"><span class="icon i-camera" aria-hidden="true"></span> Add photos</button>
+          <p class="text-sm muted">This goes to Brabant Road Haulage, who flag it for Aroha Home Goods. You never pay or sign anything.</p>
+          <a class="btn block primary" href="#report-sent">Send report</a>
+        </main>
+        <footer class="app-foot">
+          <details>
+            <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+            <dl>
+              <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+              <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+              <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+            </dl>
+          </details>
+        </footer>
+      </div>
+    </figure>
+    <figure id="report-sent">
+      <figcaption><b>Report sent</b> · what happens next</figcaption>
+      <div class="device">
+        <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight"></span><span class="env">Testnet demo</span><span class="row"><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+        <main class="stack">
+          <div class="empty py-6"><span class="tile success"><span class="icon i-check" aria-hidden="true"></span></span><h1 class="m-0">Report sent</h1><p>Brabant Road Haulage has it.</p></div>
+          <div class="card"><h2>What happens next</h2>
+          <ol class="timeline">
+            <li class="now"><strong>Brabant flags it</strong><span class="when">This pauses the last payment</span></li>
+            <li class="next"><strong>Aroha raises a dispute</strong><span class="when">They have 3 days</span></li>
+            <li class="next"><strong>Three independent arbiters decide</strong><span class="when">From the scans, photos and your report</span></li>
+          </ol>
+          </div>
+          <p class="text-sm muted">There's nothing more for you to do.</p>
+          <a class="btn block" href="#track">Back to tracking</a>
+        </main>
+        <footer class="app-foot">
+          <details>
+            <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+            <dl>
+              <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+              <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+              <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+            </dl>
+          </details>
+        </footer>
+      </div>
+    </figure>
+    <figure id="outcome">
+      <figcaption><b>The outcome</b> · plain, no prices</figcaption>
+      <div class="device">
+        <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight"></span><span class="env">Testnet demo</span><span class="row"><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+        <main class="stack">
+          <p class="m-0 muted">From Aroha Home Goods · 3 pallets</p>
+          <h1>Your report has been settled</h1>
+    <div class="alert info" role="status"><span class="icon i-scales" aria-hidden="true"></span><div><strong>The arbiters have decided</strong><p>They split the last payment between Aroha Home Goods and the forwarder, because pallet 2 never arrived.</p></div></div>
+          <p>Aroha Home Goods will contact you about replacing the kitchenware.</p>
+          <button class="btn block" type="button">Message Aroha Home Goods</button>
+        </main>
+        <footer class="app-foot">
+          <details>
+            <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+            <dl>
+              <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+              <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+              <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+            </dl>
+          </details>
+        </footer>
+      </div>
+    </figure>
+    <figure id="expired-link">
+      <figcaption><b>Link no longer works</b> · a safe dead end</figcaption>
+      <div class="device">
+        <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight"></span><span class="env">Testnet demo</span><span class="row"><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+        <main class="stack">
+          <div class="empty py-6"><span class="tile"><span class="icon i-lock" aria-hidden="true"></span></span><h1 class="m-0">This link has expired</h1><p>Tracking links stop working some time after delivery. Ask Aroha Home Goods for a new one.</p></div>
+        </main>
+        <footer class="app-foot">
+          <details>
+            <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+            <dl>
+              <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+              <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+              <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+            </dl>
+          </details>
+        </footer>
+      </div>
+    </figure>
+  </div>
 </body>
 </html>

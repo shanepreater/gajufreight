@@ -3,29 +3,41 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Claim refund · GajuFreight wireframes</title>
+  <title>Refund · GajuFreight design</title>
   <link rel="icon" href="../brand/logo/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="wireframes.built.css">
 </head>
 <body>
-  <div class="wf-bar"><a href="index.html">← All screens</a><span>Claim refund after the deadline · shipper, desktop</span></div>
-  <header class="app-head"><a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="row"><span class="who">Aroha Home Goods · shipper</span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
-  <main class="max-w-[720px] stack">
-    <h1>Reclaim 1,500 木 from GF-2026-0004</h1>
-    <table>
-      <tbody>
-        <tr><th scope="row">Deadline</th><td>30 Sep 2026 (block #23,761). <strong>Passed 3 days ago</strong></td></tr>
-        <tr><th scope="row">Last update</th><td>Loaded on vessel, Yantian · 34 days ago</td></tr>
-        <tr><th scope="row">Delivery confirmed</th><td>No</td></tr>
-        <tr><th scope="row">Dispute open</th><td>No</td></tr>
-      </tbody>
-    </table>
-    <p class="irreversible">This returns all 1,500 木 to your account and closes the shipment. A late delivery can't reopen it, and the carrier won't be paid.</p>
-    <a class="btn primary" href="sign-action.html#refund">Sign refund: 1,500 木</a>
-
-    <h2>Before the deadline</h2>
-    <p>The button is disabled and reads <em>Refund available after 30 Sep 2026 (block #23,761)</em>. Trying it early is rejected (<code>NOT_EXPIRED</code>), so we don't offer it.</p>
-    <div class="note">Only the shipper sees this action. Other parties see "Shipper may reclaim funds" on the shipment, so the carrier knows what's at stake if they don't deliver.</div>
+  <div class="wf-bar" data-theme="dark" role="region" aria-label="Design review">
+    <a href="index.html">← All screens</a><span>Refund after the deadline</span>
+    <details><summary>States (6)</summary><span class="states"><a href="#available">shipper: nothing paid yet</a><a href="#partly-paid">shipper: some already paid</a><a href="#too-early">too early</a><a href="#refunded">refunded</a><a href="#delivered-first">delivered first</a><a href="#forwarder">forwarder</a></span></details>
+    <details><summary>Design notes</summary><p>The refund is the shipper's right after the deadline, so the page says what they get, what it ends, and the race it creates: whichever is signed first, the delivery or the refund, wins. Before the deadline the button is disabled and says when it opens.</p><p>The refund never happens by itself. The shipper signs for it.</p></details>
+  </div>
+  <div class="state" id="partly-paid" role="group" aria-label="Some already paid">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html" aria-current="page">My shipments</a><a href="request-quotes.html">Request quotes</a></nav>
+    <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Claim your refund</h1><span class="badge warn">Past deadline</span></div><p class="muted">GF-2026-0012 · with Tasman Freight Forwarding</p></div></div>
+    <div class="alert warn" role="status"><span class="icon i-clock" aria-hidden="true"></span><div><strong>Your goods didn't arrive by the deadline</strong><p>You can take back everything still held. You don't need Tasman to agree.</p></div></div>
+    <div class="grid lg:grid-cols-[1.6fr_1fr] items-start">
+      <section class="card"><h2>What we know</h2>
+        <dl class="facts">
+          <div><dt>Goods</dt><dd>Homewares, 3 pallets, Yantian to Tilburg</dd></div>
+          <div><dt>Last seen</dt><dd>Cleared customs at Rotterdam on 30 Nov</dd></div>
+          <div><dt>Deadline</dt><dd>Sat 5 Dec 2026, 09:00 <small>block 1,222,140</small></dd></div>
+          <div><dt>Delivered</dt><dd>No</dd></div>
+        </dl>
+      </section>
+      <aside class="card stack" aria-label="Refund"><div><p class="m-0 text-sm muted font-semibold">You get back</p><p class="figure">1,500 木</p></div>
+        <p class="m-0">The 1,500 木 already paid at Yantian and Rotterdam stays with Tasman.</p>
+        <p class="irreversible">This closes the shipment. A late delivery can't reopen it, and Tasman won't get the rest.</p>
+        <a class="btn primary block" href="sign-action.html#refund-part">Take back 1,500 木</a>
+      </aside>
+    </div>
   </main>
   <footer class="app-foot">
     <details>
@@ -37,5 +49,156 @@
       </dl>
     </details>
   </footer>
+  </div>
+  <div class="state" id="too-early" role="group" aria-label="Too early">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html" aria-current="page">My shipments</a><a href="request-quotes.html">Request quotes</a></nav>
+    <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Claim your refund</h1><span class="badge ok">On track</span></div><p class="muted">GF-2026-0012 · with Tasman Freight Forwarding</p></div></div>
+    <div class="grid lg:grid-cols-[1.6fr_1fr] items-start">
+      <section class="card"><h2>What we know</h2>
+        <dl class="facts">
+          <div><dt>Goods</dt><dd>Homewares, 3 pallets, Yantian to Tilburg</dd></div>
+          <div><dt>Last seen</dt><dd>Cleared customs at Rotterdam on 30 Nov</dd></div>
+          <div><dt>Deadline</dt><dd>Sat 5 Dec 2026, 09:00 <small>block 1,222,140</small></dd></div>
+          <div><dt>Delivered</dt><dd>Not yet: due Tue 1 Dec</dd></div>
+        </dl>
+      </section>
+      <aside class="card stack" aria-label="Refund"><div><p class="m-0 text-sm muted font-semibold">You get back</p><p class="figure">1,500 木</p></div>
+        <p class="m-0">What's still held. The 1,500 木 already paid to Tasman stays paid.</p>
+        <button class="btn primary block" type="button" disabled>Available after 5 Dec, 09:00</button>
+        <p class="text-sm">If something's wrong before then, you can <a href="shipment-detail.html#in-transit">raise a dispute</a> instead.</p>
+      </aside>
+    </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="refunded" role="group" aria-label="Refunded">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html" aria-current="page">My shipments</a><a href="request-quotes.html">Request quotes</a></nav>
+    <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">GF-2026-0004</h1><span class="badge final">Refunded</span></div><p class="muted">Glassware, 2 pallets · with Tasman Freight Forwarding</p></div></div>
+    <div class="alert success" role="status"><span class="icon i-check" aria-hidden="true"></span><div><strong>1,500 木 is back in your account</strong><p>It's final and nothing is left in escrow. This shipment is closed.</p></div><button class="btn" type="button"><span class="icon i-file" aria-hidden="true"></span> Download receipt</button></div>
+    <section class="card" aria-label="Payment">
+      <div class="row spread mb-3"><h2 class="m-0">Payment</h2><span class="row gap-0 text-sm muted"><span class="icon i-shield" aria-hidden="true"></span>&nbsp;Held by the contract, not by GajuFreight</span></div>
+      <dl class="sums"><div><dt><span class="icon i-back" aria-hidden="true"></span> Returned to you</dt><dd>1,500 木</dd></div><div class="op" aria-hidden="true">+</div><div><dt><span class="icon i-coin" aria-hidden="true"></span> Paid to Tasman</dt><dd>0 木</dd></div><div class="op" aria-hidden="true">=</div><div class="total"><dt>Agreed price</dt><dd>1,500 木</dd></div></dl>
+    </section>
+    <section class="card"><h2>What's happened</h2><ol class="timeline"><li><strong>You took back 1,500 木</strong> <span class="badge final">Final</span><span class="when">30 Oct, 10:40 · Aroha Home Goods</span></li><li class="exception"><strong>Deadline passed without a delivery</strong><span class="when">30 Sep, 09:00</span></li><li><strong>Loaded at Yantian</strong> <span class="badge final">Final</span><span class="when">26 Aug, 15:10 · Tasman Freight Forwarding</span></li></ol></section>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="delivered-first" role="group" aria-label="Delivered first">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html" aria-current="page">My shipments</a><a href="request-quotes.html">Request quotes</a></nav>
+    <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">GF-2026-0004</h1><span class="badge final">Delivered and paid out</span></div><p class="muted">Glassware, 2 pallets · with Tasman Freight Forwarding</p></div></div>
+    <div class="alert info" role="status"><span class="icon i-door" aria-hidden="true"></span><div><strong>It was delivered before you claimed</strong><p>Brabant delivered both pallets on 30 Oct, 10:31, after the deadline but before you signed. The 1,500 木 went to Tasman, so there's nothing left to refund. You only spent the network fee.</p></div><a class="btn" href="my-shipments.html">Back to my shipments</a></div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="forwarder" role="group" aria-label="Forwarder">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#forwarder">My shipments</a><a href="legs-board.html">Legs</a></nav>
+    <span class="row"><span class="who">Tasman Freight Forwarding <small>· Forwarder</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html#forwarder"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">GF-2026-0004</h1><span class="badge warn">Past deadline</span></div><p class="muted">Glassware, 2 pallets · Aroha Home Goods</p></div></div>
+    <div class="alert warn" role="status"><span class="icon i-alert" aria-hidden="true"></span><div><strong>Aroha can take back 1,500 木 at any moment</strong><p>The deadline passed on 30 Sep. If you deliver before Aroha claims it, you're still paid in full. After that, you aren't.</p></div><button class="btn" type="button">Message Aroha</button></div>
+    <section class="card" aria-label="Payment">
+      <div class="row spread mb-3"><h2 class="m-0">Payment</h2><span class="row gap-0 text-sm muted"><span class="icon i-shield" aria-hidden="true"></span>&nbsp;Held by the contract, not by GajuFreight</span></div>
+      <dl class="sums"><div><dt><span class="icon i-check" aria-hidden="true"></span> Paid to you</dt><dd>0 木</dd></div><div class="op" aria-hidden="true">+</div><div><dt><span class="icon i-lock" aria-hidden="true"></span> Held in escrow</dt><dd>1,500 木</dd></div><div class="op" aria-hidden="true">=</div><div class="total"><dt>Agreed price</dt><dd>1,500 木</dd></div></dl>
+    </section>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state default" id="available" role="group" aria-label="Refund available">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html" aria-current="page">My shipments</a><a href="request-quotes.html">Request quotes</a></nav>
+    <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Claim your refund</h1><span class="badge warn">Past deadline</span></div><p class="muted">GF-2026-0004 · with Tasman Freight Forwarding</p></div></div>
+    <div class="alert warn" role="status"><span class="icon i-clock" aria-hidden="true"></span><div><strong>Your goods didn't arrive by the deadline</strong><p>That gives you the right to take back everything still held. You don't need Tasman to agree.</p></div></div>
+    <div class="grid lg:grid-cols-[1.6fr_1fr] items-start">
+      <section class="card"><h2>What we know</h2>
+        <dl class="facts">
+          <div><dt>Goods</dt><dd>Glassware, 2 pallets, Yantian to Tilburg</dd></div>
+          <div><dt>Last seen</dt><dd>Loaded at Yantian on 26 Aug <small>65 days ago</small></dd></div>
+          <div><dt>Deadline</dt><dd>Wed 30 Sep 2026, 09:00 <small>block 1,190,460</small></dd></div>
+          <div><dt>Delivered</dt><dd>No</dd></div>
+          <div><dt>Dispute</dt><dd>None open</dd></div>
+        </dl>
+      </section>
+      <aside class="card stack" aria-label="Refund"><div><p class="m-0 text-sm muted font-semibold">You get back</p><p class="figure">1,500 木</p></div>
+        <p class="m-0">All of the 1,500 木 price. None of it was paid to Tasman.</p>
+        <p class="irreversible">This closes the shipment. A late delivery can't reopen it, and Tasman won't be paid.</p>
+        <a class="btn primary block" href="sign-action.html#refund">Take back 1,500 木</a>
+        <p class="text-sm muted">Would you rather wait? You can, but if it's delivered before you sign, Tasman is paid instead.</p>
+      </aside>
+    </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
 </body>
 </html>
