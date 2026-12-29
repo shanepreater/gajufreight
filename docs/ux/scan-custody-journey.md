@@ -18,7 +18,7 @@
 | Arrive | Opens the app on a phone, gloves on | "Which shipment is this?" | Hurried | Hunting through lists | **Scan any label first**: the app opens the right shipment and session |
 | Scan | Scans units one after another | "Did that one register?" | Focused | Silent failures; glare; damaged labels | Beep or vibration per scan; a big running count "2 of 3"; manual ID entry |
 | Review | Checks missing items and exceptions | "Pallet 2 isn't here. Is that my fault?" | Defensive | Fear of blame | A missing item is *recorded, not blocking*, and the record protects them |
-| **Sign** 📦 | Signs one checkpoint | "No signal on the quay…" | Frustrated | Flaky network | Hand off to GajuMobile by **deep link** (you can't scan your own screen); if offline, show "Signed, will send when online" |
+| **Sign** 📦 | Signs one checkpoint | "No signal on the quay…" | Frustrated | Flaky network | Hand off to GajuMobile by **deep link** (you can't scan your own screen); if offline, show "Saved on this phone", not signed yet, and ask for the signature once there's signal ([ADR 0012](../adr/0012-transaction-building-and-grids-relay.md)) |
 | Confirm | Sees pending → final | "Done, next truck" | Relieved | — | Return straight to *Scan next* |
 | **Paid** 💰 | Carrier sees the payout | "Is it mine now?" | Satisfied | "Pending" looks like paid | The amount only goes green at *final* |
 
@@ -44,5 +44,5 @@
 | Cloned label | "GF8-P1 is already scanned in at Rotterdam" | Kept out of the scan and flagged on the timeline for the shipper and panel |
 | Damaged label | — | **Type ID** (validated like a scan; marked *typed*) |
 | Not an attestor | Shown **before** scanning: "You can't record custody on GF-2026-0008" | Contact the shipper; the contract would reject it anyway (`UNAUTHORIZED`) |
-| Offline | "3 checkpoints waiting for signal" | Sends automatically; the scan times are kept in the evidence |
+| Offline | "3 checkpoints waiting for signal" | Asks for each signature once there's signal; the scan times are kept in the evidence |
 | Transaction dropped | "Not confirmed. Resubmitting…" | Automatic resubmission; the person signs again only if asked |

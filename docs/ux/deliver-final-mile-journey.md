@@ -20,7 +20,7 @@ When I reach a delivery address, I want to prove I delivered quickly, so I'm pai
 | Arrive | Opens the stop | "Which door, and what's for here?" | Rushed | Hunting for the right parcels | Stop address, door, and the packages expected here |
 | **Hand over** 📦 | Scans each package off the van | "Did I get them all?" | Rushed | Missing items found later | A running "2 of 3", with known-missing items already marked |
 | Prove | Takes photos, asks for the code | "Is that enough proof?" | Hurried | Arguments about deliveries later | At least 1 photo, then the code (or why there's none) |
-| **Sign** 💰 | Signs proof of delivery | "Am I done?" | Relieved | No signal | It queues offline. Pending, then final |
+| **Sign** 💰 | Signs proof of delivery | "Am I done?" | Relieved | No signal | Saved on the phone, then signed once there's signal ([ADR 0012](../adr/0012-transaction-building-and-grids-relay.md)). Pending, then final |
 
 ## Flow
 

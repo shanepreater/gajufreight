@@ -35,7 +35,7 @@
 **Steps:** 3 screens. Signatures: 1 request, plus 1 per quote or counter (at most 4 quotes and 3 counters per thread), plus 1 acceptance.
 
 **Exits and edge cases:**
-- **Offer lapsed:** "Nordhaven's offer expired 6 hours ago" → *Ask Nordhaven to re-quote*.
+- **Offer lapsed:** "Nordhaven's offer expired 6 hours ago" → *Counter* to ask for a fresh quote: the forwarder can only revise after a counter.
 - **Terms changed before accepting** (`TERMS_CHANGED`): show what changed, side by side.
 - **Only the shipper accepts:** a forwarder sees no Accept button (the contract would reject it with `ONLY_REQUESTER`), and the shipper can't accept while a counter awaits an answer (`NOT_YOUR_TURN`).
 - **Dispute terms are fixed by the request,** except that a quote may replace one arbiter with another verified arbiter, which the shipper accepts with the quote ([ADR 0022](../adr/0022-arbitration.md)). Milestones can be places or attested events such as customs cleared ([ADR 0020](../adr/0020-extra-charges-milestones-incoterms.md)). A deadline past the deliver-by is caught inline on the field (`LATE_DEADLINE`).

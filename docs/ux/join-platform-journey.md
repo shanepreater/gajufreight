@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Status** | Draft (wireframe round 5) |
 | **Last reviewed** | 2026-10-03 |
-| **Related** | [Wireframes: join](../wireframes/join.html) · [Your company](../wireframes/organisation.html) · [Verification queue](../wireframes/admin-settings.html#verify) · [ADR 0009](../adr/0009-organisations-and-directory.md) |
+| **Related** | [Wireframes: join](../wireframes/join.html) · [Your company](../wireframes/organisation.html) · [Verification queue](../wireframes/admin-settings.html#companies) · [ADR 0009](../adr/0009-organisations-and-directory.md) |
 
 ## Jobs
 
