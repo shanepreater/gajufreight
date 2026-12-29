@@ -11,7 +11,7 @@
   <div class="wf-bar" data-theme="dark" role="region" aria-label="Design review">
     <a href="index.html">← All screens</a><span>Demo step 5 of 9 · Sign</span><a href="shipment-detail.html">Next: Shipment →</a>
     <details><summary>Other states (8)</summary><span class="states"><a href="#request">request</a><a href="#quote">quote</a><a href="#accept-quote">accept</a><a href="#book">book and fund</a><a href="#confirm-booking">confirm booking</a><a href="#scan-in">scan in</a><a href="#proof-of-delivery">deliver</a><a href="#progress">progress and errors</a></span></details>
-    <details><summary>Design notes</summary><p>One panel for every signature: who signs, the amount, what follows, then the wallet request. <strong>GajuDesk 0.9 shows only raw transaction data</strong>, so this page is where the person checks what they're agreeing to. Money counts as moved only at Final.</p><p>GRIDS doesn't tell us when someone turns a request down, so the panel offers <em>I turned it down</em>; otherwise it expires with the transaction, after about an hour.</p><p>Other actions using the same panel: <a href="#revise">revise</a> · <a href="#withdraw">withdraw</a> · <a href="#decline">decline</a> · <a href="#counter">counter</a> · <a href="#counter-0012">counter 0012</a> · <a href="#accept-0009">accept 0009</a> · <a href="#accept-nordhaven">accept nordhaven</a> · <a href="#fund-leg">fund leg</a> · <a href="#decline-booking">decline booking</a> · <a href="#cancel-booking">cancel booking</a> · <a href="#accept-leg">accept leg</a> · <a href="#counter-leg">counter leg</a> · <a href="#quote-leg">quote leg</a> · <a href="#dispute-held">dispute held</a> · <a href="#dispute-shipper">dispute shipper</a> · <a href="#propose-charge">propose charge</a> · <a href="#accept-charge">accept charge</a> · <a href="#decline-charge">decline charge</a> · <a href="#lapse">lapse</a> · <a href="#flag-dispute">flag dispute</a> · <a href="#confirm-delivery">confirm delivery</a> · <a href="#scan-in-missing">scan in missing</a> · <a href="#proof-short">proof short</a> · <a href="#proof-held">proof held</a> · <a href="#step-back">step back</a> · <a href="#release-held-0008">release held 0008</a> · <a href="#release-held">release held</a> · <a href="#fallback">fallback</a> · <a href="#vote">vote</a> · <a href="#refund-part">refund part</a> · <a href="#refund">refund</a> · <a href="#propose-setting">propose setting</a> · <a href="#approve-setting">approve setting</a> · <a href="#accept-final">accept final</a> · <a href="#propose-add-admin">propose add admin</a> · <a href="#propose-remove-admin">propose remove admin</a> · <a href="#customs">customs</a> · <a href="#add-update">add update</a> · <a href="#remove-confirmer">remove confirmer</a> · <a href="#add-confirmer">add confirmer</a></p></details>
+    <details><summary>Design notes</summary><p>One panel for every signature: who signs, the amount, what follows, then the wallet request. <strong>GajuDesk 0.9 shows only raw transaction data</strong>, so this page is where the person checks what they're agreeing to. Money counts as moved only at Final.</p><p>GRIDS doesn't tell us when someone turns a request down, so the panel offers <em>I turned it down</em>; otherwise it expires with the transaction, after about an hour.</p><p>Other actions using the same panel: <a href="#request-leg">request leg</a> · <a href="#revise">revise</a> · <a href="#withdraw">withdraw</a> · <a href="#decline">decline</a> · <a href="#counter">counter</a> · <a href="#counter-0012">counter 0012</a> · <a href="#accept-0009">accept 0009</a> · <a href="#accept-nordhaven">accept nordhaven</a> · <a href="#decline-leg-charge">decline leg charge</a> · <a href="#accept-leg-charge">accept leg charge</a> · <a href="#propose-leg-charge">propose leg charge</a> · <a href="#dispute-leg">dispute leg</a> · <a href="#free-leg">free leg</a> · <a href="#confirm-leg-delivery">confirm leg delivery</a> · <a href="#step-back-leg">step back leg</a> · <a href="#cancel-leg-carrier">cancel leg carrier</a> · <a href="#confirm-leg">confirm leg</a> · <a href="#cancel-leg">cancel leg</a> · <a href="#fund-leg">fund leg</a> · <a href="#decline-booking">decline booking</a> · <a href="#cancel-booking">cancel booking</a> · <a href="#accept-leg-schelde">accept leg schelde</a> · <a href="#accept-leg">accept leg</a> · <a href="#counter-leg">counter leg</a> · <a href="#decline-leg">decline leg</a> · <a href="#revise-leg">revise leg</a> · <a href="#quote-leg">quote leg</a> · <a href="#dispute-held">dispute held</a> · <a href="#dispute-shipper">dispute shipper</a> · <a href="#propose-charge">propose charge</a> · <a href="#accept-charge">accept charge</a> · <a href="#decline-charge">decline charge</a> · <a href="#lapse">lapse</a> · <a href="#flag-dispute">flag dispute</a> · <a href="#confirm-delivery">confirm delivery</a> · <a href="#scan-in-missing">scan in missing</a> · <a href="#proof-short">proof short</a> · <a href="#proof-held">proof held</a> · <a href="#step-back">step back</a> · <a href="#release-held-0008">release held 0008</a> · <a href="#release-held">release held</a> · <a href="#fallback">fallback</a> · <a href="#vote">vote</a> · <a href="#refund-part">refund part</a> · <a href="#refund">refund</a> · <a href="#propose-pause">propose pause</a> · <a href="#propose-setting">propose setting</a> · <a href="#approve-setting">approve setting</a> · <a href="#accept-final">accept final</a> · <a href="#propose-add-admin">propose add admin</a> · <a href="#revoke">revoke</a> · <a href="#verify">verify</a> · <a href="#propose-remove-admin">propose remove admin</a> · <a href="#customs">customs</a> · <a href="#add-update">add update</a> · <a href="#remove-confirmer">remove confirmer</a> · <a href="#add-confirmer">add confirmer</a></p></details>
   </div>
   <header class="app-head">
     <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
@@ -21,6 +21,19 @@
   <main>
     <div class="sign-modal">
       <div>
+      <section class="action stack" id="request-leg" aria-labelledby="t-request-leg">
+        <div><p class="m-0 text-sm muted">GF-2026-0010, leg 2 · Signing as <strong class="text-ink">Tasman Freight Forwarding</strong></p><h1 id="t-request-leg">Ask carriers to quote for a leg</h1></div>
+      <div class="card fill"><p class="m-0 muted font-semibold text-sm">You pay</p><p class="figure">No payment now</p></div>
+        <dl class="facts">
+          <div><dt>Leg</dt><dd>Rotterdam (NLRTM) to Tilburg (NLTLB)</dd></div>
+          <div><dt>When</dt><dd>Collect Tue 3 Nov, deliver by Thu 5 Nov</dd></div>
+          <div><dt>Goes to</dt><dd>Brabant Road Haulage, Schelde Transport</dd></div>
+          <div><dt>Arbiters</dt><dd>The same 3 as the shipment</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
+        </dl>
+        <p class="irreversible">The route, load, dates and link to your shipment become public on-chain.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="legs-board.html#leg-quotes">See the quotes</a></div>
+      </section>
       <section class="action stack" id="request" aria-labelledby="t-request">
         <div><p class="m-0 text-sm muted">GF-2026-0012 · Signing as <strong class="text-ink">Aroha Home Goods</strong></p><h1 id="t-request">Send your request for quotes</h1></div>
       <div class="card fill"><p class="m-0 muted font-semibold text-sm">You pay</p><p class="figure">No payment now</p></div>
@@ -139,14 +152,126 @@
         <p class="irreversible">This fixes every term and closes Nordhaven's quote. It can't be undone.</p>
         <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="book-shipment.html">Book the shipment</a></div>
       </section>
-      <section class="action stack" id="fund-leg" aria-labelledby="t-fund-leg">
-        <div><p class="m-0 text-sm muted">Signing as <strong class="text-ink">Tasman Freight Forwarding (forwarder)</strong></p><h1 id="t-fund-leg">Create and fund leg 2 · Rotterdam → Tilburg</h1></div>
+      <section class="action stack" id="decline-leg-charge" aria-labelledby="t-decline-leg-charge">
+        <div><p class="m-0 text-sm muted">GF-2026-0010, leg 2 · Signing as <strong class="text-ink">Tasman Freight Forwarding</strong></p><h1 id="t-decline-leg-charge">Decline an extra charge</h1></div>
         <dl class="facts">
-          <div><dt>Locks</dt><dd><strong>400 木</strong> in a new leg escrow for Brabant Road Haulage, created in the same signature. Legs carry no GajuFreight fee: the shipment's fee covers the whole job</dd></div>
-          <div><dt>Then</dt><dd>Brabant confirms the leg; until it does, you can cancel for a full refund</dd></div>
+          <div><dt>Charge</dt><dd>35 木 for waiting time, 2 hours at Tilburg</dd></div>
+          <div><dt>Money</dt><dd>None moves</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
         </dl>
-        <p class="irreversible">400 木 is released to Brabant when Lindqvist (or an attestor) confirms delivery. Visible only to you and Brabant in the app.</p>
-        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="legs-board.html">Back to the legs board</a></div>
+        <p class="irreversible">It's recorded as declined for good. Settle it with Brabant outside GajuFreight.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="legs-board.html">Back to your legs</a></div>
+      </section>
+      <section class="action stack" id="accept-leg-charge" aria-labelledby="t-accept-leg-charge">
+        <div><p class="m-0 text-sm muted">GF-2026-0010, leg 2 · Signing as <strong class="text-ink">Tasman Freight Forwarding</strong></p><h1 id="t-accept-leg-charge">Pay an extra charge</h1></div>
+      <div class="card fill"><p class="m-0 muted font-semibold text-sm">You pay</p><p class="figure">35 木</p></div>
+        <dl class="facts">
+          <div><dt>For</dt><dd>Waiting time, 2 hours at Tilburg</dd></div>
+          <div><dt>Goes to</dt><dd>Brabant, straight away</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
+        </dl>
+        <p class="irreversible">This can't be undone. If you disagree, decline it instead.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="legs-board.html">Back to your legs</a></div>
+      </section>
+      <section class="action stack" id="propose-leg-charge" aria-labelledby="t-propose-leg-charge">
+        <div><p class="m-0 text-sm muted">GF-2026-0010, leg 2 · Signing as <strong class="text-ink">Ruud Janssen, Brabant Road Haulage</strong></p><h1 id="t-propose-leg-charge">Propose an extra charge</h1></div>
+      <div class="card fill"><p class="m-0 muted font-semibold text-sm">You're asking for</p><p class="figure">35 木</p></div>
+        <dl class="facts">
+          <div><dt>For</dt><dd>Waiting time, 2 hours at Tilburg</dd></div>
+          <div><dt>Proof</dt><dd>Gate record · fingerprint <span class="mono">a7c4…08d1</span></dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
+        </dl>
+        <p class="irreversible">The amount and type become public on-chain, and you can't change or withdraw them.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="leg-offer.html#paid">Back to the job</a></div>
+      </section>
+      <section class="action stack" id="dispute-leg" aria-labelledby="t-dispute-leg">
+        <div><p class="m-0 text-sm muted">GF-2026-0010, leg 1 · Signing as <strong class="text-ink">Tasman Freight Forwarding</strong></p><h1 id="t-dispute-leg">Raise a dispute</h1></div>
+      <div class="card fill"><p class="m-0 muted font-semibold text-sm">Your deposit</p><p class="figure">30 木</p></div>
+        <dl class="facts">
+          <div><dt>In dispute</dt><dd>The 1,500 木 still held for Kōwhai Ocean Lines</dd></div>
+          <div><dt>You get it back</dt><dd>If the arbiters give you at least half. If not, it goes to Kōwhai</dd></div>
+          <div><dt>If they can't agree</dt><dd>50% each, after 3 days</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
+        </dl>
+        <p class="irreversible">This freezes the 1,500 木 until the arbiters decide. They share a 30 木 fee from it. It doesn't affect Aroha's shipment.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="legs-board.html#track-leg">Back to the leg</a></div>
+      </section>
+      <section class="action stack" id="free-leg" aria-labelledby="t-free-leg">
+        <div><p class="m-0 text-sm muted">GF-2026-0010, leg 2 · Signing as <strong class="text-ink">Tasman Freight Forwarding</strong></p><h1 id="t-free-leg">Free up the budget for leg 2</h1></div>
+      <div class="card fill"><p class="m-0 muted font-semibold text-sm">You can spend again</p><p class="figure">400 木</p></div>
+        <dl class="facts">
+          <div><dt>Why</dt><dd>Leg 2 ended without paying Brabant</dd></div>
+          <div><dt>Money</dt><dd>None moves: your 400 木 already came back</dd></div>
+          <div><dt>Left for other legs</dt><dd>1,500 木 of 3,000 木</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
+        </dl>
+        <p class="irreversible">You can do this once for each leg.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="legs-board.html#add-leg">Find another carrier</a></div>
+      </section>
+      <section class="action stack" id="confirm-leg-delivery" aria-labelledby="t-confirm-leg-delivery">
+        <div><p class="m-0 text-sm muted">GF-2026-0010, leg 2 · Signing as <strong class="text-ink">Tasman Freight Forwarding</strong></p><h1 id="t-confirm-leg-delivery">Confirm leg 2 was delivered</h1></div>
+      <div class="card fill"><p class="m-0 muted font-semibold text-sm">Releases to Brabant</p><p class="figure">400 木</p></div>
+        <dl class="facts">
+          <div><dt>Delivered</dt><dd>3 of 3 pallets to Lindqvist DC, Tilburg · Thu 5 Nov, 10:50</dd></div>
+          <div><dt>Evidence</dt><dd>Brabant's proof of delivery <span class="badge ok">Matches on-chain hash</span></dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
+        </dl>
+        <p class="irreversible">This completes the leg. It can't be undone.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="legs-board.html">Back to your legs</a></div>
+      </section>
+      <section class="action stack" id="step-back-leg" aria-labelledby="t-step-back-leg">
+        <div><p class="m-0 text-sm muted">GF-2026-0010, leg 2 · Signing as <strong class="text-ink">Ruud Janssen, Brabant Road Haulage</strong></p><h1 id="t-step-back-leg">Step back from this job</h1></div>
+      <div class="card fill"><p class="m-0 muted font-semibold text-sm">Returns to Tasman</p><p class="figure">400 木</p></div>
+        <dl class="facts">
+          <div><dt>You keep</dt><dd>Nothing: none of it was paid yet</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
+        </dl>
+        <p class="irreversible">You can't be paid for this leg after this. Agree with Tasman who takes the goods before you sign.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="my-shipments.html#carrier">Back to my jobs</a></div>
+      </section>
+      <section class="action stack" id="cancel-leg-carrier" aria-labelledby="t-cancel-leg-carrier">
+        <div><p class="m-0 text-sm muted">GF-2026-0010, leg 2 · Signing as <strong class="text-ink">Ruud Janssen, Brabant Road Haulage</strong></p><h1 id="t-cancel-leg-carrier">Turn the job down</h1></div>
+      <div class="card fill"><p class="m-0 muted font-semibold text-sm">Returns to Tasman</p><p class="figure">400 木</p></div>
+        <dl class="facts">
+          <div><dt>You pay</dt><dd>Nothing except the network fee</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
+        </dl>
+        <p class="irreversible">The leg ends and can't be reopened.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="my-shipments.html#carrier">Back to my jobs</a></div>
+      </section>
+      <section class="action stack" id="confirm-leg" aria-labelledby="t-confirm-leg">
+        <div><p class="m-0 text-sm muted">GF-2026-0010, leg 2 · Signing as <strong class="text-ink">Ruud Janssen, Brabant Road Haulage</strong></p><h1 id="t-confirm-leg">Confirm the job</h1></div>
+      <div class="card fill"><p class="m-0 muted font-semibold text-sm">You stake</p><p class="figure">Nothing</p></div>
+        <dl class="facts">
+          <div><dt>You'll be paid</dt><dd>400 木, already locked</dd></div>
+          <div><dt>Deliver by</dt><dd>Thu 5 Nov, 17:00 <small>block 1,207,900</small></dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
+        </dl>
+        <p class="irreversible">This commits you to the job. If you don't deliver by the deadline, Tasman can take the 400 木 back.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="leg-offer.html#on-the-way">Back to the job</a></div>
+      </section>
+      <section class="action stack" id="cancel-leg" aria-labelledby="t-cancel-leg">
+        <div><p class="m-0 text-sm muted">GF-2026-0010, leg 2 · Signing as <strong class="text-ink">Tasman Freight Forwarding</strong></p><h1 id="t-cancel-leg">Cancel leg 2</h1></div>
+      <div class="card fill"><p class="m-0 muted font-semibold text-sm">Returns to you</p><p class="figure">400 木</p></div>
+        <dl class="facts">
+          <div><dt>Why you can</dt><dd>Brabant hasn't confirmed yet</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
+        </dl>
+        <p class="irreversible">The leg ends and can't be reopened. To use the budget again, free it up afterwards.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="legs-board.html#leg-ended">Back to your legs</a></div>
+      </section>
+      <section class="action stack" id="fund-leg" aria-labelledby="t-fund-leg">
+        <div><p class="m-0 text-sm muted">GF-2026-0010, leg 2 · Signing as <strong class="text-ink">Tasman Freight Forwarding</strong></p><h1 id="t-fund-leg">Fund leg 2</h1></div>
+      <div class="card fill"><p class="m-0 muted font-semibold text-sm">You lock in escrow</p><p class="figure">400 木</p></div>
+        <dl class="facts">
+          <div><dt>For</dt><dd>Brabant Road Haulage, Rotterdam → Tilburg</dd></div>
+          <div><dt>Paid when</dt><dd>You confirm the delivery</dd></div>
+          <div><dt>Back to you</dt><dd>Whatever is still held, if it isn't delivered by Thu 5 Nov, 17:00</dd></div>
+          <div><dt>GajuFreight fee</dt><dd>None on legs</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
+        </dl>
+        <p class="irreversible">Until Brabant confirms, you can cancel for a full refund. After that, it leaves only on delivery, after the deadline, or as the arbiters decide.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="legs-board.html#leg-unconfirmed">View the leg</a></div>
       </section>
       <section class="action stack" id="confirm-booking" aria-labelledby="t-confirm-booking">
         <div><p class="m-0 text-sm muted">GF-2026-0012 · Signing as <strong class="text-ink">Tasman Freight Forwarding</strong></p><h1 id="t-confirm-booking">Confirm the booking</h1></div>
@@ -180,29 +305,73 @@
         <p class="irreversible">The booking ends and can't be reopened. To go ahead, book again from a new agreement.</p>
         <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="shipment-detail.html#awaiting">Back to the shipment</a></div>
       </section>
-      <section class="action stack" id="accept-leg" aria-labelledby="t-accept-leg">
-        <div><p class="m-0 text-sm muted">Signing as <strong class="text-ink">Tasman Freight Forwarding (forwarder)</strong></p><h1 id="t-accept-leg">Accept Brabant's leg quote: Rotterdam → Tilburg</h1></div>
+      <section class="action stack" id="accept-leg-schelde" aria-labelledby="t-accept-leg-schelde">
+        <div><p class="m-0 text-sm muted">GF-2026-0010, leg 2 · Signing as <strong class="text-ink">Tasman Freight Forwarding</strong></p><h1 id="t-accept-leg-schelde">Accept Schelde's quote</h1></div>
+      <div class="card fill"><p class="m-0 muted font-semibold text-sm">Price you're agreeing</p><p class="figure">455 木</p></div>
         <dl class="facts">
-          <div><dt>Terms</dt><dd><strong>400 木</strong>, all on delivery</dd></div>
+          <div><dt>Paid when</dt><dd>All of it, when you confirm the delivery</dd></div>
+          <div><dt>Your payment</dt><dd>Nothing yet. You fund the leg next</dd></div>
+          <div><dt>Left for other legs</dt><dd>1,045 木 of 3,000 木</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
         </dl>
-        <p class="irreversible">Fixes 400 木 for this leg. Fund it before pickup: Brabant won't start until it's funded and Brabant has confirmed.</p>
-        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="legs-board.html">Back to the legs board</a></div>
+        <p class="irreversible">This fixes the terms and closes the other quotes. It can't be undone.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="legs-board.html">Back to your legs</a></div>
+      </section>
+      <section class="action stack" id="accept-leg" aria-labelledby="t-accept-leg">
+        <div><p class="m-0 text-sm muted">GF-2026-0010, leg 2 · Signing as <strong class="text-ink">Tasman Freight Forwarding</strong></p><h1 id="t-accept-leg">Accept Brabant's quote</h1></div>
+      <div class="card fill"><p class="m-0 muted font-semibold text-sm">Price you're agreeing</p><p class="figure">420 木</p></div>
+        <dl class="facts">
+          <div><dt>Paid when</dt><dd>All of it, when you confirm the delivery</dd></div>
+          <div><dt>Your payment</dt><dd>Nothing yet. You fund the leg next</dd></div>
+          <div><dt>Left for other legs</dt><dd>1,080 木 of 3,000 木</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
+        </dl>
+        <p class="irreversible">This fixes the terms and closes the other quotes. It can't be undone.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="legs-board.html">Back to your legs</a></div>
       </section>
       <section class="action stack" id="counter-leg" aria-labelledby="t-counter-leg">
-        <div><p class="m-0 text-sm muted">Signing as <strong class="text-ink">Tasman Freight Forwarding (forwarder)</strong></p><h1 id="t-counter-leg">Counter Brabant's leg quote (1 of 3)</h1></div>
+        <div><p class="m-0 text-sm muted">GF-2026-0010, leg 2 · Signing as <strong class="text-ink">Tasman Freight Forwarding</strong></p><h1 id="t-counter-leg">Counter Brabant's quote</h1></div>
+      <div class="card fill"><p class="m-0 muted font-semibold text-sm">Your target price</p><p class="figure">400 木</p></div>
         <dl class="facts">
-          <div><dt>Target price</dt><dd><strong>400 木</strong> against Brabant's 420 木</dd></div>
+          <div><dt>Against</dt><dd>Brabant's 420 木</dd></div>
+          <div><dt>Counters</dt><dd>This is 1 of 3 on this quote</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
         </dl>
-        <p class="irreversible">Brabant answers with a revised quote or declines. Only you can accept.</p>
-        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="legs-board.html">Back to the legs board</a></div>
+        <p class="irreversible">You can't accept 420 木 while Brabant answers.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="legs-board.html#leg-quotes">Back to the quotes</a></div>
+      </section>
+      <section class="action stack" id="decline-leg" aria-labelledby="t-decline-leg">
+        <div><p class="m-0 text-sm muted">GF-2026-0010, leg 2 · Signing as <strong class="text-ink">Ruud Janssen, Brabant Road Haulage</strong></p><h1 id="t-decline-leg">Decline this job</h1></div>
+        <dl class="facts">
+          <div><dt>Money</dt><dd>None moves</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
+        </dl>
+        <p class="irreversible">You can't quote on this leg again.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="my-shipments.html#carrier">Back to my jobs</a></div>
+      </section>
+      <section class="action stack" id="revise-leg" aria-labelledby="t-revise-leg">
+        <div><p class="m-0 text-sm muted">GF-2026-0010, leg 2 · Signing as <strong class="text-ink">Ruud Janssen, Brabant Road Haulage</strong></p><h1 id="t-revise-leg">Send a new quote to Tasman</h1></div>
+      <div class="card fill"><p class="m-0 muted font-semibold text-sm">You'll be paid</p><p class="figure">400 木</p></div>
+        <dl class="facts">
+          <div><dt>Replaces</dt><dd>Your 420 木 quote</dd></div>
+          <div><dt>Everything else</dt><dd>As before</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
+        </dl>
+        <p class="irreversible">Tasman can accept this until it ends, and you can't change it unless they counter.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="leg-offer.html#accepted">Back to the job</a></div>
       </section>
       <section class="action stack" id="quote-leg" aria-labelledby="t-quote-leg">
-        <div><p class="m-0 text-sm muted">Signing as <strong class="text-ink">Brabant Road Haulage (carrier)</strong></p><h1 id="t-quote-leg">Send leg quote to Tasman: Rotterdam → Tilburg</h1></div>
+        <div><p class="m-0 text-sm muted">GF-2026-0010, leg 2 · Signing as <strong class="text-ink">Ruud Janssen, Brabant Road Haulage</strong></p><h1 id="t-quote-leg">Send your quote to Tasman</h1></div>
+      <div class="card fill"><p class="m-0 muted font-semibold text-sm">You'll be paid</p><p class="figure">420 木</p></div>
         <dl class="facts">
-          <div><dt>Terms</dt><dd><strong>420 木</strong>, all on delivery · valid 2 days</dd></div>
+          <div><dt>Leg</dt><dd>Rotterdam → Tilburg, 3 to 5 Nov</dd></div>
+          <div><dt>When</dt><dd>All of it, when Tasman confirms the delivery</dd></div>
+          <div><dt>Quote ends</dt><dd>Sat 31 Oct, 12:00 <small>block 1,205,400</small></dd></div>
+          <div><dt>Stake</dt><dd>None at present</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
         </dl>
-        <p class="irreversible">Tasman can accept these exact terms until the quote expires. Don't start until Tasman has funded the leg.</p>
-        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="leg-offer.html">Back to the leg</a></div>
+        <p class="irreversible">Tasman can accept this until it ends, and you can't change it unless they counter. The price is public on-chain.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="leg-offer.html#countered">Back to the job</a></div>
       </section>
       <section class="action stack" id="dispute-held" aria-labelledby="t-dispute-held">
         <div><p class="m-0 text-sm muted">GF-2026-0012 · Signing as <strong class="text-ink">Aroha Home Goods</strong></p><h1 id="t-dispute-held">Raise a dispute</h1></div>
@@ -438,21 +607,37 @@
         <p class="irreversible">This closes the shipment. A late delivery can't reopen it, and Tasman won't be paid.</p>
         <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="refund.html#refunded">View the shipment</a></div>
       </section>
-      <section class="action stack" id="propose-setting" aria-labelledby="t-propose-setting">
-        <div><p class="m-0 text-sm muted">Signing as <strong class="text-ink">GajuFreight Admin (Operations)</strong></p><h1 id="t-propose-setting">Propose: counter limit 3 → 2</h1></div>
+      <section class="action stack" id="propose-pause" aria-labelledby="t-propose-pause">
+        <div><p class="m-0 text-sm muted">Signing as <strong class="text-ink">GajuFreight Risk</strong></p><h1 id="t-propose-pause">Propose: pause new bookings</h1></div>
         <dl class="facts">
-          <div><dt>Change</dt><dd>Counter limit 3 → 2, for quotes created after it applies</dd></div>
-          <div><dt>Money</dt><dd>None; network fee only</dd></div>
+          <div><dt>Stops</dt><dd>New requests, quotes and bookings</dd></div>
+          <div><dt>Carries on</dt><dd>Every shipment already booked</dd></div>
+          <div><dt>Approvals</dt><dd>Yours is 1 of 2</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
         </dl>
-        <p class="irreversible">Counts as your approval. It applies once 2 of 3 admins have approved.</p>
+        <p class="irreversible">It takes effect for everyone as soon as one more admin approves.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="admin-settings.html">Back to settings</a></div>
+      </section>
+      <section class="action stack" id="propose-setting" aria-labelledby="t-propose-setting">
+        <div><p class="m-0 text-sm muted">Signing as <strong class="text-ink">GajuFreight Risk</strong></p><h1 id="t-propose-setting">Propose: counters 3 → 2</h1></div>
+        <dl class="facts">
+          <div><dt>Affects</dt><dd>Requests sent after it applies</dd></div>
+          <div><dt>Approvals</dt><dd>Yours is 1 of 2</dd></div>
+          <div><dt>Ends</dt><dd>In 7 days, if nobody else approves</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
+        </dl>
+        <p class="irreversible">You can't withdraw a proposal. It applies as soon as one more admin approves.</p>
         <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="admin-settings.html">Back to settings</a></div>
       </section>
       <section class="action stack" id="approve-setting" aria-labelledby="t-approve-setting">
-        <div><p class="m-0 text-sm muted">Signing as <strong class="text-ink">GajuFreight Admin (Risk)</strong></p><h1 id="t-approve-setting">Approve proposal #3</h1></div>
+        <div><p class="m-0 text-sm muted">Signing as <strong class="text-ink">GajuFreight Risk</strong></p><h1 id="t-approve-setting">Approve: counters 3 → 2</h1></div>
         <dl class="facts">
-          <div><dt>Change</dt><dd>Counter limit 3 → 2 (proposed by Operations)</dd></div>
+          <div><dt>Proposed by</dt><dd>GajuFreight Operations</dd></div>
+          <div><dt>Affects</dt><dd>Requests sent after it applies. Open ones keep 3</dd></div>
+          <div><dt>Approvals</dt><dd>Yours is 2 of 2</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
         </dl>
-        <p class="irreversible">This is the 2nd approval of 2: the new limit applies for everyone as soon as it's final. Undoing it needs a new proposal.</p>
+        <p class="irreversible">This applies the change for everyone straight away. Undoing it needs a new proposal.</p>
         <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="admin-settings.html">Back to settings</a></div>
       </section>
       <section class="action stack" id="accept-final" aria-labelledby="t-accept-final">
@@ -467,19 +652,45 @@
         <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="book-shipment.html">Book the shipment</a></div>
       </section>
       <section class="action stack" id="propose-add-admin" aria-labelledby="t-propose-add-admin">
-        <div><p class="m-0 text-sm muted">Signing as <strong class="text-ink">GajuFreight Admin (Risk)</strong></p><h1 id="t-propose-add-admin">Propose: add an admin</h1></div>
+        <div><p class="m-0 text-sm muted">Signing as <strong class="text-ink">GajuFreight Risk</strong></p><h1 id="t-propose-add-admin">Propose: add an admin</h1></div>
         <dl class="facts">
-          <div><dt>Add</dt><dd>GajuFreight Admin (Compliance) · ak_5Cm…7Td</dd></div>
+          <div><dt>Who</dt><dd>GajuFreight Compliance · <span class="mono">ak_5Cm…7Td</span></dd></div>
+          <div><dt>Approvals</dt><dd>Yours is 1 of 2</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
         </dl>
-        <p class="irreversible">Counts as your approval; applies on the 2nd of 3. The new admin can then propose and approve changes.</p>
+        <p class="irreversible">Once approved, they can propose and approve every change. Check the address with them in person.</p>
         <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="admin-settings.html">Back to settings</a></div>
       </section>
-      <section class="action stack" id="propose-remove-admin" aria-labelledby="t-propose-remove-admin">
-        <div><p class="m-0 text-sm muted">Signing as <strong class="text-ink">GajuFreight Admin (Risk)</strong></p><h1 id="t-propose-remove-admin">Propose: remove an admin</h1></div>
+      <section class="action stack" id="revoke" aria-labelledby="t-revoke">
+        <div><p class="m-0 text-sm muted">Signing as <strong class="text-ink">GajuFreight verifier</strong></p><h1 id="t-revoke">Take back a company's badge</h1></div>
         <dl class="facts">
-          <div><dt>Remove</dt><dd>GajuFreight Admin (Finance) · ak_7Fn…2Qx</dd></div>
+          <div><dt>Account</dt><dd><span class="mono">ak_8Kf…5Pn</span> <small>Kestrel Freight Ltd</small></dd></div>
+          <div><dt>Shipments under way</dt><dd>Carry on</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
         </dl>
-        <p class="irreversible">Counts as your approval; applies on the 2nd of 3, and only if at least 2 admins remain at that moment.</p>
+        <p class="irreversible">The badge stops counting straight away. You can verify them again later.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="admin-settings.html#companies">Back to companies</a></div>
+      </section>
+      <section class="action stack" id="verify" aria-labelledby="t-verify">
+        <div><p class="m-0 text-sm muted">Signing as <strong class="text-ink">GajuFreight verifier</strong></p><h1 id="t-verify">Verify a company</h1></div>
+        <dl class="facts">
+          <div><dt>Account</dt><dd><span class="mono">ak_7Kc…2Vd</span> <small>Kempen Cargo B.V.</small></dd></div>
+          <div><dt>Verified as</dt><dd>Carrier, Final delivery</dd></div>
+          <div><dt>Until</dt><dd>Sat 30 Oct 2027</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
+        </dl>
+        <p class="irreversible">The badge is public. The company's name isn't in it, only a scrambled fingerprint.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="admin-settings.html#companies">Back to companies</a></div>
+      </section>
+      <section class="action stack" id="propose-remove-admin" aria-labelledby="t-propose-remove-admin">
+        <div><p class="m-0 text-sm muted">Signing as <strong class="text-ink">GajuFreight Risk</strong></p><h1 id="t-propose-remove-admin">Propose: remove an admin</h1></div>
+        <dl class="facts">
+          <div><dt>Who</dt><dd>GajuFreight Finance · <span class="mono">ak_7Fn…2Qx</span></dd></div>
+          <div><dt>Leaves</dt><dd>2 admins, and every change needs both</dd></div>
+          <div><dt>Approvals</dt><dd>Yours is 1 of 2</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
+        </dl>
+        <p class="irreversible">If one of the last two loses their wallet, settings can never be changed again.</p>
         <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="admin-settings.html">Back to settings</a></div>
       </section>
       <section class="action stack" id="customs" aria-labelledby="t-customs">

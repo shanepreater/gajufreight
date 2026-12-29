@@ -1741,6 +1741,9 @@
       border: 0;
       padding: 0.2rem 0;
     }
+    .table-rows td:has(> div:empty) {
+      display: none;
+    }
     .table-rows td::before {
       content: attr(data-label);
       color: var(--gf-muted);

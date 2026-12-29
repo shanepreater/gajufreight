@@ -3,64 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Legs board · GajuFreight wireframes</title>
+  <title>Legs · GajuFreight design</title>
   <link rel="icon" href="../brand/logo/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="wireframes.built.css">
 </head>
 <body>
-  <div class="wf-bar"><a href="index.html">← All screens</a><span>Legs board · forwarder, desktop · round 2</span></div>
-  <header class="app-head"><a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span><span class="row"><span class="who">Tasman Freight Forwarding · forwarder</span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+  <div class="wf-bar" data-theme="dark" role="region" aria-label="Design review">
+    <a href="index.html">← All screens</a><span>Legs, forwarder</span>
+    <details><summary>States (9)</summary><span class="states"><a href="#board">board</a><a href="#no-legs">no legs yet</a><a href="#add-leg">add a leg</a><a href="#leg-quotes">quotes in</a><a href="#leg-unconfirmed">waiting for the carrier</a><a href="#track-leg">track a leg</a><a href="#leg-delivered">delivered: pay the carrier</a><a href="#leg-charge">extra charge</a><a href="#leg-ended">a carrier steps back</a></span></details>
+    <details><summary>Design notes</summary><p>Only the forwarder sees this page. Legs are separate contracts paid from the forwarder's own money, so the page leads with the next leg to fund, then margin, then exposure by date (round 4, item 5).</p><p>The contract limits all legs together to the shipment's price. When a leg ends without paying its carrier, someone has to sign to free that budget before a replacement can use it.</p></details>
+  </div>
+  <div class="state" id="no-legs" role="group" aria-label="No legs yet">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#forwarder">My shipments</a><a href="legs-board.html" aria-current="page">Legs</a></nav>
+    <span class="row"><span class="who">Tasman Freight Forwarding <small>· Forwarder</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
   <main class="stack">
-    <div class="row spread">
-      <div><h1>GF-2026-0010 · legs</h1><p class="muted">Aroha Home Goods → Lindqvist Retail BV · agreed 3,000 木 · 20% at Yantian, 50% at Rotterdam, 30% on delivery</p></div>
-      <div class="min-w-65 card fill">
-        <strong>Margin: 1,070 木</strong> <small>(35.7%)</small>
-        <p><small>3,000 木 from the shipper, minus GajuFreight's 1% fee (30 木), minus 1,900 木 agreed for legs. Legs carry no fee.</small></p>
-        <p><small>🔒 Only you see your margin and these leg prices. Each carrier sees only its own leg, and the shipper sees none of them.</small></p>
-      </div>
-    </div>
-
-    <section aria-labelledby="legs">
-      <h2 id="legs">Legs</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th scope="col">Leg</th><th scope="col">Carrier</th><th scope="col">Price</th><th scope="col">Handover confirmed by</th><th scope="col">Status</th><th scope="col"><span class="hint">Action</span></th></tr></thead>
-          <tbody>
-            <tr><td>1 · Yantian → Rotterdam (ocean)</td><td>Kōwhai Ocean Lines</td><td>1,500 木</td><td>Brabant Road Haulage (next leg)</td><td><span class="badge ok">Agreed</span> <span class="badge final">Confirmed</span></td><td><a class="btn" href="shipment-detail.html">Track</a></td></tr>
-            <tr><td>2 · Rotterdam → Tilburg (road)</td><td>Brabant Road Haulage</td><td>400 木</td><td>You, after Brabant's proof of delivery</td><td><span class="badge ok">Agreed</span> <span class="badge pending">Fund by 28 Oct</span></td><td><a class="btn primary" href="sign-action.html#fund-leg">Create and fund 400 木</a><br><small>Brabant then confirms the leg</small></td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="row"><button class="btn" type="button">Add a leg</button><a class="btn" href="request-quotes.html">Request carrier quotes for a leg</a></div>
-      <p class="muted">Fund each leg just before it starts. The carrier confirms it, and you both see "Confirmed" before anything moves. <button class="help" type="button" popovertarget="h-fund" aria-label="Help: when to fund a leg"></button></p>
-      <div class="help-pop" id="h-fund" popover>
-        <h3>When to fund a leg</h3>
-        <p>Each leg is its own agreement and escrow between you and that carrier, paid from your own funds. The shipper's milestones pay you as the goods move.</p>
-        <p>Funding each leg just before it starts keeps less of your money locked. A carrier won't start an unfunded leg, so fund it before its pickup date. Shipper milestones that line up with your handovers (here, Rotterdam) bring money in when you pay out.</p>
-        <button class="btn" type="button" popovertarget="h-fund" popovertargetaction="hide">Close</button>
-      </div>
-    </section>
-
-    <section aria-labelledby="money">
-      <h2 id="money">Cash flow</h2>
-      <p><strong>Most you're out of pocket: 1,530 木</strong>, from 30 Sep to 28 Oct. You end <strong>1,070 木</strong> ahead. <button class="help" type="button" popovertarget="h-bond" aria-label="Help: the confirmation bond"></button></p>
-      <div class="help-pop" id="h-bond" popover><h3>The confirmation bond</h3><p>You confirmed this booking by staking GajuFreight's fee, 1% of the price. It's kept whatever happens: delivered, refunded or disputed.</p><button class="btn" type="button" popovertarget="h-bond" popovertargetaction="hide">Close</button></div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th scope="col">Date</th><th scope="col">What</th><th scope="col">In</th><th scope="col">Out</th><th scope="col">Your position</th><th scope="col">Status</th></tr></thead>
-          <tbody>
-            <tr><td>30 Sep</td><td>Confirm the booking, staking GajuFreight's fee</td><td></td><td>30 木</td><td>−30 木</td><td><span class="badge final">Done</span></td></tr>
-            <tr><td>1 Oct</td><td>Fund leg 1 (ocean)</td><td></td><td>1,500 木</td><td>−1,530 木</td><td><span class="badge final">Done</span></td></tr>
-            <tr><td>1 Oct</td><td>Pickup at Yantian (20%)</td><td>600 木</td><td></td><td>−930 木</td><td><span class="badge final">Paid</span></td></tr>
-            <tr><td>28 Oct</td><td>Fund leg 2 (road), before pickup</td><td></td><td>400 木</td><td>−1,330 木</td><td><span class="badge pending">Due</span></td></tr>
-            <tr><td>28 Oct</td><td>Arrival at Rotterdam (50%). Kōwhai is paid from leg 1's escrow</td><td>1,500 木</td><td></td><td>+170 木</td><td><span class="badge pending">Expected</span></td></tr>
-            <tr><td>30 Oct</td><td>Delivery at Tilburg (30%). Brabant is paid from leg 2's escrow</td><td>900 木</td><td></td><td>+1,070 木</td><td><span class="badge pending">Expected</span></td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <div class="note">Answers review item 5: the shipper never sees the legs; you fund each leg escrow yourself and are paid by the shipper's milestones. The cash-flow line shows the exposure by date, and funding each leg just in time keeps it smaller. The last leg is the final mile, so Brabant's proof of delivery confirms the shipper's escrow and you confirm Brabant's leg (ADR 0006). Milestones are only released by an attestor's scan-in, never by your own scans.</div>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Legs of GF-2026-0010</h1></div><p class="muted">Aroha Home Goods · Yantian to Tilburg · 3 pallets</p></div></div>
+      <div class="card empty"><span class="tile"><span class="icon i-truck" aria-hidden="true"></span></span><h2 class="m-0">Who's carrying this?</h2><p>Split the trip into legs and ask carriers to quote for each. If you carry it all yourself, you don't need any.</p><a class="btn primary mt-2" href="#add-leg">Add a leg</a></div>
+      <section class="card" aria-label="Your margin"><div class="row spread mb-3"><h2 class="m-0">Your margin</h2><span class="row gap-0 text-sm muted"><span class="icon i-lock" aria-hidden="true"></span>&nbsp;Only you see this in GajuFreight</span></div>
+      <dl class="sums"><div><dt>Shipper pays you</dt><dd>3,000 木</dd></div><div class="op" aria-hidden="true">−</div><div><dt>No legs yet</dt><dd>0 木</dd></div><div class="op" aria-hidden="true">−</div><div><dt>GajuFreight's fee</dt><dd>30 木</dd></div><div class="op" aria-hidden="true">=</div><div class="total"><dt>You keep · 99%</dt><dd>2,970 木</dd></div></dl>
+      </section>
   </main>
   <footer class="app-foot">
     <details>
@@ -72,5 +36,250 @@
       </dl>
     </details>
   </footer>
+  </div>
+  <div class="state" id="add-leg" role="group" aria-label="Add a leg">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#forwarder">My shipments</a><a href="legs-board.html" aria-current="page">Legs</a></nav>
+    <span class="row"><span class="who">Tasman Freight Forwarding <small>· Forwarder</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="#board"><span class="icon i-back" aria-hidden="true"></span> Legs of GF-2026-0010</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Add a leg</h1></div><p class="muted">Ask carriers to quote for one part of the trip.</p></div></div>
+      <div class="grid lg:grid-cols-[1.6fr_1fr] items-start"><section class="card stack">
+        <div class="grid"><div><label for="lg-f">From</label><input id="lg-f" value="Rotterdam (NLRTM)"></div><div><label for="lg-t">To</label><input id="lg-t" value="Tilburg (NLTLB)"></div></div>
+        <div class="grid"><div><label for="lg-p">Collect from</label><input id="lg-p" value="Tue 3 Nov 2026"></div><div><label for="lg-d">Deliver by</label><input id="lg-d" value="Thu 5 Nov 2026"></div></div>
+        <fieldset><legend>Who should quote?</legend><label class="choice"><input type="checkbox" checked> Brabant Road Haulage <span class="badge ok">Verified</span></label><label class="choice"><input type="checkbox" checked> Schelde Transport <span class="badge ok">Verified</span></label><label class="choice"><input type="checkbox"> Harbourline Forwarding <span class="badge warn">Unverified</span></label></fieldset>
+        <div><label for="lg-c">Who confirms the handover?</label><span class="hint" id="lg-c-h">Never the carrier being paid</span><select id="lg-c" aria-describedby="lg-c-h"><option selected>Tasman, from the proof of delivery</option><option>The next carrier</option><option>A port or surveyor</option></select></div>
+        <div><label for="lg-a">If you disagree</label><select id="lg-a"><option selected>The same 3 arbiters as the shipment</option><option>Choose others</option></select></div>
+        <a class="btn primary" href="sign-action.html#request-leg">Review and send</a></section>
+      <aside class="card fill"><h2>What you can spend</h2>        <dl class="facts">
+          <div><dt>Shipment price</dt><dd>3,000 木</dd></div>
+          <div><dt>Agreed for leg 1</dt><dd>1,500 木</dd></div>
+          <div><dt>Left for other legs</dt><dd><strong>1,500 木</strong></dd></div>
+        </dl>
+<p class="text-sm muted mb-0">Legs can't cost more than the shipment. There's no GajuFreight fee on them.</p></aside></div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="leg-quotes" role="group" aria-label="Leg quotes">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#forwarder">My shipments</a><a href="legs-board.html" aria-current="page">Legs</a></nav>
+    <span class="row"><span class="who">Tasman Freight Forwarding <small>· Forwarder</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="#board"><span class="icon i-back" aria-hidden="true"></span> Legs of GF-2026-0010</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Quotes for leg 2</h1></div><p class="muted">Rotterdam → Tilburg · collect 3 Nov, deliver by 5 Nov</p></div></div>
+      <div class="card">
+      <div class="table-wrap"><table class="table-rows">
+        <thead><tr><th scope="col">Carrier</th><th scope="col">Price</th><th scope="col">Paid</th><th scope="col">Quote ends</th><th scope="col">What next</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Carrier"><div><strong>Brabant Road Haulage</strong> <span class="badge ok">Verified</span></div></td><td data-label="Price"><div><strong>420 木</strong></div></td><td data-label="Paid"><div>All on delivery</div></td><td data-label="Quote ends"><div>31 Oct, 12:00</div></td><td data-label="What next"><div><div class="row"><a class="btn primary" href="sign-action.html#accept-leg">Accept 420 木</a><a class="btn" href="sign-action.html#counter-leg">Counter</a></div></div></td></tr>
+          <tr><td data-label="Carrier"><div><strong>Schelde Transport</strong> <span class="badge ok">Verified</span></div></td><td data-label="Price"><div><strong>455 木</strong></div></td><td data-label="Paid"><div>All on delivery</div></td><td data-label="Quote ends"><div>31 Oct, 17:00</div></td><td data-label="What next"><div><div class="row"><a class="btn" href="sign-action.html#accept-leg-schelde">Accept 455 木</a><a class="btn" href="sign-action.html#counter-leg">Counter</a></div></div></td></tr>
+        </tbody>
+      </table></div>
+      </div>
+      <p class="muted">Accepting fixes the terms and closes the other quotes. You don't pay until you fund the leg.</p>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="leg-unconfirmed" role="group" aria-label="Waiting for the carrier">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#forwarder">My shipments</a><a href="legs-board.html" aria-current="page">Legs</a></nav>
+    <span class="row"><span class="who">Tasman Freight Forwarding <small>· Forwarder</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="#board"><span class="icon i-back" aria-hidden="true"></span> Legs of GF-2026-0010</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Leg 2, waiting for Brabant</h1><span class="badge pending">Funded, not confirmed</span></div><p class="muted">Rotterdam → Tilburg</p></div><div class="row"><a class="btn" href="sign-action.html#cancel-leg">Cancel this leg</a></div></div>
+    <div class="alert info" role="status"><span class="icon i-clock" aria-hidden="true"></span><div><strong>Brabant has until Tue 3 Nov, 09:00 to confirm</strong><p>Your 400 木 is locked. Cancel before they confirm and all of it comes back.</p></div></div>
+    <section class="card" aria-label="Payment">
+      <div class="row spread mb-3"><h2 class="m-0">Payment</h2><span class="row gap-0 text-sm muted"><span class="icon i-shield" aria-hidden="true"></span>&nbsp;Held by the contract, not by GajuFreight</span></div>
+      <dl class="sums"><div><dt><span class="icon i-check" aria-hidden="true"></span> Paid to Brabant</dt><dd>0 木</dd></div><div class="op" aria-hidden="true">+</div><div><dt><span class="icon i-lock" aria-hidden="true"></span> Held in escrow</dt><dd>400 木</dd></div><div class="op" aria-hidden="true">=</div><div class="total"><dt>Leg price</dt><dd>400 木</dd></div></dl>
+    </section>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="track-leg" role="group" aria-label="Track a leg">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#forwarder">My shipments</a><a href="legs-board.html" aria-current="page">Legs</a></nav>
+    <span class="row"><span class="who">Tasman Freight Forwarding <small>· Forwarder</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="#board"><span class="icon i-back" aria-hidden="true"></span> Legs of GF-2026-0010</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Leg 1, by sea</h1><span class="badge custody">Under way</span></div><p class="muted">Yantian → Rotterdam · Kōwhai Ocean Lines</p></div></div>
+      <section class="card"><ol class="route" aria-label="Route"><li><b class="node"><span class="icon i-check" aria-hidden="true"></span></b><strong>Yantian</strong><span>2 Oct</span></li><li class="now" aria-current="step"><b class="node"><span class="icon i-ship" aria-hidden="true"></span></b><strong>At sea</strong><span>MV Kauri Star</span></li><li><b class="node"><span class="icon i-crane" aria-hidden="true"></span></b><strong>Rotterdam</strong><span>Due 2 Nov</span></li></ol></section>
+    <section class="card" aria-label="Payment">
+      <div class="row spread mb-3"><h2 class="m-0">Payment</h2><span class="row gap-0 text-sm muted"><span class="icon i-shield" aria-hidden="true"></span>&nbsp;Held by the contract, not by GajuFreight</span></div>
+      <dl class="sums"><div><dt><span class="icon i-check" aria-hidden="true"></span> Paid to Kōwhai</dt><dd>0 木</dd></div><div class="op" aria-hidden="true">+</div><div><dt><span class="icon i-lock" aria-hidden="true"></span> Held in escrow</dt><dd>1,500 木</dd></div><div class="op" aria-hidden="true">=</div><div class="total"><dt>Leg price</dt><dd>1,500 木</dd></div></dl>
+      <p class="muted mt-3 mb-0">Released when Brabant scans the pallets in at Rotterdam.</p>
+    </section>
+      <section class="card"><h2>Something wrong?</h2><p>A leg works like any shipment: you can raise a dispute, or take back what's held after its deadline, Mon 9 Nov.</p><a class="btn" href="sign-action.html#dispute-leg">Raise a dispute</a></section>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="leg-delivered" role="group" aria-label="Leg delivered">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#forwarder">My shipments</a><a href="legs-board.html" aria-current="page">Legs</a></nav>
+    <span class="row"><span class="who">Tasman Freight Forwarding <small>· Forwarder</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="#board"><span class="icon i-back" aria-hidden="true"></span> Legs of GF-2026-0010</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Leg 2, delivered</h1><span class="badge ok">Delivered</span></div><p class="muted">Rotterdam → Tilburg · Brabant Road Haulage</p></div></div>
+    <div class="alert info" role="status"><span class="icon i-check" aria-hidden="true"></span><div><strong>Brabant delivered all 3 pallets</strong><p>Thu 5 Nov, 10:50, before the deadline. Check the proof, then confirm to pay them.</p></div><a class="btn primary" href="sign-action.html#confirm-leg-delivery">Confirm and pay 400 木</a></div>
+      <section class="card"><h2>Proof of delivery</h2>        <dl class="facts">
+          <div><dt>Packages</dt><dd>3 of 3 scanned at Lindqvist DC</dd></div>
+          <div><dt>Delivery code</dt><dd>Matched</dd></div>
+          <div><dt>Photos</dt><dd>2 · <span class="badge ok">Matches on-chain hash</span></dd></div>
+        </dl>
+</section>
+    <section class="card" aria-label="Payment">
+      <div class="row spread mb-3"><h2 class="m-0">Payment</h2><span class="row gap-0 text-sm muted"><span class="icon i-shield" aria-hidden="true"></span>&nbsp;Held by the contract, not by GajuFreight</span></div>
+      <dl class="sums"><div><dt><span class="icon i-check" aria-hidden="true"></span> Paid to Brabant</dt><dd>0 木</dd></div><div class="op" aria-hidden="true">+</div><div><dt><span class="icon i-lock" aria-hidden="true"></span> Held in escrow</dt><dd>400 木</dd></div><div class="op" aria-hidden="true">=</div><div class="total"><dt>Leg price</dt><dd>400 木</dd></div></dl>
+    </section>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="leg-charge" role="group" aria-label="Extra charge on a leg">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#forwarder">My shipments</a><a href="legs-board.html" aria-current="page">Legs</a></nav>
+    <span class="row"><span class="who">Tasman Freight Forwarding <small>· Forwarder</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="#board"><span class="icon i-back" aria-hidden="true"></span> Legs of GF-2026-0010</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Extra charge on leg 2</h1></div><p class="muted">Brabant Road Haulage asks you to pay for waiting time</p></div></div>
+      <section class="card stack"><div><p class="m-0 text-sm muted font-semibold">Waiting, 2 hours at Tilburg</p><p class="figure">35 木</p></div><p>Gate record attached <span class="badge ok">Matches on-chain hash</span>. Paying sends it straight to Brabant, with no GajuFreight fee. You can propose the same charge to Aroha.</p><div class="row"><a class="btn primary" href="sign-action.html#accept-leg-charge">Pay 35 木</a><a class="btn" href="sign-action.html#decline-leg-charge">Decline</a></div></section>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="leg-ended" role="group" aria-label="Carrier stepped back">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#forwarder">My shipments</a><a href="legs-board.html" aria-current="page">Legs</a></nav>
+    <span class="row"><span class="who">Tasman Freight Forwarding <small>· Forwarder</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Legs of GF-2026-0010</h1></div><p class="muted">Aroha Home Goods · Yantian to Tilburg · 3 pallets</p></div></div>
+    <div class="alert warn" role="status"><span class="icon i-truck" aria-hidden="true"></span><div><strong>Brabant stepped back from leg 2</strong><p>Your 400 木 came back. Free up that budget so you can hire someone else.</p></div><a class="btn primary" href="sign-action.html#free-leg">Free up 400 木</a></div>
+      <ul class="queue card p-0">
+        <li><span class="tile"><span class="icon i-ship" aria-hidden="true"></span></span><div><small>Leg 1 · 1 Oct to 2 Nov</small><br><strong>Yantian → Rotterdam, by sea</strong> <span class="badge custody">Under way</span><p class="text-sm muted">Kōwhai Ocean Lines · handover confirmed by Brabant, who takes over</p></div><span class="amount"><strong>1,500 木</strong></span><a class="btn" href="#track-leg">Track</a></li>
+        <li><span class="tile"><span class="icon i-truck" aria-hidden="true"></span></span><div><small>Leg 2 · 3 to 5 Nov</small><br><strong>Rotterdam → Tilburg, by road</strong> <span class="badge ">✕ Ended</span><p class="text-sm muted">Brabant Road Haulage</p></div><span class="amount"><strong>400 木</strong> <small class="block">returned</small></span><a class="btn" href="#add-leg">Find a carrier</a></li>
+      </ul>
+      <section class="card" aria-label="Your margin"><div class="row spread mb-3"><h2 class="m-0">Your margin</h2><span class="row gap-0 text-sm muted"><span class="icon i-lock" aria-hidden="true"></span>&nbsp;Only you see this in GajuFreight</span></div>
+      <dl class="sums"><div><dt>Shipper pays you</dt><dd>3,000 木</dd></div><div class="op" aria-hidden="true">−</div><div><dt>Leg 1</dt><dd>1,500 木</dd></div><div class="op" aria-hidden="true">−</div><div><dt>GajuFreight's fee</dt><dd>30 木</dd></div><div class="op" aria-hidden="true">=</div><div class="total"><dt>You keep · 49%</dt><dd>1,470 木</dd></div></dl>
+      </section>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state default" id="board" role="group" aria-label="Legs board">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#forwarder">My shipments</a><a href="legs-board.html" aria-current="page">Legs</a></nav>
+    <span class="row"><span class="who">Tasman Freight Forwarding <small>· Forwarder</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Legs of GF-2026-0010</h1></div><p class="muted">Aroha Home Goods · Yantian to Tilburg · 3 pallets</p></div><div class="row"><a class="btn" href="#add-leg">Add a leg</a></div></div>
+    <div class="alert warn" role="status"><span class="icon i-truck" aria-hidden="true"></span><div><strong>Fund leg 2 by Mon 2 Nov</strong><p>Brabant collects on 3 Nov, and won't set off until the leg is funded and they've confirmed it.</p></div></div>
+      <ul class="queue card p-0">
+        <li><span class="tile"><span class="icon i-ship" aria-hidden="true"></span></span><div><small>Leg 1 · 1 Oct to 2 Nov</small><br><strong>Yantian → Rotterdam, by sea</strong> <span class="badge custody">Under way</span><p class="text-sm muted">Kōwhai Ocean Lines · handover confirmed by Brabant, who takes over</p></div><span class="amount"><strong>1,500 木</strong></span><a class="btn" href="#track-leg">Track</a></li>
+        <li><span class="tile warn"><span class="icon i-truck" aria-hidden="true"></span></span><div><small>Leg 2 · 3 to 5 Nov</small><br><strong>Rotterdam → Tilburg, by road</strong> <span class="badge warn">Not funded</span><p class="text-sm muted">Brabant Road Haulage · handover confirmed by you, from the proof of delivery</p></div><span class="amount"><strong>400 木</strong></span><a class="btn primary" href="sign-action.html#fund-leg">Fund 400 木</a></li>
+      </ul>
+      <section class="card" aria-label="Your margin"><div class="row spread mb-3"><h2 class="m-0">Your margin</h2><span class="row gap-0 text-sm muted"><span class="icon i-lock" aria-hidden="true"></span>&nbsp;Only you see this in GajuFreight</span></div>
+      <dl class="sums"><div><dt>Shipper pays you</dt><dd>3,000 木</dd></div><div class="op" aria-hidden="true">−</div><div><dt>2 carriers</dt><dd>1,900 木</dd></div><div class="op" aria-hidden="true">−</div><div><dt>GajuFreight's fee</dt><dd>30 木</dd></div><div class="op" aria-hidden="true">=</div><div class="total"><dt>You keep · 35.7%</dt><dd>1,070 木</dd></div></dl>
+      <p class="text-sm muted mt-3 mb-0">Each carrier sees only its own leg. The shipper isn't shown any of them. <button class="help" type="button" popovertarget="h-legs" aria-label="Help: who can see leg prices"></button></p>
+      </section>
+      <section class="card"><h2>Cash flow</h2><p>You're at most <strong>1,530 木</strong> out of pocket, and finish <strong>1,070 木</strong> ahead.</p>
+      <div class="table-wrap"><table class="table-rows">
+        <thead><tr><th scope="col">Date</th><th scope="col">What</th><th scope="col">Money in</th><th scope="col">Money out</th><th scope="col">Your position</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Date"><div>1 Oct</div></td><td data-label="What"><div>Confirm the booking with GajuFreight's fee</div></td><td data-label="Money in"><div></div></td><td data-label="Money out"><div>30 木</div></td><td data-label="Your position"><div>−30 木</div></td><td data-label="Status"><div><span class="badge final">Done</span></div></td></tr>
+          <tr><td data-label="Date"><div>1 Oct</div></td><td data-label="What"><div>Fund leg 1, by sea</div></td><td data-label="Money in"><div></div></td><td data-label="Money out"><div>1,500 木</div></td><td data-label="Your position"><div><strong>−1,530 木</strong></div></td><td data-label="Status"><div><span class="badge final">Done</span></div></td></tr>
+          <tr><td data-label="Date"><div>2 Oct</div></td><td data-label="What"><div>Scanned in at Yantian (20%)</div></td><td data-label="Money in"><div>600 木</div></td><td data-label="Money out"><div></div></td><td data-label="Your position"><div>−930 木</div></td><td data-label="Status"><div><span class="badge final">Paid</span></div></td></tr>
+          <tr><td data-label="Date"><div>By 2 Nov</div></td><td data-label="What"><div>Fund leg 2, by road</div></td><td data-label="Money in"><div></div></td><td data-label="Money out"><div>400 木</div></td><td data-label="Your position"><div>−1,330 木</div></td><td data-label="Status"><div><span class="badge warn">Due</span></div></td></tr>
+          <tr><td data-label="Date"><div>2 Nov</div></td><td data-label="What"><div>Scanned in at Rotterdam (50%)</div></td><td data-label="Money in"><div>1,500 木</div></td><td data-label="Money out"><div></div></td><td data-label="Your position"><div>+170 木</div></td><td data-label="Status"><div><span class="badge pending">Expected</span></div></td></tr>
+          <tr><td data-label="Date"><div>5 Nov</div></td><td data-label="What"><div>Delivered to Tilburg (30%)</div></td><td data-label="Money in"><div>900 木</div></td><td data-label="Money out"><div></div></td><td data-label="Your position"><div><strong>+1,070 木</strong></div></td><td data-label="Status"><div><span class="badge pending">Expected</span></div></td></tr>
+        </tbody>
+      </table></div>
+      </section>
+    <div class="help-pop" id="h-legs" popover><h3>Who can see leg prices</h3><p>GajuFreight shows each carrier its own leg only, and shows the shipper none of them. The contracts themselves are public on the Gajumaru chain, so someone who knows where to look could find the prices.</p><p>Each leg is its own contract between you and that carrier, funded with your money. Fund it just before it starts, so less of your money is locked.</p><button class="btn" type="button" popovertarget="h-legs" popovertargetaction="hide">Close</button></div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
 </body>
 </html>

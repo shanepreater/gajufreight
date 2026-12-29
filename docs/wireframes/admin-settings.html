@@ -3,121 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Admin settings · GajuFreight wireframes</title>
+  <title>Platform settings · GajuFreight design</title>
   <link rel="icon" href="../brand/logo/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="wireframes.built.css">
 </head>
 <body>
-  <div class="wf-bar"><a href="index.html">← All screens</a><span>Admin settings · Admin team member, desktop · round 5</span></div>
-  <header class="app-head"><a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span><span class="row"><span class="who">GajuFreight Admin (Risk) · 1 of 3 admins</span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+  <div class="wf-bar" data-theme="dark" role="region" aria-label="Design review">
+    <a href="index.html">← All screens</a><span>Admin</span>
+    <details><summary>States (12)</summary><span class="states"><a href="#settings">settings</a><a href="#review">approve a proposal</a><a href="#propose">propose a change</a><a href="#invalid">not allowed</a><a href="#pause">pause bookings</a><a href="#add-admin">add an admin</a><a href="#remove-admin">remove an admin</a><a href="#companies">companies waiting</a><a href="#company">verify a company</a><a href="#reject">turn down</a><a href="#suspend">suspend</a><a href="#not-admin">not an admin</a></span></details>
+    <details><summary>Design notes</summary><p>What needs a decision comes first, then every current value in plain words with its contract limits. One admin can never change a rule alone; the person who completes the second approval is told so.</p><p>The contract has no "vote against": a proposal that isn't approved runs out after 7 days. The number of approvals needed is fixed when the platform is created and has no setting. With 2 admins left, one lost wallet would freeze settings for good, so the removal screen warns about it.</p><p>Verifying a company is one admin's decision in the app (ADR 0009); the badge is then recorded on-chain by the verifier account (ADR 0019).</p></details>
+  </div>
+  <div class="state" id="review" role="group" aria-label="Approve a proposal">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="admin-settings.html" aria-current="page">Settings</a></nav>
+    <span class="row"><span class="who">GajuFreight Risk <small>· Admin</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
   <main class="stack">
-    <h1>Platform settings</h1>
-    <p class="muted">Changes need <strong>2 of 3</strong> admins. They apply to quotes and shipments created <em>after</em> the change; open negotiations keep their rules.</p>
-
-    <section aria-labelledby="needs" class="card stack">
-      <h2 class="mt-0" id="needs">Waiting for your approval</h2>
-      <div class="row spread"><strong>Proposal #3 · counter limit 3 → 2</strong><span class="badge pending">1 of 2 approvals</span></div>
-      <p>Proposed by GajuFreight Admin (Operations), 2 Oct 16:10. <q>Most deals settle after one or two counters; two keeps fees down.</q></p>
-      <table><tbody>
-        <tr><th scope="row">Setting</th><td>Counter limit (<code>max_rounds</code>)</td></tr>
-        <tr><th scope="row">Change</th><td>3 → <strong>2</strong></td></tr>
-        <tr><th scope="row">Affects</th><td>Quotes requested after it applies. Open negotiations keep 3.</td></tr>
-      </tbody></table>
-      <p class="irreversible">Your approval applies this change for everyone (it is the 2nd of 2). Undoing it needs a new proposal.</p>
-      <div class="row"><a class="btn primary" href="sign-action.html#approve-setting">Approve proposal #3</a><button class="btn" type="button">Comment to the proposer</button></div>
-    </section>
-
-    <section aria-labelledby="queue-title" class="card stack" id="verify">
-      <h2 class="mt-0" id="queue-title">Companies waiting for verification (3) <button class="help" type="button" popovertarget="h-queue" aria-label="Help: verifying a company"></button></h2>
-      <div class="help-pop" id="h-queue" popover><h3>Verifying a company</h3><p>Check the registration matches the legal name, the insurance is current, and the licence covers what they say they do. Approving lists them in the directory.</p><p>This is an app decision, not an on-chain one: one admin decides, and every decision is logged with who made it. Rejections need a reason, which the company sees. Suspending hides them from search and from new invitations; their current shipments carry on.</p><button class="btn" type="button" popovertarget="h-queue" popovertargetaction="hide">Close</button></div>
-      <ul class="scan-list">
-        <li><span class="sym" aria-hidden="true">○</span><span><strong>Brabant Road Haulage B.V.</strong> · carrier, final mile · KvK 81234567<br><small>Waiting 1 day · registration ✓ · insurance ✓ to 31 Mar 2027 · NIWO licence ✓</small></span></li>
-        <li><span class="sym" aria-hidden="true">○</span><span><strong>Harbourline Forwarding Ltd</strong> · forwarder<br><small>Waiting 3 days · insurance certificate missing</small></span></li>
-        <li><span class="sym" aria-hidden="true">○</span><span><strong>Delta Customs Brokers</strong> · attestor<br><small>Waiting 4 days · <span class="badge warn">Over 2 working days</span></small></span></li>
-      </ul>
-      <h3>Brabant Road Haulage B.V.</h3>
-      <label for="roles">Verified roles <span class="hint">Recorded on-chain with the badge; only arbiters can sit on dispute panels</span></label>
-      <select id="roles" multiple><option selected>Carrier</option><option selected>FinalMile</option><option>Forwarder</option><option>Shipper</option><option>Attestor</option><option>Arbiter</option></select>
-      <div class="row"><a class="btn primary" href="#verify">Verify, list and record on-chain</a><button class="btn" type="button">Ask for more</button><button class="btn danger" type="button">Reject</button></div>
-      <label for="reject-reason">Reason (required to reject) <span class="hint">The company sees this</span></label>
-      <textarea id="reject-reason" rows="2"></textarea>
-    </section>
-
-    <section aria-labelledby="current">
-      <h2 id="current">Current settings</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th scope="col">Setting</th><th scope="col">Value</th><th scope="col">What it does</th><th scope="col"><span class="hint">Action</span></th></tr></thead>
-          <tbody>
-            <tr><td>Counter limit</td><td><strong>3</strong></td><td>Counters a requester may make per quote thread; the forwarder's answer to the last one is final</td><td><a class="btn" href="#propose">Propose change</a></td></tr>
-            <tr><td>Arbiter panel cap</td><td><strong>7</strong></td><td>Largest panel a shipment may name</td><td><a class="btn" href="#propose">Propose change</a></td></tr>
-            <tr><td>Platform fee rate</td><td><strong>1%</strong> <small>(100 basis points)</small></td><td>Of each main shipment's price, paid by the forwarder from its bond when it confirms the booking, so it's paid however the shipment ends. Legs pay none. Capped at 10% by the contract. Fixed for each negotiation when its quote is requested</td><td><a class="btn" href="#propose">Propose change</a></td></tr>
-            <tr><td>Minimum fee</td><td><strong>1 木</strong></td><td>The least fee on a main shipment, so small jobs cover their cost; never more than 10% of the price</td><td><a class="btn" href="#propose">Propose change</a></td></tr>
-            <tr><td>Bond rate</td><td><strong>0%</strong></td><td>A performance bond the forwarder or carrier stakes when confirming, if larger than the fee: returned on delivery, paid to the shipper on a missed deadline, split like a dispute's ruling. Capped at 10%</td><td><a class="btn" href="#propose">Propose change</a></td></tr>
-            <tr><td>Time to confirm</td><td><strong>480 blocks</strong> <small>(about 1 day)</small></td><td>How long a forwarder or carrier has to confirm a booking; after that it can’t</td><td><a class="btn" href="#propose">Propose change</a></td></tr>
-            <tr><td>Arbiter fee</td><td><strong>2%</strong> <small>(of the disputed amount, at least 1 木)</small></td><td>Shared by the arbiters who vote, whichever way; the raiser stakes the same as a deposit, returned if it wins at least half (ADR 0022). Capped at 10%</td><td><a class="btn" href="#propose">Propose change</a></td></tr>
-            <tr><td>Time to fund a flag</td><td><strong>1,440 blocks</strong> <small>(about 3 days)</small></td><td>How long the shipper or forwarder has to raise a dispute the delivery agent flagged for the consignee, before the flag lapses</td><td><a class="btn" href="#propose">Propose change</a></td></tr>
-            <tr><td>Verifier</td><td><span class="mono">ak_9Vr…2Ad</span> <small>(Operations' wallet)</small> <button class="btn" type="button">Copy</button></td><td>Records which addresses belong to verified businesses, on-chain, with no names (ADR 0019)</td><td><a class="btn" href="#propose">Propose change</a></td></tr>
-            <tr><td>Fee account</td><td><span class="mono">ak_5Tr…9Fe</span> <button class="btn" type="button">Copy</button></td><td>GajuFreight Treasury: where fees are paid</td><td><a class="btn" href="#propose">Propose change</a></td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section aria-labelledby="admins">
-      <h2 id="admins">Admins (2 of 3 must agree)</h2>
-      <ul>
-        <li>GajuFreight Admin (Operations) · ak_9Op…1Az</li>
-        <li>GajuFreight Admin (Risk) · ak_3Rk…8Lm (you)</li>
-        <li>GajuFreight Admin (Finance) · ak_7Fn…2Qx</li>
-      </ul>
-      <div class="row"><a class="btn" href="#add-admin">Add an admin</a><a class="btn" href="#remove-admin">Remove an admin</a></div>
-      <p class="muted" id="remove-note">Removing an admin is allowed only while at least 2 remain afterwards; with 3 admins you can remove one.</p>
-    </section>
-
-    <section aria-labelledby="propose-title" class="card stack" id="propose">
-      <h2 class="mt-0" id="propose-title">Propose a setting change</h2>
-      <label for="kind">Change</label>
-      <select id="kind"><option>Set the counter limit</option><option>Set the panel cap</option><option>Set the platform fee rate</option><option>Set the minimum fee</option><option>Set the bond rate</option><option>Set the time to confirm</option><option>Set the arbiter fee</option><option>Set the minimum arbiter fee</option><option>Set the time to fund a flag</option><option>Set the verifier</option><option>Set the fee account</option></select>
-      <label for="value">New value <span class="hint">Counter limit and panel cap: a whole number, at least 1. Fee, bond and arbiter fee rates: 0% to 10%. Minimum fee and minimum arbiter fee: 0 木 or more. Time to confirm and time to fund a flag: at least 1 block. Verifier and fee account: an address</span></label>
-      <input id="value" value="4">
-      <label for="reason">Reason <span class="hint">Shown to the other admins</span></label>
-      <textarea id="reason" rows="2">Most deals settle after one or two counters; two keeps fees down.</textarea>
-      <a class="btn primary" href="sign-action.html#propose-setting">Sign proposal (counts as your approval)</a>
-    </section>
-
-    <section aria-labelledby="add-title" class="card stack" id="add-admin">
-      <h2 class="mt-0" id="add-title">Propose adding an admin</h2>
-      <label for="new-admin">Account address <span class="hint">Paste it, or scan their account QR</span></label>
-      <input id="new-admin" value="ak_5Cm…7Td">
-      <label for="new-name">Name shown to the team</label>
-      <input id="new-name" value="GajuFreight Admin (Compliance)">
-      <p class="muted">After it applies there will be 4 admins; changes still need 2 approvals.</p>
-      <label for="add-reason">Reason</label>
-      <textarea id="add-reason" rows="2">Compliance joins the admin team.</textarea>
-      <a class="btn primary" href="sign-action.html#propose-add-admin">Sign proposal (counts as your approval)</a>
-    </section>
-
-    <section aria-labelledby="remove-title" class="card stack" id="remove-admin">
-      <h2 class="mt-0" id="remove-title">Propose removing an admin</h2>
-      <label for="old-admin">Admin to remove</label>
-      <select id="old-admin"><option>GajuFreight Admin (Finance) · ak_7Fn…2Qx</option><option>GajuFreight Admin (Operations) · ak_9Op…1Az</option><option>GajuFreight Admin (Risk) · ak_3Rk…8Lm (you)</option></select>
-      <p class="muted">2 admins would remain, which meets the quorum of 2. <button class="help" type="button" popovertarget="h-quorum" aria-label="Help: why removals can be blocked"></button></p>
-      <div class="help-pop" id="h-quorum" popover><h3>Why removals can be blocked</h3><p>A removal that would leave fewer admins than the quorum is blocked (BAD_SETTING), so the team can never lock itself out.</p><p>If two removals are pending at once, each is checked again when it applies.</p><button class="btn" type="button" popovertarget="h-quorum" popovertargetaction="hide">Close</button></div>
-      <label for="remove-reason">Reason</label>
-      <textarea id="remove-reason" rows="2">Finance key is being retired; a replacement will be added.</textarea>
-      <a class="btn primary" href="sign-action.html#propose-remove-admin">Sign proposal (counts as your approval)</a>
-    </section>
-
-    <section aria-labelledby="history">
-      <h2 id="history">History</h2>
-      <ol class="timeline">
-        <li><strong>#2 · panel cap 9 → 7</strong> <span class="badge final">Applied</span><br><small>1 Oct · Operations proposed, Finance approved</small></li>
-        <li><strong>#1 · counter limit set to 3</strong> <span class="badge final">Applied</span><br><small>30 Sep · at launch</small></li>
-      </ol>
-    </section>
-
-    <div class="note">Company verification (ADR 0009) is an app decision made by one admin and logged, and its outcome is recorded on-chain as a badge with no names (ADR 0019); the queue shows how long each company has waited. A rule change can't come from one person: every proposal shows who asked and why, and approvals so far. Values outside the allowed range (<code>BAD_SETTING</code>) and removals that would break the quorum are blocked before anyone signs.</div>
+    <a class="crumb" href="#settings"><span class="icon i-back" aria-hidden="true"></span> Settings</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Counters: 3 → 2</h1></div><p class="muted">Proposal 3, from GajuFreight Operations</p></div></div>
+      <section class="card stack max-w-[720px]">
+        <dl class="facts">
+          <div><dt>Why</dt><dd>“Most deals settle after one or two. Fewer keeps fees down.”</dd></div>
+          <div><dt>Affects</dt><dd>Requests sent after it applies. Open ones keep 3</dd></div>
+          <div><dt>Approvals</dt><dd>1 of 2: Operations</dd></div>
+          <div><dt>Ends</dt><dd>Fri 6 Nov, 16:10 <small>block 1,208,363</small></dd></div>
+        </dl>
+        <p class="irreversible">Yours is the last approval needed, so it applies to everyone straight away.</p>
+        <div class="row"><a class="btn primary" href="sign-action.html#approve-setting">Approve</a><a class="btn" href="#settings">Not now</a></div>
+        <p class="text-sm muted">There's no way to vote against it. If one more admin doesn't approve, it runs out.</p>
+      </section>
   </main>
   <footer class="app-foot">
     <details>
@@ -129,5 +44,382 @@
       </dl>
     </details>
   </footer>
+  </div>
+  <div class="state" id="propose" role="group" aria-label="Propose a change">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="admin-settings.html" aria-current="page">Settings</a></nav>
+    <span class="row"><span class="who">GajuFreight Risk <small>· Admin</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="#settings"><span class="icon i-back" aria-hidden="true"></span> Settings</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Propose a change</h1></div><p class="muted">Signing counts as your approval. One more admin has to agree.</p></div></div>
+      <section class="card stack max-w-[720px]">
+        <div><label for="ad-k">Setting</label><select id="ad-k"><option selected>Counters per quote</option><option>New bookings</option><option>Platform fee</option><option>Smallest fee</option><option>Stake rate</option><option>Arbiter fee</option><option>Smallest arbiter fee</option><option>Fee account</option><option>Price limit</option><option>Forwarders per request</option><option>Arbiters per shipment</option><option>Accounts that can confirm</option><option>Time to confirm</option><option>Time to raise a flagged problem</option><option>Time to approve a proposal</option><option>Verifier</option><option>Shipment contract</option><option>Quote contract</option></select></div>
+        <div><label for="ad-v">New value</label><span class="hint" id="ad-v-h">Now 3. A whole number, at least 1</span><input id="ad-v" value="2" aria-describedby="ad-v-h"></div>
+        <div><label for="ad-w">Why</label><span class="hint">The other admins see this. It stays in the app</span><textarea id="ad-w" rows="2">Most deals settle after one or two. Fewer keeps fees down.</textarea></div>
+        <a class="btn primary" href="sign-action.html#propose-setting">Review and sign</a>
+      </section>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="invalid" role="group" aria-label="Value not allowed">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="admin-settings.html" aria-current="page">Settings</a></nav>
+    <span class="row"><span class="who">GajuFreight Risk <small>· Admin</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="#settings"><span class="icon i-back" aria-hidden="true"></span> Settings</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Propose a change</h1></div><p class="muted">Signing counts as your approval. One more admin has to agree.</p></div></div>
+      <section class="card stack max-w-[720px]">
+        <div><label for="ad-k2">Setting</label><select id="ad-k2"><option selected>Platform fee</option></select></div>
+        <div><label for="ad-v2">New value</label><span class="hint" id="ad-v2-h">Now 1%</span><input id="ad-v2" value="12%" aria-describedby="ad-v2-h ad-v2-e" aria-invalid="true"><p class="field-error" id="ad-v2-e"><span class="icon i-alert" aria-hidden="true"></span> Choose from 0% to 10%. The contract refuses anything higher</p></div>
+        <button class="btn primary" type="button" disabled>Review and sign</button>
+      </section>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="pause" role="group" aria-label="Pause bookings">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="admin-settings.html" aria-current="page">Settings</a></nav>
+    <span class="row"><span class="who">GajuFreight Risk <small>· Admin</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="#settings"><span class="icon i-back" aria-hidden="true"></span> Settings</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Pause new bookings</h1></div><p class="muted">For emergencies. One more admin has to agree before it takes effect.</p></div></div>
+      <section class="card stack max-w-[720px]">
+        <dl class="facts">
+          <div><dt>Stops</dt><dd>New requests, quotes and bookings, for everyone</dd></div>
+          <div><dt>Doesn't stop</dt><dd>Shipments already booked: scans, payments, disputes and refunds all carry on</dd></div>
+          <div><dt>To undo</dt><dd>A new proposal, with 2 approvals</dd></div>
+        </dl>
+        <a class="btn danger" href="sign-action.html#propose-pause">Propose the pause</a>
+      </section>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="add-admin" role="group" aria-label="Add an admin">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="admin-settings.html" aria-current="page">Settings</a></nav>
+    <span class="row"><span class="who">GajuFreight Risk <small>· Admin</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="#settings"><span class="icon i-back" aria-hidden="true"></span> Settings</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Add an admin</h1></div><p class="muted">They'll be able to propose and approve changes. 2 approvals are still enough.</p></div></div>
+      <section class="card stack max-w-[720px]">
+        <div><label for="ad-a">Account address</label><input id="ad-a" value="ak_5Cm…7Td"></div>
+        <div><label for="ad-n">Name</label><span class="hint" id="ad-n-h">Shown to the team. It never goes on-chain</span><input id="ad-n" value="GajuFreight Compliance" aria-describedby="ad-n-h"></div>
+        <a class="btn primary" href="sign-action.html#propose-add-admin">Review and sign</a>
+      </section>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="remove-admin" role="group" aria-label="Remove an admin">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="admin-settings.html" aria-current="page">Settings</a></nav>
+    <span class="row"><span class="who">GajuFreight Risk <small>· Admin</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="#settings"><span class="icon i-back" aria-hidden="true"></span> Settings</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Remove an admin</h1></div><p class="muted">You need 2 approvals for every change, so at least 2 admins must stay.</p></div></div>
+      <section class="card stack max-w-[720px]">
+        <div><label for="ad-r">Who?</label><select id="ad-r"><option selected>GajuFreight Finance</option><option>GajuFreight Operations</option><option>GajuFreight Risk (you)</option></select></div>
+        <p>That leaves 2 admins, so both will have to approve every change. If one loses their wallet, nothing can be changed again. Think about adding someone first.</p>
+        <a class="btn danger" href="sign-action.html#propose-remove-admin">Review and sign</a>
+      </section>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="companies" role="group" aria-label="Companies waiting">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="admin-settings.html" aria-current="page">Settings</a></nav>
+    <span class="row"><span class="who">GajuFreight Risk <small>· Admin</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="#settings"><span class="icon i-back" aria-hidden="true"></span> Settings</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Companies</h1></div><p class="muted">Waiting to be verified. We aim to answer within 2 working days.</p></div></div>
+      <ul class="queue card p-0">
+        <li><span class="tile warn"><span class="icon i-shield" aria-hidden="true"></span></span><div><small>Waiting 4 days</small><br><strong>Delta Customs Brokers</strong><p class="text-sm muted">Customs broker · all documents in</p></div><span class="amount"><span class="badge warn">Over 2 days</span></span><a class="btn" href="#company">Check</a></li>
+        <li><span class="tile"><span class="icon i-file" aria-hidden="true"></span></span><div><small>Waiting 3 days</small><br><strong>Harbourline Forwarding Ltd</strong><p class="text-sm muted">Forwarder · insurance missing</p></div><span class="amount"></span><a class="btn" href="#company">Check</a></li>
+        <li><span class="tile info"><span class="icon i-shield" aria-hidden="true"></span></span><div><small>Waiting 1 day</small><br><strong>Kempen Cargo B.V.</strong><p class="text-sm muted">Carrier, final delivery · all documents in</p></div><span class="amount"></span><a class="btn primary" href="#company">Check</a></li>
+      </ul>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="company" role="group" aria-label="Verify a company">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="admin-settings.html" aria-current="page">Settings</a></nav>
+    <span class="row"><span class="who">GajuFreight Risk <small>· Admin</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="#companies"><span class="icon i-back" aria-hidden="true"></span> Companies</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Kempen Cargo B.V.</h1><span class="badge warn">Unverified</span></div><p class="muted">KvK 70551298 · Netherlands · sent 29 Oct</p></div></div>
+      <div class="grid lg:grid-cols-[1.6fr_1fr] items-start"><div class="stack"><section class="card"><fieldset><legend>Check each one</legend>
+          <label class="choice items-start py-2"><input type="checkbox" class="mt-1.5" checked> <span><strong>The registration matches the legal name</strong><br><small><a href="#company">Open the extract</a></small></span></label>
+          <label class="choice items-start py-2"><input type="checkbox" class="mt-1.5" checked> <span><strong>The insurance is current</strong><br><small>Ends 31 Mar 2027 · <a href="#company">Open the certificate</a></small></span></label>
+          <label class="choice items-start py-2"><input type="checkbox" class="mt-1.5" checked> <span><strong>The licence covers what they do</strong><br><small>NIWO, road haulage · <a href="#company">Open the licence</a></small></span></label>
+        </fieldset></section>
+        <section class="card"><fieldset><legend>Verify them as</legend><div class="grid"><label class="choice"><input type="checkbox" checked> Carrier</label><label class="choice"><input type="checkbox" checked> Final delivery</label><label class="choice"><input type="checkbox"> Forwarder</label><label class="choice"><input type="checkbox"> Shipper</label><label class="choice"><input type="checkbox"> Port, customs or surveyor</label><label class="choice"><input type="checkbox"> Arbiter</label></div></fieldset><p class="text-sm muted mb-0">Only a verified arbiter can sit on a dispute.</p></section></div>
+      <aside class="card stack"><h2 class="mt-0">Decide</h2><p class="text-sm">Your decision is logged with your name. Verifying is also signed with the verifier's wallet, so the badge is public. It carries no company name.</p><a class="btn primary block" href="sign-action.html#verify">Verify until 30 Oct 2027</a><button class="btn block" type="button">Ask for more</button><a class="btn danger block" href="#reject">Turn down</a></aside></div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="reject" role="group" aria-label="Turn a company down">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="admin-settings.html" aria-current="page">Settings</a></nav>
+    <span class="row"><span class="who">GajuFreight Risk <small>· Admin</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="#companies"><span class="icon i-back" aria-hidden="true"></span> Companies</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Turn down Harbourline Forwarding Ltd?</h1></div><p class="muted">They can fix the problem and send it again.</p></div></div>
+      <section class="card stack max-w-[720px]"><div><label for="ad-j">Reason</label><span class="hint">They see exactly this</span><textarea id="ad-j" rows="3">Your insurance certificate is missing. Please add a current one.</textarea></div><div class="row"><a class="btn danger" href="#companies">Turn down</a><a class="btn" href="#company">Go back</a></div></section>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="suspend" role="group" aria-label="Suspend a company">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="admin-settings.html" aria-current="page">Settings</a></nav>
+    <span class="row"><span class="who">GajuFreight Risk <small>· Admin</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="#companies"><span class="icon i-back" aria-hidden="true"></span> Companies</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Kestrel Freight Ltd</h1><span class="badge ok">Verified</span></div><p class="muted">Forwarder · verified until 14 Aug 2027</p></div></div>
+      <section class="card stack max-w-[720px]"><h2 class="mt-0">Suspend this company?</h2><ul class="scan-list">
+            <li><span class="icon i-cross" aria-hidden="true"></span><span class="grow"><strong>Hidden from search and new invitations</strong><br>Straight away</span></li>
+            <li><span class="icon i-cross" aria-hidden="true"></span><span class="grow"><strong>Loses its public badge</strong><br>Signed with the verifier's wallet</span></li>
+            <li><span class="icon i-check" aria-hidden="true"></span><span class="grow"><strong>2 shipments under way carry on</strong><br>They can still be paid for them</span></li>
+        </ul><div><label for="ad-s">Reason</label><span class="hint">They see exactly this</span><textarea id="ad-s" rows="2">Insurance ended on 15 Oct.</textarea></div><a class="btn danger" href="sign-action.html#revoke">Suspend and take back the badge</a></section>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="not-admin" role="group" aria-label="Not an admin">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html">My shipments</a><a href="request-quotes.html">Request quotes</a></nav>
+    <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Platform settings</h1></div><p class="muted">You can look, but not change them.</p></div></div>
+    <div class="alert info" role="status"><span class="icon i-lock" aria-hidden="true"></span><div><strong>This account isn't an admin</strong><p>Only the three GajuFreight admins can propose or approve a change.</p></div></div>
+      <section class="card"><h2>Fees and stakes</h2>
+      <div class="table-wrap"><table class="table-rows">
+        <thead><tr><th scope="col">Setting</th><th scope="col">Now</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Setting"><div><strong>Platform fee</strong></div></td><td data-label="Now"><div><strong>1%</strong><br><small>at least 1 木</small></div></td><td data-label="What it does"><div>Of a shipment's price, paid by the forwarder when it confirms. Never more than 10%. Legs pay none</div></td></tr>
+          <tr><td data-label="Setting"><div><strong>Stake rate</strong></div></td><td data-label="Now"><div><strong>0%</strong></div></td><td data-label="What it does"><div>An extra stake when confirming, returned after delivery</div></td></tr>
+          <tr><td data-label="Setting"><div><strong>Arbiter fee</strong></div></td><td data-label="Now"><div><strong>2%</strong><br><small>at least 1 木</small></div></td><td data-label="What it does"><div>Of the amount in dispute, shared by the arbiters who vote</div></td></tr>
+          <tr><td data-label="Setting"><div><strong>Fee account</strong></div></td><td data-label="Now"><div><strong><span class="mono">ak_5Tr…9Fe</span></strong></div></td><td data-label="What it does"><div>Where fees are paid</div></td></tr>
+        </tbody>
+      </table></div>
+      </section>
+      <section class="card"><h2>Limits</h2>
+      <div class="table-wrap"><table class="table-rows">
+        <thead><tr><th scope="col">Setting</th><th scope="col">Now</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Setting"><div><strong>New bookings</strong></div></td><td data-label="Now"><div><strong>Open</strong></div></td><td data-label="What it does"><div>Pausing stops new quotes and bookings. Shipments under way carry on</div></td></tr>
+          <tr><td data-label="Setting"><div><strong>Price limit</strong></div></td><td data-label="Now"><div><strong>None</strong></div></td><td data-label="What it does"><div>The most one shipment can cost</div></td></tr>
+          <tr><td data-label="Setting"><div><strong>Counters</strong></div></td><td data-label="Now"><div><strong>3</strong></div></td><td data-label="What it does"><div>How many times a shipper can counter each quote</div></td></tr>
+          <tr><td data-label="Setting"><div><strong>Forwarders per request</strong></div></td><td data-label="Now"><div><strong>20</strong></div></td><td data-label="What it does"><div>How many can be invited to quote</div></td></tr>
+          <tr><td data-label="Setting"><div><strong>Arbiters per shipment</strong></div></td><td data-label="Now"><div><strong>7</strong></div></td><td data-label="What it does"><div>The most that can be named</div></td></tr>
+          <tr><td data-label="Setting"><div><strong>Accounts that can confirm</strong></div></td><td data-label="Now"><div><strong>10</strong></div></td><td data-label="What it does"><div>The most per shipment</div></td></tr>
+        </tbody>
+      </table></div>
+      </section>
+      <section class="card"><h2>Time limits</h2>
+      <div class="table-wrap"><table class="table-rows">
+        <thead><tr><th scope="col">Setting</th><th scope="col">Now</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Setting"><div><strong>To confirm a booking</strong></div></td><td data-label="Now"><div><strong>1 day</strong><br><small>480 blocks</small></div></td><td data-label="What it does"><div>After that the shipper can take the money back</div></td></tr>
+          <tr><td data-label="Setting"><div><strong>To raise a flagged problem</strong></div></td><td data-label="Now"><div><strong>3 days</strong><br><small>1,440 blocks</small></div></td><td data-label="What it does"><div>After that the flag can be closed</div></td></tr>
+          <tr><td data-label="Setting"><div><strong>To approve a proposal</strong></div></td><td data-label="Now"><div><strong>7 days</strong><br><small>3,360 blocks</small></div></td><td data-label="What it does"><div>After that it has to be proposed again</div></td></tr>
+        </tbody>
+      </table></div>
+      </section>
+      <section class="card"><h2>Running the platform</h2>
+      <div class="table-wrap"><table class="table-rows">
+        <thead><tr><th scope="col">Setting</th><th scope="col">Now</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Setting"><div><strong>Verifier</strong></div></td><td data-label="Now"><div><strong><span class="mono">ak_9Vr…2Ad</span></strong><br><small>Operations' wallet</small></div></td><td data-label="What it does"><div>Records which accounts belong to verified companies</div></td></tr>
+          <tr><td data-label="Setting"><div><strong>Shipment contract</strong></div></td><td data-label="Now"><div><strong><span class="mono">ct_2Es…7Tm</span></strong></div></td><td data-label="What it does"><div>The template new shipments are made from</div></td></tr>
+          <tr><td data-label="Setting"><div><strong>Quote contract</strong></div></td><td data-label="Now"><div><strong><span class="mono">ct_8Qt…4Rk</span></strong></div></td><td data-label="What it does"><div>The template new requests are made from</div></td></tr>
+        </tbody>
+      </table></div>
+      </section>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state default" id="settings" role="group" aria-label="Settings">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="admin-settings.html" aria-current="page">Settings</a></nav>
+    <span class="row"><span class="who">GajuFreight Risk <small>· Admin</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Platform settings</h1></div><p class="muted">A change needs 2 of 3 admins. Shipments already booked keep their terms.</p></div><div class="row"><a class="btn" href="#propose">Propose a change</a></div></div>
+      <h2>Needs your action <span class="muted">(2)</span></h2>
+      <ul class="queue card p-0">
+        <li><span class="tile info"><span class="icon i-pen" aria-hidden="true"></span></span><div><small>Proposal 3 · 1 of 2 approvals</small><br><strong>Counters: 3 → 2</strong><p class="text-sm muted">From Operations. Ends Fri 6 Nov</p></div><span class="amount"></span><a class="btn primary" href="#review">Review</a></li>
+        <li><span class="tile warn"><span class="icon i-shield" aria-hidden="true"></span></span><div><small>3 companies</small><br><strong>Waiting to be verified</strong><p class="text-sm muted">The longest has waited 4 days</p></div><span class="amount"></span><a class="btn" href="#companies">Open the list</a></li>
+      </ul>
+      <section class="card"><h2>Fees and stakes</h2>
+      <div class="table-wrap"><table class="table-rows">
+        <thead><tr><th scope="col">Setting</th><th scope="col">Now</th><th scope="col">What it does</th><th scope="col">Action</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Setting"><div><strong>Platform fee</strong></div></td><td data-label="Now"><div><strong>1%</strong><br><small>at least 1 木</small></div></td><td data-label="What it does"><div>Of a shipment's price, paid by the forwarder when it confirms. Never more than 10%. Legs pay none</div></td><td data-label="Action"><div><a class="btn" href="#propose" aria-label="Change Platform fee">Change</a></div></td></tr>
+          <tr><td data-label="Setting"><div><strong>Stake rate</strong></div></td><td data-label="Now"><div><strong>0%</strong></div></td><td data-label="What it does"><div>An extra stake when confirming, returned after delivery</div></td><td data-label="Action"><div><a class="btn" href="#propose" aria-label="Change Stake rate">Change</a></div></td></tr>
+          <tr><td data-label="Setting"><div><strong>Arbiter fee</strong></div></td><td data-label="Now"><div><strong>2%</strong><br><small>at least 1 木</small></div></td><td data-label="What it does"><div>Of the amount in dispute, shared by the arbiters who vote</div></td><td data-label="Action"><div><a class="btn" href="#propose" aria-label="Change Arbiter fee">Change</a></div></td></tr>
+          <tr><td data-label="Setting"><div><strong>Fee account</strong></div></td><td data-label="Now"><div><strong><span class="mono">ak_5Tr…9Fe</span></strong></div></td><td data-label="What it does"><div>Where fees are paid</div></td><td data-label="Action"><div><a class="btn" href="#propose" aria-label="Change Fee account">Change</a></div></td></tr>
+        </tbody>
+      </table></div>
+      </section>
+      <section class="card"><h2>Limits</h2>
+      <div class="table-wrap"><table class="table-rows">
+        <thead><tr><th scope="col">Setting</th><th scope="col">Now</th><th scope="col">What it does</th><th scope="col">Action</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Setting"><div><strong>New bookings</strong></div></td><td data-label="Now"><div><strong>Open</strong></div></td><td data-label="What it does"><div>Pausing stops new quotes and bookings. Shipments under way carry on</div></td><td data-label="Action"><div><a class="btn" href="#propose" aria-label="Change New bookings">Change</a></div></td></tr>
+          <tr><td data-label="Setting"><div><strong>Price limit</strong></div></td><td data-label="Now"><div><strong>None</strong></div></td><td data-label="What it does"><div>The most one shipment can cost</div></td><td data-label="Action"><div><a class="btn" href="#propose" aria-label="Change Price limit">Change</a></div></td></tr>
+          <tr><td data-label="Setting"><div><strong>Counters</strong></div></td><td data-label="Now"><div><strong>3</strong></div></td><td data-label="What it does"><div>How many times a shipper can counter each quote</div></td><td data-label="Action"><div><a class="btn" href="#propose" aria-label="Change Counters">Change</a></div></td></tr>
+          <tr><td data-label="Setting"><div><strong>Forwarders per request</strong></div></td><td data-label="Now"><div><strong>20</strong></div></td><td data-label="What it does"><div>How many can be invited to quote</div></td><td data-label="Action"><div><a class="btn" href="#propose" aria-label="Change Forwarders per request">Change</a></div></td></tr>
+          <tr><td data-label="Setting"><div><strong>Arbiters per shipment</strong></div></td><td data-label="Now"><div><strong>7</strong></div></td><td data-label="What it does"><div>The most that can be named</div></td><td data-label="Action"><div><a class="btn" href="#propose" aria-label="Change Arbiters per shipment">Change</a></div></td></tr>
+          <tr><td data-label="Setting"><div><strong>Accounts that can confirm</strong></div></td><td data-label="Now"><div><strong>10</strong></div></td><td data-label="What it does"><div>The most per shipment</div></td><td data-label="Action"><div><a class="btn" href="#propose" aria-label="Change Accounts that can confirm">Change</a></div></td></tr>
+        </tbody>
+      </table></div>
+      </section>
+      <section class="card"><h2>Time limits</h2>
+      <div class="table-wrap"><table class="table-rows">
+        <thead><tr><th scope="col">Setting</th><th scope="col">Now</th><th scope="col">What it does</th><th scope="col">Action</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Setting"><div><strong>To confirm a booking</strong></div></td><td data-label="Now"><div><strong>1 day</strong><br><small>480 blocks</small></div></td><td data-label="What it does"><div>After that the shipper can take the money back</div></td><td data-label="Action"><div><a class="btn" href="#propose" aria-label="Change To confirm a booking">Change</a></div></td></tr>
+          <tr><td data-label="Setting"><div><strong>To raise a flagged problem</strong></div></td><td data-label="Now"><div><strong>3 days</strong><br><small>1,440 blocks</small></div></td><td data-label="What it does"><div>After that the flag can be closed</div></td><td data-label="Action"><div><a class="btn" href="#propose" aria-label="Change To raise a flagged problem">Change</a></div></td></tr>
+          <tr><td data-label="Setting"><div><strong>To approve a proposal</strong></div></td><td data-label="Now"><div><strong>7 days</strong><br><small>3,360 blocks</small></div></td><td data-label="What it does"><div>After that it has to be proposed again</div></td><td data-label="Action"><div><a class="btn" href="#propose" aria-label="Change To approve a proposal">Change</a></div></td></tr>
+        </tbody>
+      </table></div>
+      </section>
+      <section class="card"><h2>Running the platform</h2>
+      <div class="table-wrap"><table class="table-rows">
+        <thead><tr><th scope="col">Setting</th><th scope="col">Now</th><th scope="col">What it does</th><th scope="col">Action</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Setting"><div><strong>Verifier</strong></div></td><td data-label="Now"><div><strong><span class="mono">ak_9Vr…2Ad</span></strong><br><small>Operations' wallet</small></div></td><td data-label="What it does"><div>Records which accounts belong to verified companies</div></td><td data-label="Action"><div><a class="btn" href="#propose" aria-label="Change Verifier">Change</a></div></td></tr>
+          <tr><td data-label="Setting"><div><strong>Shipment contract</strong></div></td><td data-label="Now"><div><strong><span class="mono">ct_2Es…7Tm</span></strong></div></td><td data-label="What it does"><div>The template new shipments are made from</div></td><td data-label="Action"><div><a class="btn" href="#propose" aria-label="Change Shipment contract">Change</a></div></td></tr>
+          <tr><td data-label="Setting"><div><strong>Quote contract</strong></div></td><td data-label="Now"><div><strong><span class="mono">ct_8Qt…4Rk</span></strong></div></td><td data-label="What it does"><div>The template new requests are made from</div></td><td data-label="Action"><div><a class="btn" href="#propose" aria-label="Change Quote contract">Change</a></div></td></tr>
+        </tbody>
+      </table></div>
+      </section>
+      <section class="card"><div class="row spread"><h2 class="m-0">Admins</h2><div class="row"><a class="btn" href="#add-admin">Add an admin</a><a class="btn" href="#remove-admin">Remove an admin</a></div></div><ul class="scan-list">
+            <li><span class="icon i-shield" aria-hidden="true"></span><span class="grow"><strong>GajuFreight Risk (you)</strong><br><span class="mono">ak_3Rk…8Lm</span></span></li>
+            <li><span class="icon i-shield" aria-hidden="true"></span><span class="grow"><strong>GajuFreight Operations</strong><br><span class="mono">ak_9Op…1Az</span></span></li>
+            <li><span class="icon i-shield" aria-hidden="true"></span><span class="grow"><strong>GajuFreight Finance</strong><br><span class="mono">ak_7Fn…2Qx</span></span></li>
+        </ul></section>
+      <section class="card"><h2>History</h2><ol class="timeline"><li><strong>Arbiters per shipment: 9 → 7</strong> <span class="badge final">Applied</span><span class="when">1 Oct · proposed by Operations, approved by Finance</span></li><li class="exception"><strong>Platform fee: 1% → 2%</strong> <span class="badge ">✕ Ran out</span><span class="when">22 Sep · proposed by Finance, nobody else approved</span></li></ol></section>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
 </body>
 </html>

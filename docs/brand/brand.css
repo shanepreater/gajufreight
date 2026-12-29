@@ -482,6 +482,7 @@
     .table-rows thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .table-rows tr { display: block; padding: 0.75rem 0; border-bottom: 1px solid var(--gf-line); }
     .table-rows td { display: grid; grid-template-columns: 7rem 1fr; gap: 0.5rem; border: 0; padding: 0.2rem 0; }
+    .table-rows td:has(> div:empty) { display: none; }
     .table-rows td::before { content: attr(data-label); color: var(--gf-muted); }
   }
 }

@@ -28,9 +28,13 @@
     <h2 id="routes">Every route</h2>
     <p class="muted"><span class="badge money">First demo</span> is in the first testnet demo. <span class="badge">○ Later</span> is designed now and built after it. Problems are shown on <a href="shipment-detail.html#missing">GF-2026-0008</a>, a second shipment where a pallet goes missing.</p>
     <div class="sm:columns-2 lg:columns-3 gap-4">
+      <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">Sign in</h3><ul class="scan-list">
+        <li><span class="grow">Wallet: <a href="connect-wallet.html#sign-in">sign in</a>, <a href="connect-wallet.html#waiting">waiting</a>, <a href="connect-wallet.html#failed">not signed in</a></span><span class="badge money">First demo</span></li>
+        <li><span class="grow">Shared phone: <a href="connect-wallet.html#unlock">reopen</a>, <a href="connect-wallet.html#pin-entry">PIN</a>, <a href="connect-wallet.html#switch">switch person</a>, <a href="connect-wallet.html#session">account</a></span><span class="badge">○ Later</span></li>
+      </ul></section>
       <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">Start the day</h3><ul class="scan-list">
         <li><span class="grow">My shipments: <a href="my-shipments.html#shipper">shipper</a>, <a href="my-shipments.html#forwarder">forwarder</a></span><span class="badge money">First demo</span></li>
-        <li><span class="grow"><a href="my-shipments.html#port">port</a>, <a href="my-shipments.html#arbiter">arbiter</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow"><a href="my-shipments.html#carrier">carrier</a>, <a href="my-shipments.html#port">port</a>, <a href="my-shipments.html#arbiter">arbiter</a></span><span class="badge">○ Later</span></li>
         <li><span class="grow"><a href="my-shipments.html#empty">nothing yet</a>, <a href="my-shipments.html#loading">loading</a>, <a href="my-shipments.html#stale">out of date</a></span><span class="badge money">First demo</span></li>
       </ul></section>
       <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">Agree a price</h3><ul class="scan-list">
@@ -55,11 +59,14 @@
       </ul></section>
       <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">Move and get paid</h3><ul class="scan-list">
         <li><span class="grow">Shipment: <a href="shipment-detail.html#in-transit">in transit</a>, <a href="shipment-detail.html#releasing">releasing</a>, <a href="shipment-detail.html#paid">paid out</a></span><span class="badge money">First demo</span></li>
+        <li><span class="grow">Labels: <a href="print-labels.html#labels">print</a></span><span class="badge money">First demo</span></li>
+        <li><span class="grow"><a href="print-labels.html#reprint">reprint one</a>, <a href="print-labels.html#not-booked">not booked yet</a></span><span class="badge">○ Later</span></li>
         <li><span class="grow">Forwarder: <a href="shipment-detail.html#forwarder">shipment</a></span><span class="badge money">First demo</span></li>
         <li><span class="grow"><a href="shipment-detail.html#update">add an update</a>, <a href="shipment-detail.html#customs">customs clearance</a>, <a href="shipment-detail.html#confirmers">change who can confirm</a></span><span class="badge">○ Later</span></li>
         <li><span class="grow">Scan in: <a href="scan-session.html#scan">scan</a>, <a href="scan-session.html#review">sign</a>, <a href="scan-session.html#done">done</a></span><span class="badge money">First demo</span></li>
         <li><span class="grow">Scan problems: <a href="scan-session.html#exceptions">wrong labels</a>, <a href="scan-session.html#offline">no signal</a>, <a href="scan-session.html#not-allowed">not allowed</a>, <a href="scan-session.html#refresh">old list</a></span><span class="badge">○ Later</span></li>
         <li><span class="grow">Deliver: <a href="proof-of-delivery.html#load">scan</a>, <a href="proof-of-delivery.html#code">code</a>, <a href="proof-of-delivery.html#sign">sign</a></span><span class="badge money">First demo</span></li>
+        <li><span class="grow">Confirm it yourself: <a href="sign-action.html#confirm-delivery">consignee with a wallet</a></span><span class="badge">○ Later</span></li>
         <li><span class="grow">Track: <a href="receive-delivery.html#track">on its way</a>, <a href="receive-delivery.html#today">today</a>, <a href="receive-delivery.html#delivered">delivered</a></span><span class="badge money">First demo</span></li>
       </ul></section>
       <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">A pallet goes missing</h3><ul class="scan-list">
@@ -93,6 +100,28 @@
       <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">Messages and errors</h3><ul class="scan-list">
         <li><span class="grow">Any screen: <a href="edge-states.html#no-wallet">wallet and network</a>, <a href="edge-states.html#signed-out">signing in</a>, <a href="edge-states.html#changed">on a shipment</a></span><span class="badge money">First demo</span></li>
         <li><span class="grow">Contract refusals: <a href="edge-states.html">all of them</a></span><span class="badge">○ Later</span></li>
+      </ul></section>
+      <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">Legs</h3><ul class="scan-list">
+        <li><span class="grow">Find a carrier: <a href="legs-board.html#no-legs">no legs yet</a>, <a href="legs-board.html#add-leg">add a leg</a>, <a href="legs-board.html#leg-quotes">quotes in</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Quote: <a href="leg-offer.html#offer">offer</a>, <a href="leg-offer.html#countered">countered</a>, <a href="leg-offer.html#lost">not chosen</a>, <a href="sign-action.html#decline-leg">decline</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Fund and confirm: <a href="legs-board.html#board">fund</a>, <a href="legs-board.html#leg-unconfirmed">waiting</a>, <a href="leg-offer.html#accepted">accepted</a>, <a href="leg-offer.html#confirm">carrier confirms</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Carry and pay: <a href="legs-board.html#track-leg">track</a>, <a href="leg-offer.html#on-the-way">on the way</a>, <a href="legs-board.html#leg-delivered">pay the carrier</a>, <a href="leg-offer.html#paid">paid</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Extra charge: <a href="leg-offer.html#extra">ask</a>, <a href="legs-board.html#leg-charge">answer</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Carrier steps back: <a href="sign-action.html#step-back-leg">sign</a>, <a href="legs-board.html#leg-ended">free the budget</a></span><span class="badge">○ Later</span></li>
+      </ul></section>
+      <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">Companies</h3><ul class="scan-list">
+        <li><span class="grow">Set up: <a href="join.html#company">company</a>, <a href="join.html#wallet">wallet</a>, <a href="join.html#documents">documents</a>, <a href="join.html#team">team</a>, <a href="join.html#submitted">sent</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Join a team: <a href="join.html#invited">invited</a>, <a href="join.html#invite-ended">invite ended</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Your company: <a href="organisation.html#verified">owner</a>, <a href="organisation.html#handler">handler</a>, <a href="organisation.html#remove-member">remove someone</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Status: <a href="organisation.html#unverified">being checked</a>, <a href="organisation.html#rejected">turned down</a>, <a href="organisation.html#suspended">suspended</a></span><span class="badge">○ Later</span></li>
+      </ul></section>
+      <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">Admin</h3><ul class="scan-list">
+        <li><span class="grow">Settings: <a href="admin-settings.html#settings">all</a>, <a href="admin-settings.html#propose">propose</a>, <a href="admin-settings.html#invalid">not allowed</a>, <a href="admin-settings.html#review">approve</a>, <a href="admin-settings.html#pause">pause bookings</a>, <a href="admin-settings.html#not-admin">not an admin</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Admins: <a href="admin-settings.html#add-admin">add</a>, <a href="admin-settings.html#remove-admin">remove</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Verify companies: <a href="admin-settings.html#companies">waiting</a>, <a href="admin-settings.html#company">check</a>, <a href="admin-settings.html#reject">turn down</a>, <a href="admin-settings.html#suspend">suspend</a></span><span class="badge">○ Later</span></li>
+      </ul></section>
+      <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">Feedback</h3><ul class="scan-list">
+        <li><span class="grow">Send: <a href="feedback.html#write">write</a>, <a href="feedback.html#sent">sent</a>, <a href="feedback.html#failed">not sent</a></span><span class="badge">○ Later</span></li>
       </ul></section>
     </div>
     <h2>Two codes that never look alike</h2>

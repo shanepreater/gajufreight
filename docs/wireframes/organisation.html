@@ -3,60 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Your company · GajuFreight wireframes</title>
+  <title>Your company · GajuFreight design</title>
   <link rel="icon" href="../brand/logo/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="wireframes.built.css">
 </head>
 <body>
-  <div class="wf-bar"><a href="index.html">← All screens</a><span>Your company · owner, desktop · round 5</span></div>
-  <header class="app-head"><a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span><span class="row"><span class="who">Brabant Road Haulage · owner</span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+  <div class="wf-bar" data-theme="dark" role="region" aria-label="Design review">
+    <a href="index.html">← All screens</a><span>Your company</span>
+    <details><summary>States (6)</summary><span class="states"><a href="#verified">owner</a><a href="#unverified">being checked</a><a href="#rejected">needs a new document</a><a href="#suspended">suspended</a><a href="#remove-member">remove someone</a><a href="#handler">as a handler</a></span></details>
+    <details><summary>Design notes</summary><p>The owner manages people and documents; staff and handlers see the page without the controls. A suspension never stops a shipment that's under way (ADR 0009).</p><p>Removing someone ends their app access at once, but not their right to sign on shipments already booked: that list is in each contract, and taking a company off needs both the shipper and the forwarder. The screen says so.</p></details>
+  </div>
+  <div class="state" id="unverified" role="group" aria-label="Being checked">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#carrier">My jobs</a><a href="organisation.html" aria-current="page">Company</a></nav>
+    <span class="row"><span class="who">Brabant Road Haulage <small>· Owner</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
   <main class="stack">
-    <div class="row spread">
-      <div><h1>Brabant Road Haulage B.V.</h1><p class="muted">Carrier · final-mile delivery · Rotterdam, Antwerp → NL, BE</p></div>
-      <span class="badge ok">Verified 2 Oct</span>
-    </div>
-
-    <section aria-labelledby="record-title">
-      <h2 id="record-title">Your record in the directory</h2>
-      <p>46 shipments · 98% on time · 1 dispute (resolved, 70 / 30). <span class="hint">Worked out from completed shipments; you can't edit it.</span></p>
-    </section>
-
-    <section aria-labelledby="proof-title" class="card stack" id="proof">
-      <h2 class="mt-0" id="proof-title">Your verification badge <button class="help" type="button" popovertarget="h-proof" aria-label="Help: the verification badge"></button></h2>
-      <p><span class="badge ok">Verified on-chain</span> as <strong>Carrier</strong> and <strong>FinalMile</strong> until <strong>2 Oct 2027</strong> · each team wallet carries it. Anyone can check the badge; nobody can see your name from it.</p>
-      <div class="help-pop" id="h-proof" popover><h3>The verification badge</h3><p>GajuFreight records on the public chain that your wallets belong to a verified business, with a fingerprint of your legal name, country and registration number. The fingerprint is salted, so nobody can work out who you are from it.</p><p>To prove it's you, share your details and the proof code with a customer. They can check it themselves, and they'll then be able to link your wallets to your public prices and lanes.</p><button class="btn" type="button" popovertarget="h-proof" popovertargetaction="hide">Close</button></div>
-      <h3>Share your proof</h3>
-      <table><tbody>
-        <tr><th scope="row">Legal name</th><td>Brabant Road Haulage B.V.</td></tr>
-        <tr><th scope="row">Country and number</th><td>NL · KvK 81234567</td></tr>
-        <tr><th scope="row">Proof code</th><td class="mono">7f3a…c912 <button class="btn" type="button">Copy</button></td></tr>
-      </tbody></table>
-      <p class="muted">Only owners see the proof code.</p>
-    </section>
-
-    <section aria-labelledby="members-title" id="members">
-      <h2 id="members-title">Team</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th scope="col">Name</th><th scope="col">Account</th><th scope="col">Role</th><th scope="col">Signed in</th><th scope="col"><span class="hint">Action</span></th></tr></thead>
-          <tbody>
-            <tr><td>Femke van Dijk (you)</td><td><code>ak_3Bh…8Rw</code></td><td>Owner</td><td>Now</td><td></td></tr>
-            <tr><td>Ruud Janssen</td><td><code>ak_5Pl…2Mc</code></td><td>Staff: quotes and funds</td><td>No</td><td><button class="btn" type="button">Change role</button></td></tr>
-            <tr><td>Jaap Bakker</td><td><code>ak_9Jb…4Dx</code></td><td>Handler: scans and delivers</td><td>Until 18:00 on 1 phone</td><td><button class="btn danger" type="button">Remove and sign out</button></td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="row"><button class="btn" type="button">Copy invite link</button></div>
-      <p class="hint">Removing someone signs them out at once. A new handler can attest on shipments booked after they joined; existing bookings keep the handlers listed at the time.</p>
-    </section>
-
-    <section aria-labelledby="profile-title">
-      <h2 id="profile-title">Profile and documents</h2>
-      <p>Lanes, modes, certifications and contacts as in the directory. Documents: registration, insurance (expires 31 Mar 2027), NIWO licence.</p>
-      <a class="btn" href="join.html">Edit profile</a>
-    </section>
-
-    <div class="note">The owner manages the team. Each member has their own wallet and role (owner, staff, handler), and the directory record comes from completed shipments (ADR 0009). Insurance expiry is tracked so a lapsed certificate prompts re-verification.</div>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Brabant Road Haulage B.V.</h1><span class="badge warn">Unverified</span></div><p class="muted">Carrier and final delivery · Rotterdam, Antwerp → NL, BE</p></div><div class="row"><a class="btn" href="join.html">Edit profile</a></div></div>
+    <div class="alert info" role="status"><span class="icon i-clock" aria-hidden="true"></span><div><strong>We're checking your documents</strong><p>Sent today. We usually answer within 2 working days. You can take work when someone invites you.</p></div></div>
+      <section class="card"><h2>Team</h2><p>Only you so far.</p><button class="btn" type="button">Copy invite link</button></section>
   </main>
   <footer class="app-foot">
     <details>
@@ -68,5 +34,149 @@
       </dl>
     </details>
   </footer>
+  </div>
+  <div class="state" id="rejected" role="group" aria-label="Needs a new document">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#carrier">My jobs</a><a href="organisation.html" aria-current="page">Company</a></nav>
+    <span class="row"><span class="who">Brabant Road Haulage <small>· Owner</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Brabant Road Haulage B.V.</h1><span class="badge warn">Unverified</span></div><p class="muted">Carrier and final delivery · Rotterdam, Antwerp → NL, BE</p></div><div class="row"><a class="btn" href="join.html">Edit profile</a></div></div>
+    <div class="alert error" role="alert"><span class="icon i-file" aria-hidden="true"></span><div><strong>We couldn't verify you yet</strong><p>Your insurance certificate ended on 30 Sep. Send a current one and we'll look again.</p></div><a class="btn primary" href="join.html#documents">Add a new certificate</a></div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="suspended" role="group" aria-label="Suspended">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#carrier">My jobs</a><a href="organisation.html" aria-current="page">Company</a></nav>
+    <span class="row"><span class="who">Brabant Road Haulage <small>· Owner</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Brabant Road Haulage B.V.</h1><span class="badge error">Suspended</span></div><p class="muted">Carrier and final delivery · Rotterdam, Antwerp → NL, BE</p></div><div class="row"><a class="btn" href="join.html">Edit profile</a></div></div>
+    <div class="alert error" role="alert"><span class="icon i-lock" aria-hidden="true"></span><div><strong>Your company is suspended</strong><p>You don't appear in search and can't be invited to new work. Shipments you already have carry on, and you'll still be paid. <strong>Reason:</strong> insurance ended on 31 Mar 2027.</p></div><a class="btn primary" href="join.html#documents">Send new insurance</a></div>
+      <section class="card"><h2>Your record</h2><dl class="sums"><div><dt>Shipments</dt><dd>46</dd></div><div><dt>On time</dt><dd>98%</dd></div><div><dt>Disputes</dt><dd>1</dd></div></dl><p class="text-sm muted mt-3 mb-0">Worked out from finished shipments, and shown in the directory. The dispute was split 70% to you, 30% to the shipper.</p></section>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="remove-member" role="group" aria-label="Remove someone">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#carrier">My jobs</a><a href="organisation.html" aria-current="page">Company</a></nav>
+    <span class="row"><span class="who">Brabant Road Haulage <small>· Owner</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+      <div class="max-w-[720px] mx-auto stack">
+        <h1>Remove Jaap Bakker?</h1>
+        <section class="card stack">    <div class="alert warn" role="status"><span class="icon i-alert" aria-hidden="true"></span><div><strong>He's on 2 shipments that are still moving</strong><p>GF-2026-0012 and GF-2026-0015. Make sure a colleague who is also listed can deliver them.</p></div></div>
+<p>He'll be signed out at once and won't see your company's shipments.</p><p class="irreversible">His wallet stays on those two shipments' lists until the shipper and the forwarder both take it off.</p><div class="row"><a class="btn danger" href="#members">Remove Jaap</a><a class="btn" href="#members">Keep him</a></div></section>
+      </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="handler" role="group" aria-label="As a handler">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#carrier">My jobs</a><a href="organisation.html" aria-current="page">Company</a></nav>
+    <span class="row"><span class="who">Brabant Road Haulage <small>· Handler</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Brabant Road Haulage B.V.</h1><span class="badge ok">Verified</span></div><p class="muted">Carrier and final delivery · Rotterdam, Antwerp → NL, BE</p></div></div>
+      <section class="card"><h2>Your record</h2><dl class="sums"><div><dt>Shipments</dt><dd>46</dd></div><div><dt>On time</dt><dd>98%</dd></div><div><dt>Disputes</dt><dd>1</dd></div></dl><p class="text-sm muted mt-3 mb-0">Worked out from finished shipments, and shown in the directory. The dispute was split 70% to you, 30% to the shipper.</p></section>
+      <section class="card" id="members-view"><div class="row spread"><h2 class="m-0">Team</h2></div>
+      <div class="table-wrap"><table class="table-rows">
+        <thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Signed in</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Name"><div><strong>Femke van Dijk</strong><br><span class="mono text-sm">ak_3Bh…8Rw</span></div></td><td data-label="Role"><div>Owner<br><small>Manages the company</small></div></td><td data-label="Signed in"><div>Yes</div></td></tr>
+          <tr><td data-label="Name"><div><strong>Ruud Janssen</strong><br><span class="mono text-sm">ak_5Pl…2Mc</span></div></td><td data-label="Role"><div>Staff<br><small>Quotes, books and pays</small></div></td><td data-label="Signed in"><div>No</div></td></tr>
+          <tr><td data-label="Name"><div><strong>Jaap Bakker</strong> (you)<br><span class="mono text-sm">ak_9Jb…3Wx</span></div></td><td data-label="Role"><div>Handler<br><small>Scans and delivers</small></div></td><td data-label="Signed in"><div>Until 18:00</div></td></tr>
+        </tbody>
+      </table></div>
+</section>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state default" id="verified" role="group" aria-label="Owner">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#carrier">My jobs</a><a href="organisation.html" aria-current="page">Company</a></nav>
+    <span class="row"><span class="who">Brabant Road Haulage <small>· Owner</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Brabant Road Haulage B.V.</h1><span class="badge ok">Verified</span></div><p class="muted">Carrier and final delivery · Rotterdam, Antwerp → NL, BE</p></div><div class="row"><a class="btn" href="join.html">Edit profile</a></div></div>
+      <section class="card"><h2>Your record</h2><dl class="sums"><div><dt>Shipments</dt><dd>46</dd></div><div><dt>On time</dt><dd>98%</dd></div><div><dt>Disputes</dt><dd>1</dd></div></dl><p class="text-sm muted mt-3 mb-0">Worked out from finished shipments, and shown in the directory. The dispute was split 70% to you, 30% to the shipper.</p></section>
+      <section class="card" id="members"><div class="row spread"><h2 class="m-0">Team</h2><button class="btn" type="button"><span class="icon i-copy" aria-hidden="true"></span> Copy invite link</button></div>
+      <div class="table-wrap"><table class="table-rows">
+        <thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Signed in</th><th scope="col">Action</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Name"><div><strong>Femke van Dijk</strong> (you)<br><span class="mono text-sm">ak_3Bh…8Rw</span></div></td><td data-label="Role"><div>Owner<br><small>Manages the company</small></div></td><td data-label="Signed in"><div>Now</div></td><td data-label="Action"><div></div></td></tr>
+          <tr><td data-label="Name"><div><strong>Ruud Janssen</strong><br><span class="mono text-sm">ak_5Pl…2Mc</span></div></td><td data-label="Role"><div>Staff<br><small>Quotes, books and pays</small></div></td><td data-label="Signed in"><div>No</div></td><td data-label="Action"><div><button class="btn" type="button" aria-label="Change Ruud Janssen’s role">Change role</button></div></td></tr>
+          <tr><td data-label="Name"><div><strong>Jaap Bakker</strong><br><span class="mono text-sm">ak_9Jb…3Wx</span></div></td><td data-label="Role"><div>Handler<br><small>Scans and delivers</small></div></td><td data-label="Signed in"><div>Until 18:00</div></td><td data-label="Action"><div><a class="btn danger" href="#remove-member" aria-label="Remove Jaap Bakker">Remove</a></div></td></tr>
+        </tbody>
+      </table></div>
+</section>
+      <section class="card" id="proof"><h2>Your verification badge <button class="help" type="button" popovertarget="h-proof" aria-label="Help: the verification badge"></button></h2>
+        <p>Anyone can check that your team's wallets belong to a verified business. The badge doesn't say which one.</p>
+        <dl class="facts">
+          <div><dt>Verified as</dt><dd>Carrier, Final delivery</dd></div>
+          <div><dt>Until</dt><dd>Sat 2 Oct 2027</dd></div>
+          <div><dt>To prove it's you</dt><dd>Share your legal name, <strong>NL · KvK 81234567</strong> and this code: <span class="mono">7f3a…c912</span></dd></div>
+        </dl>
+        <button class="btn" type="button"><span class="icon i-copy" aria-hidden="true"></span> Copy proof to share</button></section>
+      <section class="card"><h2>Documents</h2><ul class="scan-list">
+            <li><span class="icon i-file" aria-hidden="true"></span><span class="grow"><strong>Company registration</strong><br>KvK 81234567</span><span class="badge ok">Checked</span></li>
+            <li><span class="icon i-file" aria-hidden="true"></span><span class="grow"><strong>Liability insurance</strong><br>Ends 31 Mar 2027</span><span class="badge ok">Checked</span></li>
+            <li><span class="icon i-file" aria-hidden="true"></span><span class="grow"><strong>Operating licence</strong><br>NIWO</span><span class="badge ok">Checked</span></li>
+        </ul></section>
+      <div class="help-pop" id="h-proof" popover><h3>The verification badge</h3><p>GajuFreight records on the public chain that your wallets belong to a verified business, with a scrambled fingerprint of your name and number. Nobody can work out who you are from it.</p><p>If you share your proof code, that customer can link your wallets to your public prices and routes. Share it only with people you trust.</p><button class="btn" type="button" popovertarget="h-proof" popovertargetaction="hide">Close</button></div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
 </body>
 </html>

@@ -3,81 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Join GajuFreight · GajuFreight wireframes</title>
+  <title>Set up your company · GajuFreight design</title>
   <link rel="icon" href="../brand/logo/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="wireframes.built.css">
 </head>
 <body>
-  <div class="wf-bar"><a href="index.html">← All screens</a><span>Join GajuFreight · carrier, forwarder or attestor company owner, desktop · round 5</span></div>
-  <header class="app-head"><a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span><span class="row"><span class="who">ak_3Bh…8Rw · new company</span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
-  <main class="max-w-[820px] stack">
-    <h1>Join GajuFreight</h1>
-    <p class="muted">Set up your company so shippers and forwarders can find and pay you.</p>
-    <ol class="steps"><li>Company</li><li>Wallet</li><li aria-current="step">Profile</li><li>Documents</li><li>Team</li></ol>
-
-    <section class="card stack" aria-labelledby="kind-title">
-      <h2 class="mt-0" id="kind-title">1 · What does your company do? <span class="badge ok">Done</span></h2>
-      <p class="hint">Choose all that apply. You can change this later.</p>
-      <div class="grid">
-        <label class="choice"><input type="checkbox"> Forwarder: takes whole shipments</label>
-        <label class="choice"><input type="checkbox" checked> Carrier: moves a leg</label>
-        <label class="choice"><input type="checkbox" checked> Final-mile delivery</label>
-        <label class="choice"><input type="checkbox"> Attestor: port, customs or surveyor</label>
-        <label class="choice"><input type="checkbox"> Arbiter: settles disputes</label>
+  <div class="wf-bar" data-theme="dark" role="region" aria-label="Design review">
+    <a href="index.html">← All screens</a><span>Set up a company</span>
+    <details><summary>States (7)</summary><span class="states"><a href="#company">1. company</a><a href="#wallet">2. wallet</a><a href="#documents">3. documents</a><a href="#team">4. team</a><a href="#submitted">sent for checking</a><a href="#invited">a colleague joins</a><a href="#invite-ended">invite ended</a></span></details>
+    <details><summary>Design notes</summary><p>Companies live in the app, not on-chain; only the verification badge is public, with no name on it (ADR 0009, ADR 0019). One question per step, and the only signature is the owner's.</p><p>An invited person skips all of this: a name and one signature. On-phone wallet signing is still open (issue #58).</p></details>
+  </div>
+  <div class="state" id="wallet" role="group" aria-label="Wallet">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="join.html">Set up your company</a></nav>
+    <span class="row"><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+      <div class="max-w-[720px] mx-auto stack">
+        <ol class="steps" aria-label="Steps"><li>✓ Company</li><li aria-current="step">2. Wallet</li><li>3. Documents</li><li>4. Team</li></ol>
+        <div><h1>Sign with the owner's wallet</h1><p class="m-0 muted">This wallet will own the company, and can add or remove people.</p></div>
+        <section class="card stack">
+        <div class="grids-qr" role="group" aria-labelledby="k-sign"><div class="qr" role="img" aria-label="Sign-in request QR code. You can use Open in GajuDesk or Copy request instead."></div><div class="stack grow basis-56"><span class="kind" id="k-sign">Sign in with your wallet</span>
+          <a class="btn primary block" href="#documents"><span class="icon i-open" aria-hidden="true"></span> Open in GajuDesk</a><button class="btn block" type="button"><span class="icon i-copy" aria-hidden="true"></span> Copy request</button></div></div>
+          <p class="text-sm muted">Free, and nothing goes on-chain. Keep a backup of this wallet: GajuFreight can't restore it.</p>
+        </section>
+        <div class="row"><a class="btn" href="#company">Back</a><a class="btn primary" href="#documents">Next</a></div>
       </div>
-    </section>
-
-    <section class="card stack" aria-labelledby="wallet-title">
-      <h2 class="mt-0" id="wallet-title">2 · Sign with the owner's wallet <span class="badge ok">Done</span></h2>
-      <p>Signed by <code>ak_3Bh…8Rw</code>. This wallet owns the company account and can add or remove your team.</p>
-    </section>
-
-    <section class="card stack" aria-labelledby="profile-title">
-      <h2 class="mt-0" id="profile-title">3 · Company profile</h2>
-      <div class="grid">
-        <div><label for="legal">Legal name</label><input id="legal" value="Brabant Road Haulage B.V."></div>
-        <div><label for="reg">Company registration <span class="hint">e.g. KvK number</span></label><input id="reg" value="KvK 81234567"></div>
-      </div>
-      <label for="lanes">Lanes you cover <span class="hint">Where you pick up and deliver</span></label>
-      <input id="lanes" value="Rotterdam, Antwerp → NL, BE (road)">
-      <div class="grid">
-        <div><label for="modes">Modes</label><select id="modes"><option>Road</option><option>Ocean</option><option>Air</option><option>Rail</option></select></div>
-        <div><label for="certs">Certifications <span class="hint">Shown in the directory</span></label><input id="certs" value="AEO, NIWO licence"></div>
-      </div>
-      <label for="capacity">Capacity <span class="hint">What you can usually take on; shippers filter by it</span></label>
-      <input id="capacity" value="14 trucks · up to 26 pallets per truck · 2 tail-lift vans">
-      <label for="support">Contact for shipment problems <span class="hint">Shown only to parties on your shipments</span></label>
-      <input id="support" value="planning@brabant-road.example · +31 13 555 0142">
-    </section>
-
-    <section class="card stack" aria-labelledby="docs-title">
-      <h2 class="mt-0" id="docs-title">4 · Documents for verification <button class="help" type="button" popovertarget="h-verify" aria-label="Help: why we verify companies"></button></h2>
-      <div class="help-pop" id="h-verify" popover><h3>Why we verify companies</h3><p>Shippers choose who moves their goods and money from the directory, so the GajuFreight team checks each company is real and licensed before it's listed.</p><p>Until then you can still quote when someone invites you directly; you'll show as Unverified. Your documents are seen only by your company's owner and the GajuFreight admins, and never go on-chain.</p><button class="btn" type="button" popovertarget="h-verify" popovertargetaction="hide">Close</button></div>
-      <label for="doc-reg">Company registration extract</label><input id="doc-reg" type="file">
-      <label for="doc-ins">Liability insurance certificate</label><input id="doc-ins" type="file">
-      <label for="doc-lic">Operating licence (e.g. NIWO, forwarder licence)</label><input id="doc-lic" type="file">
-    </section>
-
-    <section class="card stack" aria-labelledby="team-title">
-      <h2 class="mt-0" id="team-title">5 · Invite your team</h2>
-      <p>Send this link to drivers and planners. Each joins with their own wallet; you choose their role.</p>
-      <p class="mono">gajufreight://join/brabant-road/7Kq2…</p>
-      <div class="row"><button class="btn" type="button">Copy invite link</button><a class="btn" href="organisation.html#members">Manage the team later</a></div>
-    </section>
-
-    <a class="btn primary" href="#done">Submit for verification</a>
-
-    <section class="card stack" id="done" aria-labelledby="done-title">
-      <h2 class="mt-0" id="done-title"><span class="badge warn">Unverified</span> Submitted: what you can do now</h2>
-      <ul>
-        <li>Quote and take work when a shipper or forwarder <strong>invites you directly</strong>. You'll show as Unverified.</li>
-        <li>Add your team and register handlers' phones.</li>
-        <li>You'll appear in directory search once verified, usually within 2 working days.</li>
-      </ul>
-      <a class="btn" href="organisation.html">Go to your company</a>
-    </section>
-
-    <div class="note">Review item 14 and ADR 0009: companies live off-chain, in the app; only the verification outcome is recorded on-chain, as a badge with no names (ADR 0019). One wallet signature creates the company, and the admin team verifies it before it's listed. Handlers join with their own wallets, so nobody shares a key; at booking, the app fills a shipment's attestor list from the attesting company's handlers.</div>
   </main>
   <footer class="app-foot">
     <details>
@@ -89,5 +41,176 @@
       </dl>
     </details>
   </footer>
+  </div>
+  <div class="state" id="documents" role="group" aria-label="Documents">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="join.html">Set up your company</a></nav>
+    <span class="row"><span class="who">Brabant Road Haulage <small>· New company</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+      <div class="max-w-[720px] mx-auto stack">
+        <ol class="steps" aria-label="Steps"><li>✓ Company</li><li>✓ Wallet</li><li aria-current="step">3. Documents</li><li>4. Team</li></ol>
+        <div><h1>Add your documents</h1><p class="m-0 muted">We check them so others can trust you. Only you and our admins can see them, and they never go on-chain.</p></div>
+        <section class="card stack">
+          <div><label for="jn-d1">Company registration</label><input id="jn-d1" value="" type="file"></div><div><label for="jn-d2">Liability insurance</label><input id="jn-d2" value="" type="file"></div><div><label for="jn-d3">Operating licence</label><span class="hint" id="jn-d3-h">For example NIWO, or a forwarder's licence</span><input id="jn-d3" value="" type="file" aria-describedby="jn-d3-h"></div><div><label for="jn-e">Insurance ends on</label><span class="hint" id="jn-e-h">We'll ask for a new certificate before then</span><input id="jn-e" value="31 Mar 2027" aria-describedby="jn-e-h"></div>
+        </section>
+        <div class="row"><a class="btn" href="#wallet">Back</a><a class="btn primary" href="#team">Next</a></div>
+      </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="team" role="group" aria-label="Team">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="join.html">Set up your company</a></nav>
+    <span class="row"><span class="who">Brabant Road Haulage <small>· New company</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+      <div class="max-w-[720px] mx-auto stack">
+        <ol class="steps" aria-label="Steps"><li>✓ Company</li><li>✓ Wallet</li><li>✓ Documents</li><li aria-current="step">4. Team</li></ol>
+        <div><h1>Invite your team</h1><p class="m-0 muted">Drivers and planners join with their own wallets. You can skip this and do it later.</p></div>
+        <section class="card stack">
+          <div><label for="jn-i">Invite link</label><span class="hint" id="jn-i-h">Works for 7 days. You choose each person's role when they join</span><input id="jn-i" value="gajufreight://join/brabant-road/7Kq2…" aria-describedby="jn-i-h"></div>
+          <button class="btn" type="button"><span class="icon i-copy" aria-hidden="true"></span> Copy link</button>
+        </section>
+        <div class="row"><a class="btn" href="#documents">Back</a><a class="btn primary" href="#submitted">Send for checking</a></div>
+      </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="submitted" role="group" aria-label="Sent for checking">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="join.html">Set up your company</a></nav>
+    <span class="row"><span class="who">Brabant Road Haulage <small>· New company</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+      <div class="max-w-[720px] mx-auto stack">
+        <div class="card empty"><span class="tile success"><span class="icon i-check" aria-hidden="true"></span></span><h1 class="m-0">Sent for checking</h1><p>We usually answer within 2 working days.</p></div>
+        <section class="card"><h2>Meanwhile</h2><ul class="scan-list">
+            <li><span class="icon i-check text-success" aria-hidden="true"></span><span class="grow"><strong>Take work when you're invited</strong><br>You'll show as Unverified</span></li>
+            <li><span class="icon i-check text-success" aria-hidden="true"></span><span class="grow"><strong>Add your team</strong><br>And set up their phones</span></li>
+            <li><span class="icon i-clock" aria-hidden="true"></span><span class="grow"><strong>Appear in search</strong><br>Once you're verified</span></li>
+          </ul><a class="btn primary mt-3" href="organisation.html#unverified">Go to your company</a></section>
+      </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="invited" role="group" aria-label="Invited colleague">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="receive-delivery.html">Track a delivery</a></nav>
+    <span class="row"><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+      <div class="max-w-[720px] mx-auto stack">
+        <h1>Join Brabant Road Haulage</h1>
+        <p class="muted">Femke van Dijk invited you to scan and deliver for them.</p>
+        <section class="card stack"><div><label for="jn-n">Your name</label><span class="hint" id="jn-n-h">Your colleagues see it. It never goes on-chain</span><input id="jn-n" value="Jaap Bakker" aria-describedby="jn-n-h"></div></section>
+        <div class="grids-qr" role="group" aria-labelledby="k-invite"><div class="qr" role="img" aria-label="Sign-in request QR code. You can use Open in GajuDesk or Copy request instead."></div><div class="stack grow basis-56"><span class="kind" id="k-invite">Sign in with your wallet</span>
+          <a class="btn primary block" href="organisation.html#handler"><span class="icon i-open" aria-hidden="true"></span> Open in GajuDesk</a><button class="btn block" type="button"><span class="icon i-copy" aria-hidden="true"></span> Copy request</button></div></div>
+        <p class="text-sm muted">Use your own wallet, not a shared one: your signature is your record of what you handled.</p>
+      </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="invite-ended" role="group" aria-label="Invite ended">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="receive-delivery.html">Track a delivery</a></nav>
+    <span class="row"><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+      <div class="max-w-[720px] mx-auto stack">
+        <h1>This invite has ended</h1>
+    <div class="alert warn" role="status"><span class="icon i-clock" aria-hidden="true"></span><div><strong>Invites work for 7 days</strong><p>Ask Femke van Dijk at Brabant Road Haulage for a new link.</p></div></div>
+      </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state default" id="company" role="group" aria-label="Company">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="join.html">Set up your company</a></nav>
+    <span class="row"><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+      <div class="max-w-[720px] mx-auto stack">
+        <ol class="steps" aria-label="Steps"><li aria-current="step">1. Company</li><li>2. Wallet</li><li>3. Documents</li><li>4. Team</li></ol>
+        <div><h1>Tell us about your company</h1><p class="m-0 muted">It takes about 5 minutes. You need your registration number and insurance certificate.</p></div>
+        <section class="card stack">
+          <fieldset><legend>What do you do? Choose all that apply</legend>
+          <label class="choice items-start py-2"><input type="checkbox" class="mt-1.5"> <span><strong>Ship goods</strong><br><small>You book and pay for transport</small></span></label>
+          <label class="choice items-start py-2"><input type="checkbox" class="mt-1.5"> <span><strong>Forward</strong><br><small>You take on whole shipments</small></span></label>
+          <label class="choice items-start py-2"><input type="checkbox" class="mt-1.5" checked> <span><strong>Carry</strong><br><small>You move one leg: sea, road, rail or air</small></span></label>
+          <label class="choice items-start py-2"><input type="checkbox" class="mt-1.5" checked> <span><strong>Deliver</strong><br><small>You make the final delivery</small></span></label>
+          <label class="choice items-start py-2"><input type="checkbox" class="mt-1.5"> <span><strong>Confirm</strong><br><small>You're a port, customs broker or surveyor</small></span></label>
+          <label class="choice items-start py-2"><input type="checkbox" class="mt-1.5"> <span><strong>Arbitrate</strong><br><small>You settle disputes</small></span></label>
+          </fieldset>
+          <div class="grid"><div><label for="jn-l">Legal name</label><input id="jn-l" value="Brabant Road Haulage B.V."></div><div><label for="jn-r">Registration number</label><input id="jn-r" value="KvK 81234567"></div></div>
+          <div><label for="jn-a">Where you work</label><span class="hint" id="jn-a-h">Places you collect from and deliver to</span><input id="jn-a" value="Rotterdam, Antwerp → NL, BE" aria-describedby="jn-a-h"></div>
+          <div class="grid"><div><label for="jn-c">What you can carry</label><input id="jn-c" value="14 trucks, 26 pallets each"></div><div><label for="jn-q">Certificates</label><span class="hint" id="jn-q-h">Optional</span><input id="jn-q" value="AEO, NIWO" aria-describedby="jn-q-h"></div></div>
+          <div><label for="jn-s">Contact for shipment problems</label><span class="hint" id="jn-s-h">Only people on your shipments see it</span><input id="jn-s" value="planning@brabant-road.example" aria-describedby="jn-s-h"></div>
+        </section>
+        <div class="row"><a class="btn primary" href="#wallet">Next</a></div>
+      </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
 </body>
 </html>

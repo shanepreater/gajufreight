@@ -10,13 +10,13 @@
 <body>
   <div class="wf-bar" data-theme="dark" role="region" aria-label="Design review">
     <a href="index.html">← All screens</a><span>Demo step 1 of 9 · My shipments</span><a href="request-quotes.html">Next: Request quotes →</a>
-    <details><summary>Other states (7)</summary><span class="states"><a href="#shipper">shipper</a><a href="#forwarder">forwarder</a><a href="#port">port</a><a href="#arbiter">arbiter</a><a href="#empty">nothing yet</a><a href="#loading">loading</a><a href="#stale">out of date</a></span></details>
+    <details><summary>Other states (8)</summary><span class="states"><a href="#shipper">shipper</a><a href="#forwarder">forwarder</a><a href="#carrier">carrier</a><a href="#port">port</a><a href="#arbiter">arbiter</a><a href="#empty">nothing yet</a><a href="#loading">loading</a><a href="#stale">out of date</a></span></details>
     <details><summary>Design notes</summary><p>The queue is ordered by consequence: something wrong first, then offers about to lapse, then money to move. The amount beside each row is what's at stake. Totals only count what's really held in a contract.</p><p>The first demo needs the shipper and forwarder views; the port and arbiter views come later. Who appears in the header is the signed-in company, so each view is a separate state here.</p></details>
   </div>
   <div class="state" id="forwarder" role="group" aria-label="Forwarder">
   <header class="app-head">
     <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
-    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html" aria-current="page">My shipments</a><a href="legs-board.html">Legs</a></nav>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#forwarder" aria-current="page">My shipments</a><a href="legs-board.html">Legs</a></nav>
     <span class="row"><span class="who">Tasman Freight Forwarding <small>· Forwarder</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
   </header>
   <main class="stack">
@@ -50,10 +50,40 @@
     </details>
   </footer>
   </div>
+  <div class="state" id="carrier" role="group" aria-label="Carrier">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#carrier" aria-current="page">My jobs</a><a href="organisation.html">Company</a></nav>
+    <span class="row"><span class="who">Brabant Road Haulage <small>· Carrier</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <div class="page-head"><div><div class="row"><h1 class="m-0">My jobs</h1></div><p class="muted">Brabant Road Haulage · legs you quote for and carry</p></div></div>
+      <h2>Needs your action <span class="muted">(3)</span></h2>
+      <ul class="queue card p-0">
+        <li><span class="tile info"><span class="icon i-truck" aria-hidden="true"></span></span><div><small>GF-2026-0010 · Tasman Freight Forwarding</small><br><strong>Confirm: Rotterdam to Tilburg</strong><p class="text-sm muted">Funded. Collect Tue 3 Nov, deliver by Thu 5 Nov</p></div><span class="amount">400 木 <small class="block">locked for you</small></span><a class="btn primary" href="leg-offer.html#confirm">Confirm the job</a></li>
+        <li><span class="tile info"><span class="icon i-pen" aria-hidden="true"></span></span><div><small>GF-2026-0016 · Nordhaven Logistics</small><br><strong>They countered your quote</strong><p class="text-sm muted">Antwerp to Ghent, 6 Nov · counter 1 of 3</p></div><span class="amount">310 木 <small class="block">their target</small></span><a class="btn" href="leg-offer.html#countered">Answer</a></li>
+        <li><span class="tile"><span class="icon i-file" aria-hidden="true"></span></span><div><small>GF-2026-0017 · Tasman Freight Forwarding</small><br><strong>New job to quote for</strong><p class="text-sm muted">Rotterdam to Eindhoven, 9 Nov</p></div><span class="amount"></span><a class="btn" href="leg-offer.html">See the job</a></li>
+      </ul>
+      <h2>Deliveries</h2>
+      <ul class="queue card p-0">
+        <li><span class="tile"><span class="icon i-door" aria-hidden="true"></span></span><div><small>Next stop</small><br><strong>Lindqvist DC, Tilburg</strong><p class="text-sm muted">3 pallets for Aroha Home Goods</p></div><span class="amount"></span><a class="btn" href="proof-of-delivery.html">Start</a></li>
+      </ul>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
   <div class="state" id="port" role="group" aria-label="Port">
   <header class="app-head">
     <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
-    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html" aria-current="page">Today</a><a href="scan-session.html">Scan</a></nav>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#port" aria-current="page">Today</a><a href="scan-session.html">Scan</a></nav>
     <span class="row"><span class="who">Maasvlakte Port Services <small>· Port</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
   </header>
   <main class="stack max-w-[720px]">
@@ -63,7 +93,7 @@
       <h2>Expected today <span class="muted">(2)</span></h2>
       <ul class="queue card p-0">
         <li><span class="tile"><span class="icon i-crane" aria-hidden="true"></span></span><div><small>Discharged from MV Tōtara Bay</small><br><strong>GF-2026-0012 · 3 pallets</strong><p class="text-sm muted">Scan in on arrival</p></div><span class="amount"></span><a class="btn" href="scan-session.html">Scan in</a></li>
-        <li><span class="tile"><span class="icon i-truck" aria-hidden="true"></span></span><div><small>Collection by Brabant, 14:00</small><br><strong>GF-2026-0010 · 2 pallets</strong><p class="text-sm muted">Scan out when loaded</p></div><span class="amount"></span><a class="btn" href="scan-session.html">Scan out</a></li>
+        <li><span class="tile"><span class="icon i-truck" aria-hidden="true"></span></span><div><small>Collection by Brabant, 14:00</small><br><strong>GF-2026-0015 · 2 pallets</strong><p class="text-sm muted">Scan out when loaded</p></div><span class="amount"></span><a class="btn" href="scan-session.html">Scan out</a></li>
       </ul>
   </main>
   <footer class="app-foot">
@@ -80,7 +110,7 @@
   <div class="state" id="arbiter" role="group" aria-label="Arbiter">
   <header class="app-head">
     <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
-    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html" aria-current="page">Cases</a></nav>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html#arbiter" aria-current="page">Cases</a></nav>
     <span class="row"><span class="who">Marine Surveyors Guild <small>· Arbiter</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
   </header>
   <main class="stack">
