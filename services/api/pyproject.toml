@@ -6,9 +6,13 @@ requires-python = ">=3.14"
 license = "GPL-3.0-only"
 dependencies = [
     "fastapi>=0.141.1",
+    "gajufreight-chain",
     "uvicorn>=0.54.0",
 ]
 
 [build-system]
 requires = ["uv_build>=0.11,<0.13"]
 build-backend = "uv_build"
+
+[tool.uv.sources]
+gajufreight-chain = { workspace = true }

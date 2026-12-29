@@ -1,0 +1,118 @@
+"""A pretend chain and tx-builder, so the relay's rules are tested without a network."""
+
+from collections.abc import Iterator
+
+import pytest
+
+from gajufreight_api.relay import Relay
+from gajufreight_chain.models import (
+    CallInfo,
+    KeyBlock,
+    MinedTransaction,
+    Status,
+    TransactionInfo,
+)
+from gajufreight_chain.networks import TESTNET
+from gajufreight_chain.node import NodeClient, NodeError
+from gajufreight_chain.tx_builder import SignedCheck, TxBuilderClient, UnsignedTx
+
+ALICE = "ak_alice"
+BOB = "ak_bob"
+
+
+class FakeNode(NodeClient):
+    """A chain whose height, blocks and mempool the test controls."""
+
+    def __init__(self) -> None:
+        super().__init__(TESTNET)
+        self.height = 100
+        self.posted: list[str] = []
+        self.known: dict[str, int] = {}  # tx hash → height, or -1 while waiting
+        self.refusal: NodeError | None = None
+        self.outcome = "ok"
+
+    def current_key_block(self) -> KeyBlock:
+        return KeyBlock(hash="kh_1", height=self.height, prev_key_hash="kh_0", time=0)
+
+    def status(self) -> Status:
+        return Status(
+            network_id="groot.testnet", node_version="1", top_key_block_hash="kh_1"
+        )
+
+    def post_transaction(self, signed_tx: str) -> str:
+        self.posted.append(signed_tx)
+        if self.refusal is not None:
+            raise self.refusal
+        tx_hash = hash_of(signed_tx)
+        self.known[tx_hash] = -1
+        return tx_hash
+
+    def transaction(self, tx_hash: str) -> MinedTransaction | None:
+        if tx_hash not in self.known:
+            return None
+        height = self.known[tx_hash]
+        return MinedTransaction(
+            hash=tx_hash, block_hash="mh_1", block_height=height, tx={}
+        )
+
+    def transaction_info(self, tx_hash: str) -> TransactionInfo:
+        info = CallInfo.model_validate(
+            {
+                "caller_id": ALICE,
+                "contract_id": "ct_1",
+                "height": self.known[tx_hash],
+                "gas_used": 1,
+                "gas_price": 1,
+                "return_type": self.outcome,
+                "return_value": "cb_",
+                "log": [],
+            }
+        )
+        return TransactionInfo(call_info=info)
+
+
+class FakeTxBuilder(TxBuilderClient):
+    """Accepts ``signed:<signer>:<tx>`` as that account's signature on that transaction.
+
+    The real check is the tx-builder's own, tested in tx_builder_tests.erl.
+    """
+
+    def __init__(self) -> None:
+        super().__init__("http://tx-builder")
+        self.networks: list[str] = []
+
+    def check_signed(
+        self, *, unsigned: str, signed: str, signer: str, network_id: str
+    ) -> SignedCheck:
+        self.networks.append(network_id)
+        _, by, tx = signed.split(":")
+        if tx != unsigned:
+            return SignedCheck(valid=False, reason="TX_CHANGED")
+        if by != signer:
+            return SignedCheck(valid=False, reason="BAD_SIGNATURE")
+        return SignedCheck(valid=True, tx_hash=hash_of(signed))
+
+
+def hash_of(signed: str) -> str:
+    return f"th_{signed}"
+
+
+def unsigned(tx: str = "tx_1", ttl: int = 120) -> UnsignedTx:
+    return UnsignedTx(tx=tx, nonce=1, ttl=ttl, dry_run_gas=1, fee_estimate=1)
+
+
+@pytest.fixture
+def node() -> Iterator[FakeNode]:
+    with FakeNode() as fake:
+        yield fake
+
+
+@pytest.fixture
+def tx_builder() -> Iterator[FakeTxBuilder]:
+    with FakeTxBuilder() as fake:
+        yield fake
+
+
+@pytest.fixture
+def relay(node: FakeNode, tx_builder: FakeTxBuilder) -> Relay:
+    return Relay(node, tx_builder, "http://localhost:8000")

@@ -255,12 +255,14 @@ version = "0.1.0"
 source = { editable = "services/api" }
 dependencies = [
     { name = "fastapi" },
+    { name = "gajufreight-chain" },
     { name = "uvicorn" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "fastapi", specifier = ">=0.141.1" },
+    { name = "gajufreight-chain", editable = "packages/chain-client" },
     { name = "uvicorn", specifier = ">=0.54.0" },
 ]
 
