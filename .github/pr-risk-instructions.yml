@@ -3,13 +3,14 @@
 #
 # An allowlist: only the docs marked "low" under min_tier can merge themselves. They're background
 # reading. A doc that tells people or agents what to build or run stays off the list, and so does
-# every new file until it's added here and to MAY_MERGE in workflows/pr-risk.yml.
+# every new file until it's added here and to MAY_MERGE in workflows/pr-risk.yml. After taking one
+# off, change a label on open PRs: re-running an old check would use the old list.
 version: 1
 mode: enforce
 
 signals:
-  # Low is about 90 changed lines in one file, and fewer across several. It counts the author's
-  # other low-risk PRs merged in the last 24 hours too. workflows/pr-risk.yml also refuses any PR
+  # Low is about 90 changed lines in one file, and fewer across several. It also counts
+  # the author's low-risk PRs already merged in the last 24 hours, as a best effort. workflows/pr-risk.yml also refuses any PR
   # over 90 lines.
   size:
     low_lines: 20

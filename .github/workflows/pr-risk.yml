@@ -131,7 +131,7 @@ jobs:
                 and (.filename | IN(env.MAY_MERGE | splits("\\s+"))))' <<< "$files" > /dev/null || return 1
 
             # CI skips drafts, and GitHub counts a skipped check as passed until the real one starts.
-            reason="the quality gate hasn't started on this commit"
+            reason="the quality gate hasn't started on this commit; add or remove any label to check again"
             checks=$(gh api "repos/$REPO/commits/$HEAD_SHA/check-runs?check_name=Quality%20gate&app_id=15368&filter=all&per_page=100") || return 1
             jq -e '.check_runs | max_by(.id) | . != null and .conclusion != "skipped"' <<< "$checks" > /dev/null || return 1
 
