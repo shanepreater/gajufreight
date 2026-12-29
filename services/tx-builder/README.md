@@ -26,6 +26,7 @@ TX_BUILDER_CONTRACTS=contracts/build/testnet services/tx-builder/run.sh
 | `GET /health` | — | `status`, loaded `contracts` |
 | `POST /calls` | `contract`, `contract_name`, `function`, `args` (Sophia literals), `caller`; optional `amount`, `nonce`, `ttl`, `gas`, `dry_run` | `tx` (unsigned `tx_…`), `nonce` (from mined state), `ttl`, `dry_run_gas`, `fee_estimate` (puck) |
 | `POST /creates` | `contract_name`, `args`, `caller`; optional as above | as above |
+| `POST /signed/check` | `unsigned`, `signed` (`tx_…`), `signer`, `network_id` | `{valid: true, tx_hash}`, or `{valid: false, reason}`: `MALFORMED`, `TX_CHANGED` or `BAD_SIGNATURE`. The relay submits nothing this refuses |
 | `POST /hash` | `parts`: `[{contract_name, function, argument, value}]` | `hash` (`#…`), the blake2b of the value's FATE serialisation; several parts hash as a tuple |
 | `POST /events/decode` | `contract_name`, `log` (as the node returns it) | `[{event, address, fields}]` |
 
