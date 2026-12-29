@@ -29,6 +29,20 @@ Then:
 3. Commit the two JSON files in a PR. The rule that `main` takes only signed commits through a PR applies to them too.
 4. Rebuild the tx-builder image: `docker compose -f infra/local/compose.yaml up --build`.
 
+## Set up the demo's arbiters (testnet)
+
+Every quote names a panel of verified arbiters, so a new platform can't take bookings until some exist:
+
+```sh
+escript contracts/tools/setup-demo.escript
+```
+
+1. The admins vote in a verifier, the account that vouches for companies. It's the first admin's account.
+2. The verifier verifies three fictional arbiters for 365 days. Their keys and made-up company details are created in `gaju-private/testnet-arbiters.json`; only a fingerprint of the details goes on-chain.
+3. It checks, without sending anything, that the platform accepts a quote request naming them.
+
+It reads what's already done from the chain, so it's safe to run again, and running it after they lapse renews them. It also puts back what it sets up: a revoked arbiter is verified again, and the first admin becomes the verifier again. It leaves the fees at their standard values ([decision log](../decision-log.md) #50). If the arbiters' file is lost, it makes three new ones; the old ones stay verified until they lapse, or until the verifier revokes them.
+
 ## If something goes wrong
 
 | What you see | What to do |
@@ -38,7 +52,7 @@ Then:
 | `isn't answering` | Try another node: `--node tsuriai.jp:4013` |
 | `this node doesn't know its transaction` | The node is behind or on another network, or a fork dropped the block. Try another node before anything else. If both agree, treat the deployment as lost and start a new one (below) |
 | `rejected when posted` | The node refused the transaction. Run it again. If it's still refused after about an hour (20 blocks), the next run signs a new one |
-| `its admin keys aren't in` | You're in a new clone or worktree, which has no `gaju-private/`. Pass the original file with `--keys` |
+| `its admin keys aren't in`, or `isn't a platform key file` | You're in a new clone or worktree, which has no `gaju-private/`, or `--keys` names the wrong file. Pass the original with `--keys`; the arbiters' file is expected beside it |
 | `failed on the chain` | The contract refused it, and the message says why. The next run starts that step again |
 | `was deployed with other admin keys` | You're using a different `gaju-private/testnet-platform.json` from the one that deployed it. Find the original (`--keys FILE`). If it's lost, nobody can change this platform's settings: start a new one |
 
