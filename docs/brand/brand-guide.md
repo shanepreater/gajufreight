@@ -148,7 +148,7 @@ The components are defined in `brand.css` (`@layer components`), and the dashboa
 | `.btn`, `.btn.primary`, `.btn.danger`, `.btn.block` | Actions. There is one primary action per view. `danger` (a thick red border) is for disputes and destructive actions, and `quiet` is a text-only action |
 | `.badge` + `pending` / `final` / `ok` / `warn` / `error` / `money` / `custody` | Status, always shown with a glyph and a word |
 | `.steps` | Progress through a flow. The current step is orange |
-| `.irreversible` | Required before any action that can't be undone, with the exact amount and recipient |
+| `.irreversible` | Required before any action that can't be undone, with the exact amount and recipient. In the signing panel it goes directly under the amount, above the details |
 | `.grids-qr` | **Authorises** an action: a double orange frame, "Sign with your wallet", always beside its button |
 | `.label-qr` | **Identifies** a package: a dashed charcoal frame, "Package label". It must never look like `.grids-qr` |
 | `.env` | *Testnet demo*, beside the logo on every screen that isn't mainnet |
