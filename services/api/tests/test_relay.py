@@ -5,7 +5,8 @@ from collections.abc import Callable
 
 import pytest
 
-from gajufreight_api.relay import Relay, RelayError, SigningRequest, SigningState
+from gajufreight_api.errors import ApiError
+from gajufreight_api.relay import MAX_REFUSALS, Relay, SigningRequest, SigningState
 from gajufreight_chain.node import NodeError
 from gajufreight_chain.tx_builder import UnsignedTx
 
@@ -35,7 +36,7 @@ def state(request: SigningRequest) -> S:
 
 
 def code(call: Callable[[], object]) -> str:
-    with pytest.raises(RelayError) as raised:
+    with pytest.raises(ApiError) as raised:
         call()
     return raised.value.code
 
@@ -122,6 +123,7 @@ def test_refused_answers_are_never_submitted_and_leave_the_request_open(
             {**good, "chain": "other"},
             {**good, "payload": None},
             {**good, "payload": ["x"]},
+            {**good, "payload": "\ud800"},  # valid JSON, but not text
         ],
     }
     for expected, answers in refusals.items():
@@ -203,6 +205,23 @@ def test_a_request_built_while_another_is_submitted_is_refused(relay: Relay) -> 
     assert code(call) == "TRANSACTION_IN_PROGRESS"
 
 
+def test_a_request_built_before_another_was_mined_is_refused(
+    relay: Relay, node: FakeNode
+) -> None:
+    waiting = opened(relay)
+
+    def overtaken() -> UnsignedTx:
+        """The earlier one goes all the way while this one, now stale, is built."""
+        stale = unsigned("tx_2")
+        relay.answer(waiting.token, answer_to(waiting))
+        node.known[str(waiting.tx_hash)] = 101
+        relay.track()
+        return stale
+
+    call = lambda: relay.open(ALICE, "book", overtaken)  # noqa: E731
+    assert code(call) == "TRANSACTION_IN_PROGRESS"
+
+
 def test_an_unsigned_request_expires_after_its_last_block(
     relay: Relay, node: FakeNode
 ) -> None:
@@ -233,6 +252,28 @@ def test_a_dropped_transaction_is_posted_again_unchanged(
     assert node.posted == [request.signed, request.signed]
 
 
+def test_a_dropped_transaction_back_in_the_pool_is_waited_for(
+    relay: Relay, node: FakeNode
+) -> None:
+    request = signed(relay)
+    node.known[str(request.tx_hash)] = 101
+    relay.track()
+    node.known[str(request.tx_hash)] = -1
+    relay.track()
+    assert (state(request), request.height) == (S.SUBMITTED, None)
+    assert len(node.posted) == 1
+
+
+def test_one_still_in_the_pool_after_its_last_block_expires(
+    relay: Relay, node: FakeNode
+) -> None:
+    request = signed(relay)
+    node.height = 121
+    relay.track()
+    assert state(request) is S.EXPIRED
+    assert opened(relay, tx="tx_2").state is S.WAITING
+
+
 def test_a_dropped_transaction_past_its_last_block_expires(
     relay: Relay, node: FakeNode
 ) -> None:
@@ -255,26 +296,60 @@ def test_one_mined_in_its_last_block_is_not_taken_for_expired(
     assert state(request) is S.INCLUDED
 
 
-@pytest.mark.parametrize("status", [0, 500, 503])
+@pytest.mark.parametrize("status", [0, 404, 429, 500, 503])
 def test_a_node_that_is_down_delays_the_transaction_only(
     relay: Relay, node: FakeNode, status: int
 ) -> None:
     node.refusal = NodeError("/transactions", status, "down")
     request = signed(relay)
-    relay.track()
+    for _ in range(MAX_REFUSALS + 1):
+        relay.track()
     assert state(request) is S.SUBMITTED
     node.refusal = None
     relay.track()
     assert str(request.tx_hash) in node.known
 
 
-def test_a_transaction_the_node_refuses_is_rejected(
+def test_a_passing_refusal_does_not_reject_a_valid_transaction(
+    relay: Relay, node: FakeNode
+) -> None:
+    # Testnet does this for a few seconds after the account's last transaction.
+    node.refusal = NodeError("/transactions", 400, "Invalid tx")
+    request = signed(relay)
+    relay.track()
+    assert state(request) is S.SUBMITTED
+    node.refusal = None
+    relay.track()
+    node.known[str(request.tx_hash)] = 101
+    relay.track()
+    assert state(request) is S.INCLUDED
+
+
+def test_a_transaction_the_node_keeps_refusing_is_rejected(
     relay: Relay, node: FakeNode
 ) -> None:
     node.refusal = NodeError("/transactions", 400, "Invalid tx")
-    request = signed(relay)
+    request = signed(relay)  # the first refusal
+    for _ in range(MAX_REFUSALS - 2):
+        relay.track()
+    assert state(request) is S.SUBMITTED
+    relay.track()
     assert state(request) is S.REJECTED
     relay.track()
+    assert len(node.posted) == MAX_REFUSALS
+
+
+def test_a_finished_request_never_comes_back(
+    relay: Relay, node: FakeNode, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    request = signed(relay)
+
+    def finished_meanwhile(_tx_hash: str) -> None:
+        request.state = S.REJECTED
+
+    monkeypatch.setattr(node, "transaction", finished_meanwhile)
+    relay.track()
+    assert state(request) is S.REJECTED
     assert len(node.posted) == 1
 
 

@@ -1,6 +1,7 @@
 """The relay over HTTP: formats, limits, error codes and the demo switch."""
 
 import json
+import threading
 from collections.abc import Iterator
 
 import pytest
@@ -122,9 +123,13 @@ def test_the_demo_endpoints_exist_only_when_switched_on() -> None:
 
 
 def test_the_demo_starts_and_stops_its_relay() -> None:
-    app = create_app(DemoSettings())
-    with TestClient(app) as client:
+    def running() -> set[str]:
+        return {thread.name for thread in threading.enumerate()}
+
+    with TestClient(create_app(DemoSettings())) as client:
         assert client.get("/grids/nope").json() == {"code": "UNKNOWN_REQUEST"}
+        assert "relay" in running()
+    assert "relay" not in running()
 
 
 def client_paths(app: FastAPI) -> set[str]:

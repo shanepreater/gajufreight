@@ -11,7 +11,8 @@ from fastapi import APIRouter, Depends, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
-from gajufreight_api.relay import Relay, RelayError, SigningRequest, SigningState
+from gajufreight_api.errors import ApiError
+from gajufreight_api.relay import Relay, SigningRequest, SigningState
 
 MAX_ANSWER = 64 * 1024  # bytes: a signed booking is a few KiB (threat model T4)
 
@@ -80,7 +81,7 @@ async def _limited_body(request: Request) -> bytes:
     async for chunk in request.stream():
         body += chunk
         if len(body) > MAX_ANSWER:
-            raise RelayError("ANSWER_TOO_LARGE", 413)
+            raise ApiError("ANSWER_TOO_LARGE", 413)
     return bytes(body)
 
 
@@ -90,5 +91,5 @@ def _json_object(body: bytes) -> dict[str, object]:
     except ValueError, RecursionError:
         answer = None
     if not isinstance(answer, dict):
-        raise RelayError("WRONG_ANSWER", 400)
+        raise ApiError("WRONG_ANSWER", 400)
     return answer

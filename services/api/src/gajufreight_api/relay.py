@@ -12,15 +12,21 @@ import threading
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import NoReturn
+from typing import NoReturn, TypeIs
 from urllib.parse import urlsplit, urlunsplit
 
+from gajufreight_api.errors import ApiError
 from gajufreight_chain.finality import is_final
 from gajufreight_chain.models import MinedTransaction
 from gajufreight_chain.node import NodeClient, NodeError
 from gajufreight_chain.tx_builder import TxBuilderClient, UnsignedTx
 
 logger = logging.getLogger(__name__)
+
+# Testnet refuses a valid transaction as "Invalid tx" for a few seconds after the
+# account's last one is mined (contracts/tools/chain_tx.erl), so only a refusal that
+# lasts about a minute, at one attempt every few seconds, counts.
+MAX_REFUSALS = 20
 
 
 class SigningState(StrEnum):
@@ -36,16 +42,6 @@ class SigningState(StrEnum):
 
 
 ACTIVE = {SigningState.WAITING, SigningState.SUBMITTED, SigningState.INCLUDED}
-
-
-class RelayError(Exception):
-    """A request or an answer the relay refuses; ``code`` is stable for callers."""
-
-    def __init__(self, code: str, status: int) -> None:
-        """Record the refusal's code and the HTTP status that suits it."""
-        super().__init__(code)
-        self.code = code
-        self.status = status
 
 
 @dataclass
@@ -66,6 +62,7 @@ class SigningRequest:
     signed: str | None = None
     tx_hash: str | None = None
     height: int | None = None
+    refusals: int = 0  # times in a row the node has refused it
     succeeded: bool | None = None  # once mined: False if the contract refused the call
 
     def envelope(self) -> dict[str, object]:
@@ -111,6 +108,7 @@ class Relay:
         """
         with self._lock:
             self._refuse_if_submitted(signer)
+            answered = self._answered(signer)
         request = SigningRequest(
             id=secrets.token_hex(16),
             token=secrets.token_hex(16),
@@ -120,7 +118,9 @@ class Relay:
             unsigned=build(),
         )
         with self._lock:
-            self._refuse_if_submitted(signer)
+            if self._answered(signer) != answered:
+                # Another was signed while this one was built: its nonce is spent.
+                raise ApiError("TRANSACTION_IN_PROGRESS", 409)
             for other in self._requests.values():
                 if other.signer == signer and other.state is SigningState.WAITING:
                     self._move(other, SigningState.REPLACED)
@@ -141,7 +141,7 @@ class Relay:
         with self._lock:
             found = self._requests.get(request_id)
         if found is None:
-            raise RelayError("UNKNOWN_REQUEST", 404)
+            raise ApiError("UNKNOWN_REQUEST", 404)
         return found
 
     def fetch(self, token: str) -> dict[str, object]:
@@ -157,7 +157,7 @@ class Relay:
         with self._lock:
             request = self._waiting(token)
         signed = answer.get("payload")
-        if not request.is_answered_by(answer) or not isinstance(signed, str):
+        if not request.is_answered_by(answer) or not _is_ascii(signed):
             self._refuse(request, "WRONG_ANSWER")
         check = self._tx_builder.check_signed(
             unsigned=request.unsigned.tx,
@@ -200,18 +200,15 @@ class Relay:
                 if expired:
                     self._move(request, SigningState.EXPIRED)
                 return
-        if request.tx_hash is None or request.state not in ACTIVE:
+        if request.tx_hash is None:
             return
         mined = self._node.transaction(request.tx_hash)
-        if mined is None and expired:
-            self._set(request, SigningState.EXPIRED)
-        elif mined is None:
-            self._set(request, SigningState.SUBMITTED)
-            self._post(request)
-        elif mined.block_height < 0:
-            self._set(request, SigningState.SUBMITTED)
-        else:
+        if mined is not None and mined.block_height >= 0:
             self._include(request, mined, top)
+        elif expired:
+            self._set(request, SigningState.EXPIRED)
+        elif self._set(request, SigningState.SUBMITTED) and mined is None:
+            self._post(request)
 
     def _include(
         self, request: SigningRequest, mined: MinedTransaction, top: int
@@ -229,12 +226,16 @@ class Relay:
             return
         try:
             self._node.post_transaction(request.signed)
+            request.refusals = 0
         except NodeError as error:
-            if not 400 <= error.status_code < 500:
+            if error.status_code != 400:
                 raise
-            # The node refuses a copy of one it already has, so look before giving up.
-            if self._node.transaction(request.tx_hash) is None:
-                logger.warning("signing request %s rejected: %s", request.id, error)
+            # The node also refuses a copy of one it already has.
+            if self._node.transaction(request.tx_hash) is not None:
+                return
+            request.refusals += 1
+            logger.warning("signing request %s refused: %s", request.id, error)
+            if request.refusals >= MAX_REFUSALS:
                 self._set(request, SigningState.REJECTED)
 
     def _set(
@@ -243,12 +244,16 @@ class Relay:
         state: SigningState,
         height: int | None = None,
         succeeded: bool | None = None,
-    ) -> None:
+    ) -> bool:
+        """Update a request unless it has finished; return whether it was updated."""
         with self._lock:
+            if request.state not in ACTIVE:
+                return False
             request.height = height
             request.succeeded = succeeded
             if request.state is not state:
                 self._move(request, state)
+            return True
 
     def _move(self, request: SigningRequest, state: SigningState) -> None:
         """Change a request's state; the caller holds the lock."""
@@ -261,12 +266,12 @@ class Relay:
         """Return the open request at ``token``; the caller holds the lock."""
         request_id = self._ids.get(token)
         if request_id is None:
-            raise RelayError("UNKNOWN_REQUEST", 404)
+            raise ApiError("UNKNOWN_REQUEST", 404)
         request = self._requests[request_id]
         if request.state in {SigningState.REPLACED, SigningState.EXPIRED}:
-            raise RelayError("REQUEST_CLOSED", 410)
+            raise ApiError("REQUEST_CLOSED", 410)
         if request.state is not SigningState.WAITING:
-            raise RelayError("ALREADY_ANSWERED", 409)
+            raise ApiError("ALREADY_ANSWERED", 409)
         return request
 
     def _refuse_if_submitted(self, signer: str) -> None:
@@ -274,8 +279,19 @@ class Relay:
             r.signer == signer and r.state is SigningState.SUBMITTED
             for r in self._requests.values()
         ):
-            raise RelayError("TRANSACTION_IN_PROGRESS", 409)
+            raise ApiError("TRANSACTION_IN_PROGRESS", 409)
+
+    def _answered(self, signer: str) -> int:
+        """Count the transactions ``signer`` has signed; the caller holds the lock."""
+        return sum(
+            r.signer == signer and r.signed is not None for r in self._requests.values()
+        )
 
     def _refuse(self, request: SigningRequest, reason: str) -> NoReturn:
         logger.warning("signing request %s: answer refused, %s", request.id, reason)
-        raise RelayError(reason, 400)
+        raise ApiError(reason, 400)
+
+
+def _is_ascii(payload: object) -> TypeIs[str]:
+    """Return whether a payload could be an encoded transaction at all."""
+    return isinstance(payload, str) and payload.isascii()

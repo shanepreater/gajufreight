@@ -15,8 +15,9 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from gajufreight_api import __version__, relay_routes
+from gajufreight_api.errors import ApiError
 from gajufreight_api.poller import Poller
-from gajufreight_api.relay import Relay, RelayError
+from gajufreight_api.relay import Relay
 from gajufreight_api.settings import DemoSettings, demo_settings
 from gajufreight_chain.http import ServiceError
 from gajufreight_chain.node import NodeClient
@@ -41,8 +42,8 @@ def create_app(demo: DemoSettings | None = None) -> FastAPI:
         """Report that the service is running (no I/O, so not async)."""
         return Health(status="ok", version=__version__)
 
-    @app.exception_handler(RelayError)
-    def refused(_request: Request, error: RelayError) -> JSONResponse:
+    @app.exception_handler(ApiError)
+    def refused(_request: Request, error: ApiError) -> JSONResponse:
         return JSONResponse({"code": error.code}, status_code=error.status)
 
     @app.exception_handler(ServiceError)
