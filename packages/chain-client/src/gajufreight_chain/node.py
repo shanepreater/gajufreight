@@ -14,6 +14,7 @@ from gajufreight_chain.models import (
     Generation,
     KeyBlock,
     MicroBlockTransactions,
+    MinedTransaction,
     Status,
     TransactionFinality,
     TransactionInfo,
@@ -61,6 +62,13 @@ class NodeClient(JsonClient):
             f"/micro-blocks/hash/{micro_block}/transactions", MicroBlockTransactions
         )
 
+    def transaction(self, tx_hash: str) -> MinedTransaction | None:
+        """Return a transaction the node knows, or None if it has never seen it.
+
+        One still waiting to be mined has a ``block_height`` of -1.
+        """
+        return self._find(f"/transactions/{tx_hash}", MinedTransaction)
+
     def transaction_info(self, tx_hash: str) -> TransactionInfo:
         """Return what a mined transaction did, including its event log."""
         return self._get(f"/transactions/{tx_hash}/info", TransactionInfo)
@@ -71,12 +79,7 @@ class NodeClient(JsonClient):
 
     def account(self, account_id: str) -> Account | None:
         """Return an account, or None if it has never received funds."""
-        try:
-            return self._get(f"/accounts/{account_id}", Account)
-        except NodeError as error:
-            if error.status_code == 404:
-                return None
-            raise
+        return self._find(f"/accounts/{account_id}", Account)
 
     def post_transaction(self, signed_tx: str) -> str:
         """Submit a signed ``tx_…`` transaction and return its hash."""
@@ -88,3 +91,12 @@ class NodeClient(JsonClient):
 
     def _get[M: BaseModel](self, path: str, model: type[M]) -> M:
         return self._model(model, "GET", path)
+
+    def _find[M: BaseModel](self, path: str, model: type[M]) -> M | None:
+        """Get something that may not exist: a 404 is an answer, not an error."""
+        try:
+            return self._get(path, model)
+        except NodeError as error:
+            if error.status_code == 404:
+                return None
+            raise

@@ -1,0 +1,33 @@
+import logging
+import threading
+
+import pytest
+
+from gajufreight_api.poller import Poller
+from gajufreight_chain.node import NodeError
+
+
+@pytest.mark.parametrize("error", [NodeError("/status", 0, "down"), KeyError("bug")])
+def test_a_failed_step_is_logged_and_tried_again(
+    error: Exception, caplog: pytest.LogCaptureFixture
+) -> None:
+    calls = 0
+    recovered = threading.Event()
+
+    def step() -> None:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise error
+        recovered.set()
+
+    with caplog.at_level(logging.WARNING), Poller("test", step, 0.001):
+        assert recovered.wait(5)
+    assert "trying again" in caplog.text
+
+
+def test_leaving_stops_it() -> None:
+    ran = threading.Event()
+    with Poller("test-stop", ran.set, 60):
+        assert ran.wait(5)
+    assert "test-stop" not in {thread.name for thread in threading.enumerate()}

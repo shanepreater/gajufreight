@@ -1,15 +1,32 @@
 """FastAPI application for the GajuFreight API.
 
 The API builds unsigned transactions and ingests evidence. It never holds or
-uses user keys (AGENTS.md, hard rule 1). Only the health endpoint exists so far.
+uses user keys (AGENTS.md, hard rule 1). Beyond health, only the testnet demo's
+endpoints exist so far, and only when the demo is switched on.
 """
 
+import logging
+import os
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Literal
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from gajufreight_api import __version__
+from gajufreight_api import __version__, relay_routes
+from gajufreight_api.errors import ApiError
+from gajufreight_api.poller import Poller
+from gajufreight_api.relay import Relay
+from gajufreight_api.settings import DemoSettings, demo_settings
+from gajufreight_chain.http import ServiceError
+from gajufreight_chain.node import NodeClient
+from gajufreight_chain.tx_builder import TxBuilderClient
+
+logger = logging.getLogger(__name__)
+
+TRACK_SECONDS = 3.0  # about a microblock
 
 
 class Health(BaseModel):
@@ -19,7 +36,7 @@ class Health(BaseModel):
     version: str
 
 
-def create_app() -> FastAPI:
+def create_app(demo: DemoSettings | None = None) -> FastAPI:
     """Build the application. Use this in tests to get a fresh instance."""
     app = FastAPI(title="GajuFreight API", version=__version__)
 
@@ -28,7 +45,38 @@ def create_app() -> FastAPI:
         """Report that the service is running (no I/O, so not async)."""
         return Health(status="ok", version=__version__)
 
+    @app.exception_handler(ApiError)
+    def refused(_request: Request, error: ApiError) -> JSONResponse:
+        return JSONResponse({"code": error.code}, status_code=error.status)
+
+    @app.exception_handler(ServiceError)
+    def unavailable(_request: Request, error: ServiceError) -> JSONResponse:
+        # Which service, and why, is for our logs only. Never log the request's own
+        # address: it can hold a wallet's link.
+        logger.warning("chain unavailable: %s", error)
+        return JSONResponse({"code": "CHAIN_UNAVAILABLE"}, status_code=503)
+
+    if demo is not None:
+        _add_demo(app, demo)
     return app
 
 
-app = create_app()
+def _add_demo(app: FastAPI, demo: DemoSettings) -> None:
+    """Add the testnet demo's endpoints and the background work behind them."""
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        with (
+            NodeClient(demo.network) as node,
+            TxBuilderClient(demo.tx_builder_url) as tx_builder,
+        ):
+            relay = Relay(node, tx_builder, demo.public_url)
+            app.state.relay = relay
+            with Poller("relay", relay.track, TRACK_SECONDS):
+                yield
+
+    app.router.lifespan_context = lifespan
+    app.include_router(relay_routes.router)
+
+
+app = create_app(demo_settings(os.environ))

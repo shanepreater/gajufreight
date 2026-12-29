@@ -39,6 +39,20 @@ class UnsignedTx(BaseModel):
     fee_estimate: int | None
 
 
+class SignedCheck(BaseModel):
+    """Whether a wallet signed exactly the transaction we built.
+
+    ``tx_hash`` is set only when ``valid``; otherwise ``reason`` is ``MALFORMED``,
+    ``TX_CHANGED`` or ``BAD_SIGNATURE``.
+    """
+
+    model_config = ConfigDict(frozen=True)
+
+    valid: bool
+    tx_hash: str | None = None
+    reason: str | None = None
+
+
 class HashPart(BaseModel):
     """A Sophia value to hash, typed by a function argument it could be passed as."""
 
@@ -125,6 +139,18 @@ class TxBuilderClient(JsonClient):
             "amount": amount,
         }
         return self._build("/creates", request, nonce, ttl, gas, dry_run)
+
+    def check_signed(
+        self, *, unsigned: str, signed: str, signer: str, network_id: str
+    ) -> SignedCheck:
+        """Check ``signed`` holds ``unsigned``, signed by ``signer`` for the network."""
+        request = {
+            "unsigned": unsigned,
+            "signed": signed,
+            "signer": signer,
+            "network_id": network_id,
+        }
+        return self._model(SignedCheck, "POST", "/signed/check", request)
 
     def hash(self, parts: list[HashPart]) -> str:
         """Return the blake2b hash (``#…``) a contract computes of these values."""

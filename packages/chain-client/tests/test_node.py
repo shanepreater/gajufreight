@@ -135,3 +135,22 @@ def test_errors_keep_the_status_the_node_answered_with() -> None:
     with pytest.raises(NodeError) as missing:
         client.post_transaction("tx_signed")
     assert missing.value.status_code == 202
+
+
+def test_a_transaction_is_mined_waiting_or_unknown() -> None:
+    def answer(request: httpx2.Request) -> httpx2.Response:
+        tx_hash = request.url.path.rsplit("/", 1)[1]
+        if tx_hash == "th_unknown":
+            return httpx2.Response(404, json={"reason": "Transaction not found"})
+        if tx_hash == "th_bad":
+            return httpx2.Response(400, json={"reason": "Invalid hash"})
+        waiting = {"hash": tx_hash, "block_hash": "none", "block_height": -1, "tx": {}}
+        return httpx2.Response(200, json=waiting)
+
+    client = NodeClient(TESTNET, httpx2.Client(transport=httpx2.MockTransport(answer)))
+    waiting = client.transaction("th_waiting")
+    assert waiting is not None
+    assert waiting.block_height == -1
+    assert client.transaction("th_unknown") is None
+    with pytest.raises(NodeError, match="Invalid hash"):
+        client.transaction("th_bad")

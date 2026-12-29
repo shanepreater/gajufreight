@@ -3,7 +3,7 @@
 | | |
 | :--- | :--- |
 | **Status** | Accepted (decided 2026-10-09, [decision log](../decision-log.md) #16), after spikes S1, S2 and S4. Proposed 2026-10-05 from the [design audit](../design-audit.md). Pinning the tx-builder's libraries ([#146](https://github.com/shanepreater/gajufreight/issues/146)) must be done before production |
-| **Last reviewed** | 2026-10-09 |
+| **Last reviewed** | 2026-12-29 |
 | **Related** | [ADR 0001](0001-python-fastapi-uv-workspace.md) · [HLD §8.2](../hld.md#82-components) · [HLD §7 Q7, Q8, Q10, Q17](../hld.md#7-open-questions) · [Phase 0 spike](../spikes/phase-0-testnet.md) · [Scripted deployment](../scripted-contract-deployment.md) |
 
 ## Context
@@ -42,7 +42,8 @@ Hard rule 1 says the API builds unsigned transactions and wallets sign them. Fou
    - Each request is single-use and expires with the transaction's TTL.
 3. **Nonces and TTL:**
    - The nonce comes from the mined account state.
-   - The API keeps at most one open request per account, and holds that account's lock until its **mined** nonce moves past the request: the transaction is in a microblock, or its TTL has lapsed and the request is dead.
+   - The API keeps at most one open request per account. A new request **replaces one that hasn't been signed**, at once (amended 2026-12-29, [decision log](../decision-log.md) #53): both carry the same nonce, so at most one could ever be mined, and the relay refuses a late answer to the old one. Waiting out the TTL would block the account for about an hour.
+   - Once a request is **submitted**, it holds the account's lock until its **mined** nonce moves past it: the transaction is in a microblock, or its TTL has lapsed and the request is dead.
    - Only then is the next request built, from the new mined nonce. The second signature of a handover therefore waits for the first to be included, a few seconds normally.
    - We don't chain pending nonces (n+1 built while n is unmined). One dropped transaction would strand everything after it, which is the jam the spike saw.
    - If an included transaction drops out of the chain before final, the relay re-posts it as it is, with the same nonce and signature (see Tracking). That also frees anything built after it, and no new request is built for the account until it's included again.

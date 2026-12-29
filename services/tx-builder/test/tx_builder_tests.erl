@@ -21,6 +21,9 @@ tx_builder_test_() ->
       fun hash_reproduces_the_chain/0,
       fun several_parts_hash_as_a_tuple/0,
       fun events_decode_by_topic/0,
+      fun a_signature_on_our_transaction_is_accepted/0,
+      fun altered_or_wrongly_signed_answers_are_refused/0,
+      fun malformed_answers_are_refused_not_crashes/0,
       fun unknown_names_are_errors/0,
       fun http_health_and_hash/0,
       fun http_rejects_bad_requests/0,
@@ -85,6 +88,55 @@ events_decode_by_topic() ->
     ?assertEqual(<<"#", (binary:copy(<<"0">>, 62))/binary, "ff">>, Evidence),
     ?assertMatch(#{event := null}, Unknown).
 
+%% Answers are signed as a wallet signs them, by Hakuzaru's own hz:sign_tx.
+a_signature_on_our_transaction_is_accepted() ->
+    {Signer, Secret} = keypair(1),
+    Tx = unsigned(Signer, 3),
+    Signed = hz:sign_tx(Tx, Secret, "groot.testnet"),
+    {ok, Bytes} = gmser_api_encoder:safe_decode(transaction, Signed),
+    {ok, Hash} = eblake2:blake2b(32, Bytes),
+    ?assertEqual({200, #{<<"valid">> => true, <<"tx_hash">> => gmser_api_encoder:encode(tx_hash, Hash)}},
+                 check(Tx, Signed, Signer, <<"groot.testnet">>)).
+
+altered_or_wrongly_signed_answers_are_refused() ->
+    {Signer, Secret} = keypair(1),
+    {Other, OtherSecret} = keypair(2),
+    Tx = unsigned(Signer, 3),
+    Refused = fun(Reason, Signed) ->
+                  ?assertEqual({200, #{<<"valid">> => false, <<"reason">> => Reason}},
+                               check(Tx, Signed, Signer, <<"groot.testnet">>))
+              end,
+    %% Validly signed, but not the transaction we built.
+    Refused(<<"TX_CHANGED">>, hz:sign_tx(unsigned(Signer, 4), Secret, "groot.testnet")),
+    Refused(<<"TX_CHANGED">>, hz:sign_tx(unsigned(Other, 3), OtherSecret, "groot.testnet")),
+    %% Our transaction, signed by someone else or for another network.
+    Refused(<<"BAD_SIGNATURE">>, hz:sign_tx(Tx, OtherSecret, "groot.testnet")),
+    Refused(<<"BAD_SIGNATURE">>, hz:sign_tx(Tx, Secret, "groot.mainnet")),
+    Refused(<<"BAD_SIGNATURE">>, wrap([<<0:512>>], Tx)),
+    %% R isn't a point on the curve, which the library raises on.
+    Refused(<<"BAD_SIGNATURE">>, wrap([<<2:256/little, 0:256>>], Tx)),
+    %% The same signature written a second way (S plus the group order) has another hash.
+    {ok, Good} = gmser_api_encoder:safe_decode(transaction, hz:sign_tx(Tx, Secret, "groot.testnet")),
+    [{signatures, [<<R:32/binary, S:256/little>>]}, _] =
+        gmser_chain_objects:deserialize(signed_tx, 1, [{signatures, [binary]}, {transaction, binary}], Good),
+    Order = (1 bsl 252) + 27742317777372353535851937790883648493,
+    Refused(<<"BAD_SIGNATURE">>, wrap([<<R/binary, (S + Order):256/little>>], Tx)).
+
+malformed_answers_are_refused_not_crashes() ->
+    {Signer, _} = keypair(1),
+    Tx = unsigned(Signer, 3),
+    Sig = <<0:512>>,
+    [?assertEqual({200, #{<<"valid">> => false, <<"reason">> => <<"MALFORMED">>}},
+                  check(Tx, Signed, Signer, <<"groot.testnet">>))
+     || Signed <- [Tx, <<"">>, <<"tx_nonsense">>, list_to_binary(?CALLER), wrap([], Tx),
+                   wrap([Sig, Sig], Tx), wrap([<<1, 2>>], Tx),
+                   gmser_api_encoder:encode(transaction, <<"junk">>)]],
+    %% Our own fields being wrong is our mistake: an error, never a verdict on the answer.
+    ?assertMatch({400, _}, check(<<"tx_nonsense">>, Tx, Signer, <<"groot.testnet">>)),
+    ?assertMatch({400, _}, check(Tx, Tx, <<"ak_nonsense">>, <<"groot.testnet">>)),
+    ?assertMatch({400, #{<<"error">> := <<"{missing,[unsigned,signed,signer,network_id]}">>}},
+                 http("POST", "/signed/check", "{}")).
+
 unknown_names_are_errors() ->
     ?assertEqual({error, {unknown_contract, <<"nope">>}}, tx_builder_contracts:get(<<"nope">>)),
     ?assertMatch({error, {unknown_argument, "fingerprint", "x"}},
@@ -137,6 +189,28 @@ the_app_restarts_on_the_same_port() ->
     ?assertMatch({ok, _}, application:ensure_all_started(tx_builder)),
     ok = application:stop(tx_builder),
     ok = tx_builder_contracts:load(os:getenv("TX_BUILDER_CONTRACTS")).
+
+keypair(N) ->
+    #{public := Pub, secret := Secret} = ecu_eddsa:sign_seed_keypair(<<N:256>>),
+    {gmser_api_encoder:encode(account_pubkey, Pub), Secret}.
+
+unsigned(Signer, Nonce) ->
+    {ok, #{tx := Tx}} =
+        tx_builder_calls:call(#{contract => ?BOOKER, contract_name => <<"probe-booker">>,
+                                function => "book", args => book_args(), dry_run => false,
+                                caller => binary_to_list(Signer), nonce => Nonce, ttl => 999999}),
+    iolist_to_binary(Tx).
+
+wrap(Signatures, Tx) ->
+    {ok, Inner} = gmser_api_encoder:safe_decode(transaction, Tx),
+    gmser_api_encoder:encode(transaction,
+        gmser_chain_objects:serialize(signed_tx, 1, [{signatures, [binary]}, {transaction, binary}],
+                                      [{signatures, Signatures}, {transaction, Inner}])).
+
+check(Unsigned, Signed, Signer, NetworkID) ->
+    http("POST", "/signed/check",
+         binary_to_list(iolist_to_binary(json:encode(#{unsigned => Unsigned, signed => Signed,
+                                                       signer => Signer, network_id => NetworkID})))).
 
 part(Name, Fun, Arg, Value) ->
     #{contract_name => Name, function => Fun, argument => Arg, value => Value}.

@@ -2,6 +2,7 @@
 %%%   GET  /health          service and contracts loaded
 %%%   POST /calls           unsigned contract call + fee estimate
 %%%   POST /creates         unsigned contract create + fee estimate
+%%%   POST /signed/check   whether a wallet signed exactly what we built
 %%%   POST /hash            FATE blake2b hash of Sophia values
 %%%   POST /events/decode   name and fields of logged events
 -module(tx_builder_http).
@@ -29,6 +30,8 @@ route("POST", "/calls", Body) ->
     reply(with_body(Body, fun(B) -> required(B, [contract, contract_name, function, args, caller], fun tx_builder_calls:call/1) end));
 route("POST", "/creates", Body) ->
     reply(with_body(Body, fun(B) -> required(B, [contract_name, args, caller], fun tx_builder_calls:create/1) end));
+route("POST", "/signed/check", Body) ->
+    reply(with_body(Body, fun check_signed/1));
 route("POST", "/hash", Body) ->
     reply(with_body(Body, fun hash/1));
 route("POST", "/events/decode", Body) ->
@@ -54,6 +57,15 @@ required(Body, Keys, Build) ->
     else
         Missing when is_list(Missing) -> {error, {missing, Missing}};
         Error -> Error
+    end.
+
+check_signed(Body) ->
+    maybe
+        {ok, [Unsigned, Signed, Signer, NetworkID]} ?=
+            fields(Body, [{unsigned, <<"unsigned">>, binary}, {signed, <<"signed">>, binary},
+                          {signer, <<"signer">>, binary}, {network_id, <<"network_id">>, binary}]),
+        tx_builder_signed:check(#{unsigned => Unsigned, signed => Signed, signer => Signer,
+                                  network_id => NetworkID})
     end.
 
 hash(Body) ->
