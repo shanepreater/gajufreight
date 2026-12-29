@@ -27,7 +27,7 @@ DEMO_MODE=1 uv run uvicorn gajufreight_api.main:app --reload --no-access-log   #
 | `POST /grids/{token}` | The wallet | `{"ok": true}` once the answer is checked and taken: exactly our transaction, signed by the right account for this network. At most 64 KiB |
 | `GET /signing-requests/{id}` | The screen | `state`, `tx_hash`, `height`, and `succeeded` once mined (false if the contract refused the call) |
 
-States: `waiting` → `submitted` → `included` → `final`, or `replaced`, `expired` or `rejected`. `rejected` means the node refused it for about a minute: testnet can refuse a valid transaction for a few seconds, so it is posted again until then. A block can still be dropped while a request is `included`, so it can go back to `submitted`, and is posted again.
+States: `waiting` → `submitted` → `included` → `final`, or `replaced`, `expired` or `rejected`. `rejected` means the node refused every attempt for about a minute: testnet can refuse a valid transaction for a few seconds, so it is posted again until then. One that may have reached the network is followed until it is mined or expires, never rejected. A block can still be dropped while a request is `included`, so it can go back to `submitted`, and is posted again.
 
 Errors are `{"code": …}`: `UNKNOWN_REQUEST` (404), `ALREADY_ANSWERED` (409), `REQUEST_CLOSED` (410), `ANSWER_TOO_LARGE` (413), `WRONG_ANSWER`, `MALFORMED`, `TX_CHANGED`, `BAD_SIGNATURE` (400) and `CHAIN_UNAVAILABLE` (503).
 

@@ -112,7 +112,9 @@ def hash_of(signed: str) -> str:
 
 
 def unsigned(tx: str = "tx_1", ttl: int = 120) -> UnsignedTx:
-    return UnsignedTx(tx=tx, nonce=1, ttl=ttl, dry_run_gas=1, fee_estimate=1)
+    """Build ``tx_<nonce>``."""
+    nonce = int(tx.removeprefix("tx_"))
+    return UnsignedTx(tx=tx, nonce=nonce, ttl=ttl, dry_run_gas=1, fee_estimate=1)
 
 
 @pytest.fixture

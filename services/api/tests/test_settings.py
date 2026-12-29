@@ -38,7 +38,14 @@ def test_reads_the_environment_and_stays_on_testnet(node: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "url", ["http://demo.example", "http://192.168.1.5:8000", "ftp://localhost", "x"]
+    "url",
+    [
+        "http://demo.example",
+        "http://192.168.1.5:8000",
+        "ftp://localhost",
+        "x",
+        "https://",
+    ],
 )
 def test_wallet_links_need_https_except_on_this_machine(url: str) -> None:
     with pytest.raises(ValueError, match="PUBLIC_URL"):

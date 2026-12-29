@@ -21,8 +21,7 @@ check(#{unsigned := Unsigned, signed := Signed, signer := Signer, network_id := 
         {ok, InnerHash} = eblake2:blake2b(32, Inner),
         <<_:32/binary, S:256/little>> = Signature,
         true ?= S < ?ORDER,
-        true ?= ecu_eddsa:sign_verify_detached(Signature, <<NetworkID/binary, InnerHash/binary>>,
-                                               PubKey),
+        true ?= verifies(Signature, <<NetworkID/binary, InnerHash/binary>>, PubKey),
         {ok, Hash} = eblake2:blake2b(32, Bytes),
         {ok, #{valid => true, tx_hash => gmser_api_encoder:encode(tx_hash, Hash)}}
     else
@@ -35,6 +34,12 @@ check(#{unsigned := Unsigned, signed := Signed, signer := Signer, network_id := 
     end.
 
 refused(Reason) -> {ok, #{valid => false, reason => Reason}}.
+
+%% The library raises, rather than returning false, when R isn't a point on the curve.
+verifies(Signature, Message, PubKey) ->
+    try ecu_eddsa:sign_verify_detached(Signature, Message, PubKey)
+    catch error:xrecover_failed -> false
+    end.
 
 decode(Type, Encoded) -> gmser_api_encoder:safe_decode(Type, Encoded).
 

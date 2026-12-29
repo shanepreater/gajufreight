@@ -95,6 +95,7 @@ def test_a_tx_builder_that_is_down_is_a_503_and_the_wallet_can_retry(
     relay: Relay,
     tx_builder: FakeTxBuilder,
     monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     request = relay.open(ALICE, "book", unsigned)
     answer = {**request.envelope(), "payload": f"signed:{ALICE}:tx_1"}
@@ -109,6 +110,10 @@ def test_a_tx_builder_that_is_down_is_a_503_and_the_wallet_can_retry(
         503,
         {"code": "CHAIN_UNAVAILABLE"},
     )
+    # We can see which service failed and why, but never the wallet's link.
+    [logged] = [r.message for r in caplog.records if r.name == "gajufreight_api.main"]
+    assert "/signed/check: HTTP 0: secret-host refused" in logged
+    assert request.token not in logged
     assert client.post(f"/grids/{request.token}", json=answer).status_code == 200
 
 
