@@ -6,6 +6,8 @@ GajuFreight: Sophia contracts on Gajumaru, one per stage ([ADR 0004](docs/adr/00
 
 **No feature is built without a plan the user has explicitly approved.** Record every decision in the [decision log](docs/decision-log.md). The plan covers goal and acceptance criteria, the layers and interfaces touched, the PR split, tests, risks and what's out of scope (use `solutions-architect`; in Claude Code, use plan mode). Stop and re-approve if scope, interfaces or dependencies change. Small fixes and fully specified changes are exempt.
 
+**Sensitive areas always need a go-ahead,** even for a small fix: contracts, signing, keys, sessions and authorisation, CI, and AGENTS.md or skills. Unless an approved plan or the request itself covers the change, first tell the project owner in plain words what changes and why, the security effect and how it's tested, then wait.
+
 **Track all planned work as [GitHub issues](https://github.com/shanepreater/gajufreight/issues).** Search first and reuse or slice an existing issue; otherwise open one with a goal, acceptance criteria, dependencies, `area:` labels and a milestone or parent issue. PRs link their issue (`Closes #n`, or `Refs #n` for part of it). The repo is public: keep commercial plans, personal data and vulnerability details out of issues.
 
 ## Skills: load before working in an area
@@ -36,6 +38,8 @@ An interface change (contract events or errors → `chain-types` → services �
 7. **Don't build on unconfirmed features** ([HLD §7](docs/hld.md#7-open-questions)). Say so and stop.
 8. **Commits and PRs are attributed to the user only.** No agent co-author trailers or "generated with" footers.
 9. **Keep agent context lean** for speed and cost. AGENTS.md, CLAUDE.md and skills hold rules, not explanations: link to docs instead of copying them, never duplicate between files, and load only the skill and docs the task needs. Every added line must earn its place.
+10. **Agents never merge a PR, change repository settings or deploy** without the project owner's explicit go-ahead.
+11. **Never weaken a test, check or security control to get a pass.** Find the cause in the logs and fix that; retry only when the failure is the infrastructure's.
 
 ## Contract invariants
 
@@ -55,10 +59,17 @@ Every change keeps these, and tests cover them:
 
 ## Git workflow
 
-- Branch per change (`<type>/<kebab-desc>`); never commit to `main`. **Commit small and often, and push after every commit or two** so a lost laptop costs minutes. Open PRs as drafts early (CI skips drafts), and mark each ready for review as soon as its work is complete.
+- Branch per change (`<type>/<kebab-desc>`); never commit to `main`. **Commit small and often, and push after every commit or two** so a lost laptop costs minutes. Open PRs as drafts early (CI skips drafts), and mark each ready for review as soon as it passes the steps below.
 - Conventional Commits (`feat(contracts): …`), imperative mood, subject ≤ 72 chars, and the *why* in the body. Renames get their own commit. Each commit passes tests. Tests land with or before the code.
 - **At most 5 PRs open at once.** Stacking on another PR's branch is fine within that; open nothing new while 5 are open.
 - Small PRs to `main`; rebase on `main` before merging, and squash only noisy history. No force-pushing shared branches, rewriting `main`, `--no-verify`, secrets or new dependencies without a reason.
+
+### Before a PR is ready
+
+1. Run the checks that cover the change. In the PR, name anything not verified and why; never claim a check passed that didn't run.
+2. In a sensitive area, a fresh agent reviews the PR with `security-consultant`. Critical and high findings are fixed first.
+3. Last, on the final code, a fresh agent reviews the PR with `pragmatic-programmer` in PR mode.
+4. Each review is one PR comment with numbered findings, and every finding gets a reply: fixed (with the commit), declined (with the reason) or moved to an issue.
 
 ## Commands
 
