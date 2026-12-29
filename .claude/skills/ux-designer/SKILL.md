@@ -32,7 +32,7 @@ Write these to `docs/ux/<job>-journey.md` (job + journey + flow in one file) and
 
 ## Wireframe rules
 
-- Low-fi layout styled with the brand's Tailwind tokens and components (built CSS committed, no runtime dependencies), links between screens. Use the demo's fictional parties and route, so screens and demo tell one story.
+- Finished, approved designs, styled with the brand's Tailwind tokens and components (built CSS committed, no runtime dependencies), links between screens. Use the demo's fictional parties and route, so screens and demo tell one story.
 - **Two kinds of QR, never alike:** the *package label* (identifies; printed, static) and the *GRIDS signing QR* (authorises; per action). Different frame, heading and wording on every screen.
 - Every on-chain negotiation step (quote, counter, accept) shows its **fee** before signing, and what the other side will see.
 - Every value-moving or custody action goes through the **sign modal**: a plain-language summary, the GRIDS QR plus a copyable payload, and progress *waiting → seen (pending) → final*. Never show money as paid before *final*.
@@ -40,6 +40,7 @@ Write these to `docs/ux/<job>-journey.md` (job + journey + flow in one file) and
 - **Show only what this viewer may see** ([privacy standard](../../../docs/hld.md#68-privacy-standard)): other arbiters' votes only after you've voted; leg prices only to the forwarder and that carrier.
 - Amounts always carry the unit (木). Deadlines show a date *and* a block height. Addresses are shortened, with copy-full.
 - Every contract error has a screen state with a plain message and a next step (messages from `scripts/demo/lib/errors.js`).
+- **Every screen is translated** ([ADR 0024](../../../docs/adr/0024-languages.md)): leave room for text a third longer, let labels wrap, and put no words in images.
 - Field screens are **phone-first**: one-handed, large targets (44 px or more), camera scanning with manual entry, offline queue, and visible sync state.
 
 ## Fit-for-purpose review (each journey, before handing to ui-typescript)

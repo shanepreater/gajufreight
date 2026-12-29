@@ -2,7 +2,7 @@
 
 | | |
 | :--- | :--- |
-| **Status** | Accepted (2026-10-10, [decision log](../decision-log.md) #24): option C, Hetzner with Neon and our own OpenBao, all in Germany. Rough costs are in the [cost model](../cost-model.md); confirm object lock with Hetzner before real evidence is stored |
+| **Status** | Accepted (2026-10-10, [decision log](../decision-log.md) #24): option C, Hetzner with Neon and our own OpenBao, all in Germany. Hetzner's June 2026 price rise means the provider is compared again before `testnet` is built (decision log #47). Rough costs are in the [cost model](../cost-model.md); confirm object lock with Hetzner before real evidence is stored |
 | **Last reviewed** | 2026-10-09 |
 | **Related** | [HLD §8, §13](../hld.md#13-deployment) · [ADR 0012](0012-transaction-building-and-grids-relay.md) · [ADR 0013](0013-off-chain-data.md) · [Threat model](../threat-model.md) · [Decision log](../decision-log.md) #19, #20 · [infra skill](../../.claude/skills/infra/SKILL.md) |
 
@@ -81,7 +81,7 @@ Self-running Postgres (D) costs roughly three to five days to set up properly an
    - **Hosts** pull images by digest only, never by tag. Before starting one, they verify its signature and the signing identity (this repository, its release workflow and ref) with cosign, and refuse to run anything that fails.
    - CI never holds a credential for our hosts; Hetzner has no keyless login of the kind GitHub offers to the big clouds.
 8. **Hardening:** Debian stable with automatic security updates, SSH by key only from known addresses, everything else closed at the firewall, and containers running as non-root.
-9. **Environments:** `local` (Docker Compose, with the chain per ADR 0014), `testnet` and `mainnet`, each in its own Hetzner and Neon projects, with its own OpenBao.
+9. **Environments:** `local` (Docker Compose, with the chain per ADR 0014), `testnet` and `mainnet`, each in its own Hetzner and Neon projects, with its own OpenBao. **Amended 2026-12-29 ([decision log](../decision-log.md) #47):** a fourth, `demo`, runs the local stack on one small server when invited people need a link ([#202](https://github.com/shanepreater/gajufreight/issues/202)). It uses the public testnet node, holds only test money and fictional data, and drops the separate key server, locked evidence and backups, so it must never hold real users' data.
 10. **Scaling path,** in order, only when needed:
     - bigger VMs;
     - **more app VMs** behind a Hetzner load balancer (the API is stateless, and the indexer stays on the chain VM);
