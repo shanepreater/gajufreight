@@ -10,7 +10,7 @@
 <body>
   <div class="wf-bar" data-theme="dark" role="region" aria-label="Design review">
     <a href="index.html">← All screens</a><span>Demo step 6 of 9 · Shipment</span><a href="scan-session.html">Next: Port scan-in →</a>
-    <details><summary>Other states (20)</summary><span class="states"><a href="#awaiting">waiting to confirm</a><a href="#not-confirmed">not confirmed in time</a><a href="#cancelled">cancelled</a><a href="#in-transit">in transit</a><a href="#releasing">payment releasing</a><a href="#paid">paid out</a><a href="#held">delivery held</a><a href="#release-due">ready to release</a><a href="#stepped-back">forwarder stepped back</a><a href="#missing">pallet missing</a><a href="#charge-paid">extra charge paid</a><a href="#confirmers">who can confirm</a><a href="#loading">loading</a><a href="#offline">can't connect</a><a href="#forwarder">forwarder: in transit</a><a href="#update">forwarder: add an update</a><a href="#propose-charge">forwarder: propose a charge</a><a href="#f-charges">forwarder: charges</a><a href="#f-release-due">forwarder: release payment</a><a href="#customs">customs broker</a></span></details>
+    <details><summary>Other states (22)</summary><span class="states"><a href="#awaiting">waiting to confirm</a><a href="#not-confirmed">not confirmed in time</a><a href="#cancelled">cancelled</a><a href="#in-transit">in transit</a><a href="#releasing">payment releasing</a><a href="#paid">paid out</a><a href="#held">delivery held</a><a href="#release-due">ready to release</a><a href="#stepped-back">forwarder stepped back</a><a href="#missing">pallet missing</a><a href="#charge-paid">extra charge paid</a><a href="#raise-dispute">raise a dispute</a><a href="#confirmers">who can confirm</a><a href="#loading">loading</a><a href="#offline">can't connect</a><a href="#forwarder">forwarder: in transit</a><a href="#update">forwarder: add an update</a><a href="#propose-charge">forwarder: propose a charge</a><a href="#f-charges">forwarder: charges</a><a href="#f-raise-dispute">forwarder: raise a dispute</a><a href="#f-release-due">forwarder: release payment</a><a href="#customs">customs broker</a></span></details>
     <details><summary>Design notes</summary><p>One page for every party. Status, place and money come first, and paid + held always equals the price. Nothing counts as paid until it's final: until then it's shown as releasing, striped and labelled. The missing-pallet state belongs to GF-2026-0008, the exception shipment, and keeps round 4 items 1 and 2.</p><p>Actions change with the viewer: Tasman sees <em>Propose a charge</em>, the port sees <em>Scan in</em>, and carriers' prices are never shown to the shipper. The first demo has no disputes or refunds.</p><p>Two things the contract doesn't do by itself, so the screens ask someone to sign: an unconfirmed booking isn't refunded until a side cancels it, and a held delivery isn't paid until someone releases it.</p></details>
   </div>
   <div class="state" id="forwarder-view" role="group" aria-label="Forwarder">
@@ -50,6 +50,19 @@
           <li><span class="grow"><strong>Storage, 3 days at Maasvlakte II</strong><br><span class="badge final">Paid</span> Accepted 31 Oct</span><strong class="amount">120 木</strong></li>
           <li><span class="grow"><strong>Waiting, 4 hours at Tilburg</strong><br><span class="badge ">✕ Declined</span> Settle it with Aroha outside GajuFreight</span><strong class="amount">40 木</strong></li>
         </ul><p class="text-sm muted">Paid straight to you. They never change the price, the escrow or a dispute.</p></section>
+    </div></section>
+    <section class="state" id="f-raise-dispute" aria-label="Raise a dispute, forwarder"><div class="stack">
+    <a class="crumb" href="#forwarder"><span class="icon i-back" aria-hidden="true"></span> GF-2026-0012</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Something wrong?</h1></div><p class="muted">Try talking to Aroha first. A dispute is for when you can't agree.</p></div></div>
+    <div class="grid lg:grid-cols-[1.6fr_1fr] items-start"><section class="card"><h2>Raise a dispute</h2>
+        <dl class="facts">
+          <div><dt>What it does</dt><dd>Freezes the 1,500 木 still held. Scans can't be recorded and nothing is paid until it's settled</dd></div>
+          <div><dt>Who decides</dt><dd>2 of 3 verified arbiters, within 3 days <small>If they can't agree: 50% each</small></dd></div>
+          <div><dt>What stays paid</dt><dd>The 1,500 木 already paid never comes back</dd></div>
+          <div><dt>Their fee</dt><dd>30 木, taken from the 1,500 木 before it's split</dd></div>
+        </dl>
+      </section>
+      <aside class="card stack"><div><p class="m-0 text-sm muted font-semibold">Your deposit</p><p class="figure">30 木</p></div><p class="m-0">2% of what's still held. You get it back if the arbiters give you at least half. If not, it goes to Aroha.</p><button class="btn block" type="button">Message Aroha</button><a class="btn danger block" href="sign-action.html#dispute-forwarder">Raise a dispute</a></aside></div>
     </div></section>
     <section class="state" id="f-release-due" aria-label="Release the held payment"><div class="stack">
     <a class="crumb" href="my-shipments.html#forwarder"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
@@ -105,7 +118,7 @@
     <a class="crumb" href="my-shipments.html#forwarder"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
     <div class="page-head">
       <div><div class="row"><h1 class="text-2xl m-0">GF-2026-0012</h1><span class="badge ok">On track</span> <span class="badge custody">In transit</span></div><p class="muted">Homewares, 3 pallets · Aroha Home Goods to Lindqvist Retail BV</p></div>
-      <div class="row"><a class="btn" href="#update"><span class="icon i-pen" aria-hidden="true"></span> Add an update</a><a class="btn" href="#propose-charge"><span class="icon i-coin" aria-hidden="true"></span> Propose a charge</a></div>
+      <div class="row"><a class="btn" href="#update"><span class="icon i-pen" aria-hidden="true"></span> Add an update</a><a class="btn" href="#propose-charge"><span class="icon i-coin" aria-hidden="true"></span> Propose a charge</a><a class="btn" href="#f-raise-dispute">Something wrong?</a></div>
     </div>
     <section class="card" aria-label="Where it is now">
       <div class="row spread mb-4"><div><h2 class="m-0">At Rotterdam, cleared by customs</h2><p class="m-0 muted">Next: Brabant Road Haulage (your leg 2) delivers to Lindqvist DC, Tilburg on Tue 1 Dec</p></div><div class="sm:text-right"><strong>On time</strong><br><small>Deadline Sat 5 Dec, 09:00</small></div></div>
@@ -596,6 +609,19 @@
           <li><span class="grow"><strong>Waiting, 4 hours at Tilburg</strong><br><span class="badge ">✕ Declined</span> Settle it with Tasman outside GajuFreight</span><strong class="amount">40 木</strong></li>
         </ul><p class="text-sm muted">Paid straight to Tasman. They never change the price, the escrow or a dispute.</p></section>
     </div></section>
+    <section class="state" id="raise-dispute" aria-label="Raise a dispute"><div class="stack">
+    <a class="crumb" href="#in-transit"><span class="icon i-back" aria-hidden="true"></span> GF-2026-0012</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Something wrong?</h1></div><p class="muted">Try talking to Tasman first. A dispute is for when you can't agree.</p></div></div>
+    <div class="grid lg:grid-cols-[1.6fr_1fr] items-start"><section class="card"><h2>Raise a dispute</h2>
+        <dl class="facts">
+          <div><dt>What it does</dt><dd>Freezes the 1,500 木 still held. Scans can't be recorded and nothing is paid until it's settled</dd></div>
+          <div><dt>Who decides</dt><dd>2 of 3 verified arbiters, within 3 days <small>If they can't agree: 50% each</small></dd></div>
+          <div><dt>What stays paid</dt><dd>The 1,500 木 already paid never comes back</dd></div>
+          <div><dt>Their fee</dt><dd>30 木, taken from the 1,500 木 before it's split</dd></div>
+        </dl>
+      </section>
+      <aside class="card stack"><div><p class="m-0 text-sm muted font-semibold">Your deposit</p><p class="figure">30 木</p></div><p class="m-0">2% of what's still held. You get it back if the arbiters give you at least half. If not, it goes to Tasman.</p><button class="btn block" type="button">Message Tasman</button><a class="btn danger block" href="sign-action.html#dispute-moving">Raise a dispute</a></aside></div>
+    </div></section>
     <section class="state" id="confirmers" aria-label="Who can confirm this shipment"><div class="stack">
     <a class="crumb" href="#in-transit"><span class="icon i-back" aria-hidden="true"></span> GF-2026-0012</a>
     <div class="page-head"><div><div class="row"><h1 class="m-0">Who can confirm this shipment</h1></div><p class="muted">Their signatures release your money. You can add a company yourself; removing one needs Tasman to agree too.</p></div></div>
@@ -634,7 +660,7 @@
     <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
     <div class="page-head">
       <div><div class="row"><h1 class="text-2xl m-0">GF-2026-0012</h1><span class="badge ok">On track</span> <span class="badge custody">In transit</span></div><p class="muted">Homewares, 3 pallets · Aroha Home Goods to Lindqvist Retail BV</p></div>
-      <div class="row"><button class="btn" type="button" popovertarget="h-dispute">Something wrong?</button></div>
+      <div class="row"><a class="btn" href="#raise-dispute">Something wrong?</a></div>
     </div>
     <section class="card" aria-label="Where it is now">
       <div class="row spread mb-4"><div><h2 class="m-0">At Rotterdam, cleared by customs</h2><p class="m-0 muted">Next: Brabant Road Haulage delivers to Lindqvist DC, Tilburg on Tue 1 Dec</p></div><div class="sm:text-right"><strong>On time</strong><br><small>Deadline Sat 5 Dec, 09:00</small></div></div>
@@ -687,7 +713,6 @@
       </div>
     </div>
     <div class="help-pop" id="h-held" popover><h3>Who holds the money</h3><p>The 3,000 木 sits in this shipment's own contract on the Gajumaru chain. GajuFreight can't move it, and neither can Tasman.</p><p>It leaves only in the ways you both agreed: as each scan or delivery is confirmed, back to you after the deadline, or as the arbiters decide.</p><button class="btn" type="button" popovertarget="h-held" popovertargetaction="hide">Close</button></div>
-    <div class="help-pop" id="h-dispute" popover><h3>Something wrong?</h3><p>You can raise a dispute while money is still held. It freezes the unpaid 1,500 木 until 2 of 3 arbiters agree how to split it. What's already paid stays paid.</p><p>Raising one takes a 30 木 deposit (2% of what's unpaid), returned if you win at least half.</p><button class="btn" type="button" popovertarget="h-dispute" popovertargetaction="hide">Close</button></div>
     </div></section>
   </main>
   <footer class="app-foot">
