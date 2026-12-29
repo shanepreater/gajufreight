@@ -40,7 +40,7 @@ An interface change (contract events or errors → `chain-types` → services �
 7. **Don't build on unconfirmed features** ([HLD §7](docs/hld.md#7-open-questions)). Say so and stop.
 8. **Commits and PRs are attributed to the user only.** No agent co-author trailers or "generated with" footers.
 9. **Keep agent context lean** for speed and cost. AGENTS.md, CLAUDE.md and skills hold rules, not explanations: link to docs instead of copying them, never duplicate between files, and load only the skill and docs the task needs. Every added line must earn its place.
-10. **Agents never merge a PR, change repository settings, deploy to a shared environment or send a mainnet transaction** without the project owner's go-ahead for that specific action. The local stack and testnet test runs are fine. Only the PR Risk Index merges by itself, and only [low-risk docs](.github/pr-risk-instructions.yml): never word, split or pad a change to lower its score, and add the `needs-review` label if the project owner should see it.
+10. **Agents never merge a PR or switch on auto-merge, change repository settings, deploy to a shared environment or send a mainnet transaction** without the project owner's go-ahead for that specific action. The local stack and testnet test runs are fine. Only the PR Risk Index merges by itself, and only [low-risk docs](.github/pr-risk-instructions.yml): never word, split or pad a change to lower its score, and open the PR with the `needs-review` label if the project owner should see it.
 11. **Never weaken, skip or delete a test, check or security control to get a pass.** Find the cause and fix that; retry only when the failure is the infrastructure's. If the check itself is wrong, say so and get a go-ahead.
 
 ## Contract invariants
@@ -70,7 +70,7 @@ Every change keeps these, and tests cover them:
 
 1. Run the checks that cover the change. In the PR, name anything not verified and why; never claim a check passed that didn't run.
 2. In a sensitive area, a fresh agent reviews the PR with `security-consultant`. Critical and high findings are fixed first; only the project owner can decline, defer or downgrade one.
-3. Then a fresh agent reviews the PR with `pragmatic-programmer` in PR mode. Skip it for docs-only PRs. Repeat a review only if later commits change behaviour it covers.
+3. Then a fresh agent reviews the PR with `pragmatic-programmer` in PR mode. Skip it for PRs that only change files in `docs/`. Repeat a review only if later commits change behaviour it covers.
 4. Each review is one PR comment with numbered findings, and each gets a reply: fixed (with the commit), declined (with the reason) or moved to an issue. Take anyone else's comments to the project owner.
 
 ## Commands
