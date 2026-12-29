@@ -11,7 +11,7 @@
   <div class="wf-bar" data-theme="dark" role="region" aria-label="Design review">
     <a href="index.html">← All screens</a><span>Demo step 5 of 9 · Sign</span><a href="shipment-detail.html">Next: Shipment →</a>
     <details><summary>Other states (8)</summary><span class="states"><a href="#request">request</a><a href="#quote">quote</a><a href="#accept-quote">accept</a><a href="#book">book and fund</a><a href="#confirm-booking">confirm booking</a><a href="#scan-in">scan in</a><a href="#proof-of-delivery">deliver</a><a href="#progress">progress and errors</a></span></details>
-    <details><summary>Design notes</summary><p>One panel for every signature: who signs, the amount, what follows, then the wallet request. <strong>GajuDesk 0.9 shows only raw transaction data</strong>, so this page is where the person checks what they're agreeing to. Money counts as moved only at Final.</p><p>GRIDS doesn't tell us when someone turns a request down, so the panel offers <em>I turned it down</em>; otherwise it expires with the transaction, after about an hour.</p><p>Other actions using the same panel: <a href="#revise">revise</a> · <a href="#withdraw">withdraw</a> · <a href="#decline">decline</a> · <a href="#counter">counter</a> · <a href="#counter-0012">counter 0012</a> · <a href="#accept-0009">accept 0009</a> · <a href="#accept-nordhaven">accept nordhaven</a> · <a href="#fund-leg">fund leg</a> · <a href="#decline-booking">decline booking</a> · <a href="#cancel-booking">cancel booking</a> · <a href="#accept-leg">accept leg</a> · <a href="#counter-leg">counter leg</a> · <a href="#quote-leg">quote leg</a> · <a href="#dispute-shipper">dispute shipper</a> · <a href="#propose-charge">propose charge</a> · <a href="#accept-charge">accept charge</a> · <a href="#decline-charge">decline charge</a> · <a href="#flag-dispute">flag dispute</a> · <a href="#confirm-delivery">confirm delivery</a> · <a href="#scan-in-missing">scan in missing</a> · <a href="#proof-short">proof short</a> · <a href="#proof-held">proof held</a> · <a href="#vote">vote</a> · <a href="#refund">refund</a> · <a href="#propose-setting">propose setting</a> · <a href="#approve-setting">approve setting</a> · <a href="#accept-final">accept final</a> · <a href="#propose-add-admin">propose add admin</a> · <a href="#propose-remove-admin">propose remove admin</a></p></details>
+    <details><summary>Design notes</summary><p>One panel for every signature: who signs, the amount, what follows, then the wallet request. <strong>GajuDesk 0.9 shows only raw transaction data</strong>, so this page is where the person checks what they're agreeing to. Money counts as moved only at Final.</p><p>GRIDS doesn't tell us when someone turns a request down, so the panel offers <em>I turned it down</em>; otherwise it expires with the transaction, after about an hour.</p><p>Other actions using the same panel: <a href="#revise">revise</a> · <a href="#withdraw">withdraw</a> · <a href="#decline">decline</a> · <a href="#counter">counter</a> · <a href="#counter-0012">counter 0012</a> · <a href="#accept-0009">accept 0009</a> · <a href="#accept-nordhaven">accept nordhaven</a> · <a href="#fund-leg">fund leg</a> · <a href="#decline-booking">decline booking</a> · <a href="#cancel-booking">cancel booking</a> · <a href="#accept-leg">accept leg</a> · <a href="#counter-leg">counter leg</a> · <a href="#quote-leg">quote leg</a> · <a href="#dispute-held">dispute held</a> · <a href="#dispute-shipper">dispute shipper</a> · <a href="#propose-charge">propose charge</a> · <a href="#accept-charge">accept charge</a> · <a href="#decline-charge">decline charge</a> · <a href="#lapse">lapse</a> · <a href="#flag-dispute">flag dispute</a> · <a href="#confirm-delivery">confirm delivery</a> · <a href="#scan-in-missing">scan in missing</a> · <a href="#proof-short">proof short</a> · <a href="#proof-held">proof held</a> · <a href="#step-back">step back</a> · <a href="#release-held-0008">release held 0008</a> · <a href="#release-held">release held</a> · <a href="#fallback">fallback</a> · <a href="#vote">vote</a> · <a href="#refund-part">refund part</a> · <a href="#refund">refund</a> · <a href="#propose-setting">propose setting</a> · <a href="#approve-setting">approve setting</a> · <a href="#accept-final">accept final</a> · <a href="#propose-add-admin">propose add admin</a> · <a href="#propose-remove-admin">propose remove admin</a> · <a href="#customs">customs</a> · <a href="#add-update">add update</a> · <a href="#remove-confirmer">remove confirmer</a> · <a href="#add-confirmer">add confirmer</a></p></details>
   </div>
   <header class="app-head">
     <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
@@ -204,58 +204,98 @@
         <p class="irreversible">Tasman can accept these exact terms until the quote expires. Don't start until Tasman has funded the leg.</p>
         <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="leg-offer.html">Back to the leg</a></div>
       </section>
-      <section class="action stack" id="dispute-shipper" aria-labelledby="t-dispute-shipper">
-        <div><p class="m-0 text-sm muted">GF-2026-0008 · Signing as <strong class="text-ink">Aroha Home Goods (shipper)</strong></p><h1 id="t-dispute-shipper">Raise a dispute</h1></div>
+      <section class="action stack" id="dispute-held" aria-labelledby="t-dispute-held">
+        <div><p class="m-0 text-sm muted">GF-2026-0012 · Signing as <strong class="text-ink">Aroha Home Goods</strong></p><h1 id="t-dispute-held">Raise a dispute</h1></div>
+      <div class="card fill"><p class="m-0 muted font-semibold text-sm">Your deposit</p><p class="figure">30 木</p></div>
         <dl class="facts">
-          <div><dt>Reason</dt><dd>Raises Brabant's flag for Lindqvist: pallet GF8-P2 never arrived (see Rotterdam scan-in)</dd></div>
-          <div><dt>Deposit</dt><dd><strong>18 木</strong> (the arbiters' 2% fee on the unpaid 900 木). Back to you if the ruling gives you at least half; otherwise it goes to Tasman</dd></div>
+          <div><dt>In dispute</dt><dd>The 1,500 木 still held. The 1,500 木 already paid stays paid</dd></div>
+          <div><dt>You get it back</dt><dd>If the arbiters give you at least half. If not, it goes to Tasman</dd></div>
+          <div><dt>If they can't agree</dt><dd>50% each, after 3 days</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
         </dl>
-        <p class="irreversible">Freezes the unpaid 900 木 until 2 of 3 arbiters agree a split, or 50 / 50 after 3 days. The arbiters who vote share the 18 木 fee off the top, whichever way they vote. Milestones already paid aren't affected.</p>
-        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="dispute-panel.html">Follow the dispute</a></div>
+        <p class="irreversible">This freezes the 1,500 木 until the arbiters decide. They share a 30 木 fee from it before the split. You can't withdraw a dispute.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="shipment-detail.html#held">Back to the shipment</a></div>
+      </section>
+      <section class="action stack" id="dispute-shipper" aria-labelledby="t-dispute-shipper">
+        <div><p class="m-0 text-sm muted">GF-2026-0008 · Signing as <strong class="text-ink">Aroha Home Goods</strong></p><h1 id="t-dispute-shipper">Raise a dispute</h1></div>
+      <div class="card fill"><p class="m-0 muted font-semibold text-sm">Your deposit</p><p class="figure">18 木</p></div>
+        <dl class="facts">
+          <div><dt>In dispute</dt><dd>The 900 木 still held. The 2,100 木 already paid stays paid</dd></div>
+          <div><dt>Why</dt><dd>Pallet GF8-P2 never arrived, as Lindqvist reported</dd></div>
+          <div><dt>You get it back</dt><dd>If the arbiters give you at least half. If not, it goes to Tasman</dd></div>
+          <div><dt>If they can't agree</dt><dd>50% each, after 3 days</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
+        </dl>
+        <p class="irreversible">This freezes the 900 木 until the arbiters decide. They share an 18 木 fee from it before the split. You can't withdraw a dispute.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="dispute-panel.html#raised">Follow the dispute</a></div>
       </section>
       <section class="action stack" id="propose-charge" aria-labelledby="t-propose-charge">
-        <div><p class="m-0 text-sm muted">GF-2026-0008 · Signing as <strong class="text-ink">Tasman Freight Forwarding (forwarder)</strong></p><h1 id="t-propose-charge">Propose an extra charge</h1></div>
+        <div><p class="m-0 text-sm muted">GF-2026-0008 · Signing as <strong class="text-ink">Tasman Freight Forwarding</strong></p><h1 id="t-propose-charge">Propose an extra charge</h1></div>
+      <div class="card fill"><p class="m-0 muted font-semibold text-sm">You're asking for</p><p class="figure">120 木</p></div>
         <dl class="facts">
-          <div><dt>Charge</dt><dd><strong>120 木</strong> · demurrage: 3 days' port storage at Maasvlakte II · terminal invoice attached as evidence</dd></div>
-          <div><dt>Then</dt><dd>Aroha accepts and pays it straight to you, or declines it and you settle it outside the platform. No GajuFreight fee on extra charges</dd></div>
+          <div><dt>For</dt><dd>Port storage (demurrage), 3 days at Maasvlakte II</dd></div>
+          <div><dt>Proof</dt><dd>Terminal invoice · fingerprint <span class="mono">e19b…4c20</span></dd></div>
+          <div><dt>If Aroha pays</dt><dd>It comes straight to you, with no GajuFreight fee</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
         </dl>
-        <p class="irreversible">The charge, its kind and amount are public on-chain once proposed. You can propose up to 20 per shipment, even after delivery.</p>
-        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="shipment-detail.html#charges">Back to the shipment</a></div>
+        <p class="irreversible">The amount and type become public on-chain, and you can't change or withdraw them.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="shipment-detail.html#f-charges">See your charges</a></div>
       </section>
       <section class="action stack" id="accept-charge" aria-labelledby="t-accept-charge">
-        <div><p class="m-0 text-sm muted">GF-2026-0008 · Signing as <strong class="text-ink">Aroha Home Goods (shipper)</strong></p><h1 id="t-accept-charge">Accept and pay an extra charge</h1></div>
+        <div><p class="m-0 text-sm muted">GF-2026-0008 · Signing as <strong class="text-ink">Aroha Home Goods</strong></p><h1 id="t-accept-charge">Pay an extra charge</h1></div>
+      <div class="card fill"><p class="m-0 muted font-semibold text-sm">You pay</p><p class="figure">120 木</p></div>
         <dl class="facts">
-          <div><dt>Pays</dt><dd><strong>120 木</strong> straight to Tasman Freight Forwarding for 3 days' demurrage at Maasvlakte II, with no GajuFreight fee</dd></div>
-          <div><dt>Evidence</dt><dd>Terminal invoice, matching its on-chain fingerprint</dd></div>
+          <div><dt>For</dt><dd>Port storage (demurrage), 3 days at Maasvlakte II</dd></div>
+          <div><dt>Proof</dt><dd>Terminal invoice <span class="badge ok">Matches on-chain hash</span></dd></div>
+          <div><dt>Goes to</dt><dd>Tasman, straight away</dd></div>
+          <div><dt>The shipment</dt><dd>No change to its price, the escrow or any dispute</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
         </dl>
-        <p class="irreversible">This pays 120 木 to Tasman at once and can't be undone. It doesn't change the shipment price or any dispute. If you disagree, decline it instead: it's recorded and settled outside the platform.</p>
-        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="shipment-detail.html#charges">Back to the shipment</a></div>
+        <p class="irreversible">This can't be undone. If you disagree, decline it instead.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="shipment-detail.html#charge-paid">Back to the shipment</a></div>
       </section>
       <section class="action stack" id="decline-charge" aria-labelledby="t-decline-charge">
-        <div><p class="m-0 text-sm muted">GF-2026-0008 · Signing as <strong class="text-ink">Aroha Home Goods (shipper)</strong></p><h1 id="t-decline-charge">Decline an extra charge</h1></div>
+        <div><p class="m-0 text-sm muted">GF-2026-0008 · Signing as <strong class="text-ink">Aroha Home Goods</strong></p><h1 id="t-decline-charge">Decline an extra charge</h1></div>
         <dl class="facts">
-          <div><dt>Charge</dt><dd><strong>120 木</strong> · demurrage: 3 days at Maasvlakte II, proposed by Tasman Freight Forwarding</dd></div>
-          <div><dt>Money</dt><dd>None moves. Only the network fee</dd></div>
+          <div><dt>Charge</dt><dd>120 木 for port storage, 3 days at Maasvlakte II</dd></div>
+          <div><dt>Money</dt><dd>None moves</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
         </dl>
-        <p class="irreversible">The charge is recorded as declined for good and can't be accepted later; settle it with Tasman outside the platform. It doesn't change the shipment price or any dispute.</p>
-        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="shipment-detail.html#charges">Back to the shipment, showing it declined</a></div>
+        <p class="irreversible">It's recorded as declined for good. Settle it with Tasman outside GajuFreight.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="shipment-detail.html#missing">Back to the shipment</a></div>
+      </section>
+      <section class="action stack" id="lapse" aria-labelledby="t-lapse">
+        <div><p class="m-0 text-sm muted">GF-2026-0008 · Signing as <strong class="text-ink">Aroha Home Goods</strong></p><h1 id="t-lapse">Close the flag</h1></div>
+        <dl class="facts">
+          <div><dt>Why</dt><dd>Nobody raised a dispute by Mon 2 Nov, 16:20</dd></div>
+          <div><dt>Money</dt><dd>None moves</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
+        </dl>
+        <p class="irreversible">The delivery goes back to where it was, and the 900 木 can then be released to Tasman.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="dispute-panel.html#lapsed">Back to the shipment</a></div>
       </section>
       <section class="action stack" id="flag-dispute" aria-labelledby="t-flag-dispute">
-        <div><p class="m-0 text-sm muted">GF-2026-0008 · Signing as <strong class="text-ink">Brabant Road Haulage's final-mile agent (attestor), from Lindqvist's report. Lindqvist signs and pays nothing</strong></p><h1 id="t-flag-dispute">Flag a problem for the consignee</h1></div>
+        <div><p class="m-0 text-sm muted">GF-2026-0008 · Signing as <strong class="text-ink">Jaap Bakker, Brabant Road Haulage</strong></p><h1 id="t-flag-dispute">Flag a problem for Lindqvist</h1></div>
+      <div class="card fill"><p class="m-0 muted font-semibold text-sm">Frozen for up to 3 days</p><p class="figure">900 木</p></div>
         <dl class="facts">
-          <div><dt>Reason</dt><dd>Pallet GF8-P2 never arrived (see Rotterdam scan-in) · photos attached as evidence</dd></div>
-          <div><dt>Then</dt><dd>Aroha has 3 days to raise the dispute with the 18 木 deposit. If nobody does, the flag lapses and the shipment carries on</dd></div>
+          <div><dt>Problem</dt><dd>Pallet GF8-P2 never arrived</dd></div>
+          <div><dt>Evidence</dt><dd>Lindqvist's report and 2 photos · fingerprint <span class="mono">6ad1…c07e</span></dd></div>
+          <div><dt>Then</dt><dd>Aroha has until Mon 2 Nov, 16:20 to raise a dispute</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
         </dl>
-        <p class="irreversible">Pauses the shipment's payments: no milestone or delivery payment while it's flagged. Extra charges are separate and can still be accepted and paid. A shipment can be flagged only once.</p>
-        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="shipment-detail.html">Back to the shipment</a></div>
+        <p class="irreversible">No payment can leave this shipment while it's flagged. It can be flagged only once.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="proof-of-delivery.html">Back to your stops</a></div>
       </section>
       <section class="action stack" id="confirm-delivery" aria-labelledby="t-confirm-delivery">
-        <div><p class="m-0 text-sm muted">GF-2026-0008 · Signing as <strong class="text-ink">Lindqvist Retail BV (consignee)</strong></p><h1 id="t-confirm-delivery">Confirm delivery</h1></div>
+        <div><p class="m-0 text-sm muted">GF-2026-0012 · Signing as <strong class="text-ink">Lindqvist Retail BV</strong></p><h1 id="t-confirm-delivery">Confirm you have everything</h1></div>
+      <div class="card fill"><p class="m-0 muted font-semibold text-sm">Releases to Tasman</p><p class="figure">1,500 木</p></div>
         <dl class="facts">
-          <div><dt>Releases</dt><dd><strong>900 木</strong>, the remaining 30%, to Tasman Freight Forwarding (2,100 木 was paid at milestones)</dd></div>
+          <div><dt>You received</dt><dd>3 of 3 pallets at Lindqvist DC, Tilburg</dd></div>
+          <div><dt>You pay</dt><dd>Nothing except the network fee</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
         </dl>
-        <p class="irreversible">This releases the remaining 900 木. It can't be undone.</p>
-        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="shipment-detail.html">View the shipment</a></div>
+        <p class="irreversible">This says everything arrived, so nobody can dispute it afterwards. It can't be undone.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="receive-delivery.html#delivered">Back to your delivery</a></div>
       </section>
       <section class="action stack" id="scan-in-missing" aria-labelledby="t-scan-in-missing">
         <div><p class="m-0 text-sm muted">GF-2026-0008 · Signing as <strong class="text-ink">Tama Ngata, Maasvlakte Port Services</strong></p><h1 id="t-scan-in-missing">Record the scan-in at Rotterdam</h1></div>
@@ -319,22 +359,84 @@
         <p class="irreversible">This completes the shipment and releases the last 1,500 木 to Tasman. It can't be undone.</p>
         <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="shipment-detail.html#paid">View the shipment</a></div>
       </section>
-      <section class="action stack" id="vote" aria-labelledby="t-vote">
-        <div><p class="m-0 text-sm muted">Signing as <strong class="text-ink">Marine Surveyors Guild (arbiter)</strong></p><h1 id="t-vote">Sign vote: 67% to the carrier</h1></div>
+      <section class="action stack" id="step-back" aria-labelledby="t-step-back">
+        <div><p class="m-0 text-sm muted">GF-2026-0012 · Signing as <strong class="text-ink">Tasman Freight Forwarding</strong></p><h1 id="t-step-back">Step back from this job</h1></div>
+      <div class="card fill"><p class="m-0 muted font-semibold text-sm">Returns to Aroha</p><p class="figure">2,400 木</p></div>
         <dl class="facts">
-          <div><dt>Split of the unpaid 900 木</dt><dd>18 木 fee shared by the arbiters who voted · then 590.94 木 to Tasman · 291.06 木 to Aroha Home Goods</dd></div>
-          <div><dt>Your fee</dt><dd>9 木 if two of you vote, paid whichever way you vote</dd></div>
+          <div><dt>You keep</dt><dd>The 600 木 paid at Yantian</dd></div>
+          <div><dt>Your 30 木 stake</dt><dd>Already paid as GajuFreight's fee, so it isn't returned</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
         </dl>
-        <p class="irreversible">If this makes 2 matching votes, the split is paid immediately and can't be undone. Aroha raised the dispute and wins 33%, so its 18 木 deposit goes to Tasman.</p>
-        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="dispute-panel.html">Back to the dispute</a></div>
+        <p class="irreversible">This ends the shipment and you can't be paid any more for it. Agree with Aroha who collects the goods before you sign.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="shipment-detail.html#stepped-back">View the shipment</a></div>
+      </section>
+      <section class="action stack" id="release-held-0008" aria-labelledby="t-release-held-0008">
+        <div><p class="m-0 text-sm muted">GF-2026-0008 · Signing as <strong class="text-ink">Aroha Home Goods</strong></p><h1 id="t-release-held-0008">Release the last payment</h1></div>
+      <div class="card fill"><p class="m-0 muted font-semibold text-sm">Paid to Tasman</p><p class="figure">900 木</p></div>
+        <dl class="facts">
+          <div><dt>Why now</dt><dd>The flag ran out and the day to challenge is over</dd></div>
+          <div><dt>Closes</dt><dd>The shipment: 3,000 木 of 3,000 木 paid</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
+        </dl>
+        <p class="irreversible">This ends your chance to dispute the missing pallet. It can't be undone.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="dispute-panel.html#lapsed">Back to the shipment</a></div>
+      </section>
+      <section class="action stack" id="release-held" aria-labelledby="t-release-held">
+        <div><p class="m-0 text-sm muted">GF-2026-0012 · Signing as <strong class="text-ink">Tasman Freight Forwarding</strong></p><h1 id="t-release-held">Release the last payment</h1></div>
+      <div class="card fill"><p class="m-0 muted font-semibold text-sm">Paid to you</p><p class="figure">1,500 木</p></div>
+        <dl class="facts">
+          <div><dt>Why now</dt><dd>The day to challenge the delivery ended Wed 2 Dec, 10:42</dd></div>
+          <div><dt>Closes</dt><dd>The shipment: 3,000 木 of 3,000 木 paid</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
+        </dl>
+        <p class="irreversible">This can't be undone.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="shipment-detail.html#paid">View the shipment</a></div>
+      </section>
+      <section class="action stack" id="fallback" aria-labelledby="t-fallback">
+        <div><p class="m-0 text-sm muted">GF-2026-0008 · Signing as <strong class="text-ink">Aroha Home Goods</strong></p><h1 id="t-fallback">Apply the 50% split</h1></div>
+      <div class="card fill"><p class="m-0 muted font-semibold text-sm">Returns to you</p><p class="figure">459 木</p></div>
+        <dl class="facts">
+          <div><dt>Tasman gets</dt><dd>441 木</dd></div>
+          <div><dt>Arbiters get</dt><dd>18 木: 9 木 each for the two who voted</dd></div>
+          <div><dt>Adds up to</dt><dd>918 木: the 900 木 in dispute and your 18 木 deposit</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
+        </dl>
+        <p class="irreversible">This settles the dispute and closes the shipment. It can't be undone.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="dispute-panel.html#fallback-paid">See the outcome</a></div>
+      </section>
+      <section class="action stack" id="vote" aria-labelledby="t-vote">
+        <div><p class="m-0 text-sm muted">GF-2026-0008 · Signing as <strong class="text-ink">Marine Surveyors Guild</strong></p><h1 id="t-vote">Vote on the split</h1></div>
+      <div class="card fill"><p class="m-0 muted font-semibold text-sm">To Tasman</p><p class="figure">67%</p></div>
+        <dl class="facts">
+          <div><dt>If it matches another vote</dt><dd>590.94 木 to Tasman<br>291.06 木 to Aroha<br>18 木 shared by the arbiters who voted</dd></div>
+          <div><dt>Aroha's 18 木 deposit</dt><dd>Goes to Tasman, because Aroha would get less than half</dd></div>
+          <div><dt>Your fee</dt><dd>Your share of 18 木, whichever way you vote</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
+        </dl>
+        <p class="irreversible">If another arbiter has chosen 67%, the money is split at once and can't be undone. Until then you can change your vote.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="dispute-panel.html#voted">Back to the case</a></div>
+      </section>
+      <section class="action stack" id="refund-part" aria-labelledby="t-refund-part">
+        <div><p class="m-0 text-sm muted">GF-2026-0012 · Signing as <strong class="text-ink">Aroha Home Goods</strong></p><h1 id="t-refund-part">Take back what's held</h1></div>
+      <div class="card fill"><p class="m-0 muted font-semibold text-sm">Returns to you</p><p class="figure">1,500 木</p></div>
+        <dl class="facts">
+          <div><dt>Why now</dt><dd>The deadline passed on Sat 5 Dec, 09:00, without a delivery</dd></div>
+          <div><dt>Already paid</dt><dd>1,500 木 at Yantian and Rotterdam. It stays with Tasman</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
+        </dl>
+        <p class="irreversible">This closes the shipment. A late delivery can't reopen it.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="my-shipments.html">Back to my shipments</a></div>
       </section>
       <section class="action stack" id="refund" aria-labelledby="t-refund">
-        <div><p class="m-0 text-sm muted">GF-2026-0004 · Signing as <strong class="text-ink">Aroha Home Goods (shipper)</strong></p><h1 id="t-refund">Reclaim 1,500 木</h1></div>
+        <div><p class="m-0 text-sm muted">GF-2026-0004 · Signing as <strong class="text-ink">Aroha Home Goods</strong></p><h1 id="t-refund">Take back what's held</h1></div>
+      <div class="card fill"><p class="m-0 muted font-semibold text-sm">Returns to you</p><p class="figure">1,500 木</p></div>
         <dl class="facts">
-          <div><dt>Returns</dt><dd><strong>1,500 木</strong>, the unpaid remainder, to your account</dd></div>
+          <div><dt>Why now</dt><dd>The deadline passed on Wed 30 Sep, 09:00, without a delivery</dd></div>
+          <div><dt>Already paid</dt><dd>Nothing</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
         </dl>
-        <p class="irreversible">Closes the shipment. A late delivery can't reopen it.</p>
-        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="my-shipments.html">Back to my shipments</a></div>
+        <p class="irreversible">This closes the shipment. A late delivery can't reopen it, and Tasman won't be paid.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="refund.html#refunded">View the shipment</a></div>
       </section>
       <section class="action stack" id="propose-setting" aria-labelledby="t-propose-setting">
         <div><p class="m-0 text-sm muted">Signing as <strong class="text-ink">GajuFreight Admin (Operations)</strong></p><h1 id="t-propose-setting">Propose: counter limit 3 → 2</h1></div>
@@ -379,6 +481,52 @@
         </dl>
         <p class="irreversible">Counts as your approval; applies on the 2nd of 3, and only if at least 2 admins remain at that moment.</p>
         <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="admin-settings.html">Back to settings</a></div>
+      </section>
+      <section class="action stack" id="customs" aria-labelledby="t-customs">
+        <div><p class="m-0 text-sm muted">GF-2026-0012 · Signing as <strong class="text-ink">Delta Customs Brokers</strong></p><h1 id="t-customs">Record customs clearance</h1></div>
+        <dl class="facts">
+          <div><dt>Result</dt><dd>Cleared</dd></div>
+          <div><dt>Where and when</dt><dd>Rotterdam (NLRTM) · Mon 30 Nov, 11:15</dd></div>
+          <div><dt>Evidence</dt><dd>Clearance document · fingerprint <span class="mono">5ac3…1e08</span></dd></div>
+          <div><dt>Money</dt><dd>None moves</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
+        </dl>
+        <p class="irreversible">It goes on the shipment's permanent record and can't be edited.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="my-shipments.html#port">Back to today</a></div>
+      </section>
+      <section class="action stack" id="add-update" aria-labelledby="t-add-update">
+        <div><p class="m-0 text-sm muted">GF-2026-0012 · Signing as <strong class="text-ink">Tasman Freight Forwarding</strong></p><h1 id="t-add-update">Record an update</h1></div>
+        <dl class="facts">
+          <div><dt>What</dt><dd>Loaded on MV Kauri Star, voyage 042W</dd></div>
+          <div><dt>Where and when</dt><dd>Yantian (CNYTN) · Tue 3 Nov, 09:20</dd></div>
+          <div><dt>Evidence</dt><dd>1 photo, seal SL-512077 · fingerprint <span class="mono">91d0…37bc</span></dd></div>
+          <div><dt>Money</dt><dd>None moves</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
+        </dl>
+        <p class="irreversible">It goes on the shipment's permanent record and can't be edited.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="shipment-detail.html#forwarder">View the shipment</a></div>
+      </section>
+      <section class="action stack" id="remove-confirmer" aria-labelledby="t-remove-confirmer">
+        <div><p class="m-0 text-sm muted">GF-2026-0012 · Signing as <strong class="text-ink">Aroha Home Goods</strong></p><h1 id="t-remove-confirmer">Remove a company that can confirm</h1></div>
+        <dl class="facts">
+          <div><dt>Company</dt><dd>Brabant Road Haulage</dd></div>
+          <div><dt>Also needs</dt><dd>Tasman's approval. Nothing changes until both of you have signed</dd></div>
+          <div><dt>Money</dt><dd>None moves</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
+        </dl>
+        <p class="irreversible">Once removed, they can't confirm the delivery. Make sure someone else on the list can.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="shipment-detail.html#confirmers">Back to the list</a></div>
+      </section>
+      <section class="action stack" id="add-confirmer" aria-labelledby="t-add-confirmer">
+        <div><p class="m-0 text-sm muted">GF-2026-0012 · Signing as <strong class="text-ink">Aroha Home Goods</strong></p><h1 id="t-add-confirmer">Add a company that can confirm</h1></div>
+        <dl class="facts">
+          <div><dt>Company</dt><dd>Tilburg Freight Surveyors · <span class="badge ok">Verified</span></dd></div>
+          <div><dt>Account</dt><dd><span class="mono">ak_4Ts…8Hn</span></dd></div>
+          <div><dt>Money</dt><dd>None moves</dd></div>
+          <div><dt>Network fee</dt><dd>About 0.0002 木, paid to the network</dd></div>
+        </dl>
+        <p class="irreversible">Their signature will be able to release your payments on this shipment. Taking them off again needs Tasman to agree.</p>
+        <div class="row"><span class="text-sm muted">After signing:</span><a class="btn quiet" href="shipment-detail.html#confirmers">Back to the list</a></div>
       </section>
       <!-- Default (no anchor): book and fund. Keep it last so :target can hide it. -->
       <section class="action default stack" id="book" aria-labelledby="t-book">

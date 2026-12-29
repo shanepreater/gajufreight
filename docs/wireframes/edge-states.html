@@ -3,133 +3,159 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Edge states · GajuFreight wireframes</title>
+  <title>Messages and errors · GajuFreight design</title>
   <link rel="icon" href="../brand/logo/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="wireframes.built.css">
 </head>
 <body>
-  <div class="wf-bar"><a href="index.html">← All screens</a><span>Edge states · errors and recovery, for every party</span></div>
-  <header class="app-head"><a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span><span class="row"><span class="who">Any party</span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+  <div class="wf-bar" data-theme="dark" role="region" aria-label="Design review">
+    <a href="index.html">← All screens</a><span>Messages and errors</span>
+    
+    <details><summary>Design notes</summary><p>A reference sheet: the messages any screen can show, and what every contract refusal says. Each appears in place on the screen where it happens, not on a page of its own.</p><p>Each message answers three questions: what happened, did money move, what now. Wording for contract refusals should match the shared message map (<code>scripts/demo/lib/errors.js</code>); where this page is plainer, update the map when the UI is built. <code>BAD_KIND</code> isn't listed because no screen can cause it.</p><p>How a dropped transaction is sent again, and the order of waiting requests, are still open in issue #58.</p></details>
+  </div>
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html">My shipments</a><a href="request-quotes.html">Request quotes</a></nav>
+    <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
   <main class="stack">
-    <h1>When things go wrong</h1>
-    <p>Every failure says what happened in plain words, and gives one clear next step. Nothing is ever shown as paid or recorded until it's final.</p>
-
-    <div class="grid">
-      <div class="card" role="alert">
-        <strong>Not confirmed: resubmitting</strong> <span class="badge warn">Dropped</span>
-        <p>Your scan-in at Rotterdam was in a block that the network dropped. We're sending it again; you don't need to sign again.</p>
-        <ol class="steps"><li>Signed ✓</li><li aria-current="step">Resubmitting…</li><li>Final</li></ol>
-      </div>
-      <div class="card" role="alert">
-        <strong>Wrong network</strong>
-        <p>Your wallet is on <strong>mainnet</strong>, but this shipment is on <strong>testnet</strong>.</p>
-        <p>Switch networks in GajuDesk / GajuMobile, then try again.</p>
-      </div>
-      <div class="card" role="alert">
-        <strong>Not enough Gaju</strong>
-        <p>Funding needs <strong>3,000 木</strong> plus a small network fee. You have <strong>2,410 木</strong>.</p>
-        <div class="row"><button class="btn" type="button">Copy my address</button><a class="btn" href="https://faucet.testnet.gajumaru.io">Testnet faucet</a></div>
-      </div>
-      <div class="card" role="status">
-        <strong>Waiting for Tasman to confirm</strong> <span class="badge pending">Unconfirmed</span>
-        <p>Your 3,000 木 is locked in GF-2026-0012, but nothing moves until Tasman confirms the booking. It has until <strong>31 Oct, 10:08</strong> (block 1,205,363).</p>
-        <p>Changed your mind, or heard nothing? Cancel for a full refund: no fee is charged.</p>
-        <div class="row"><a class="btn" href="sign-action.html#cancel-booking">Cancel and get 3,000 木 back</a></div>
-      </div>
-      <div class="card" role="alert">
-        <strong>Can't reach your wallet</strong>
-        <p>Nothing was signed. Open GajuDesk / GajuMobile and try again, or copy the request into your wallet.</p>
-        <button class="btn" type="button">Copy request</button>
-      </div>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">When something goes wrong</h1></div><p class="muted">Each message says what happened, whether money moved, and what to do next.</p></div></div>
+    <h2>Your wallet and the network</h2>
+    <div class="grid items-start">
+      <section class="card stack" id="dropped" role="group" aria-labelledby="dropped-t"><div class="row flex-nowrap items-start"><span class="tile warn"><span class="icon i-clock" aria-hidden="true"></span></span><div><h3 class="mt-0" id="dropped-t">We're sending your scan-in again</h3><p class="m-0">The network dropped it before it was final, so nothing was recorded and no money moved. If it can't go through as signed, we'll ask you to sign again.</p></div></div><div class="row"><a class="btn" href="sign-action.html#scan-in">View the request</a></div></section>
+      <section class="card stack" id="wrong-network" role="group" aria-labelledby="wrong-network-t"><div class="row flex-nowrap items-start"><span class="tile warn"><span class="icon i-alert" aria-hidden="true"></span></span><div><h3 class="mt-0" id="wrong-network-t">Your wallet is on mainnet</h3><p class="m-0">This shipment is on testnet. Switch your wallet to testnet, then try again.</p></div></div><div class="row"><button class="btn primary" type="button">Try again</button></div></section>
+      <section class="card stack" id="no-wallet" role="group" aria-labelledby="no-wallet-t"><div class="row flex-nowrap items-start"><span class="tile error"><span class="icon i-offline" aria-hidden="true"></span></span><div><h3 class="mt-0" id="no-wallet-t">We couldn't reach your wallet</h3><p class="m-0">Nothing was signed. Open GajuDesk and try again, or copy the request into it.</p></div></div><div class="row"><button class="btn primary" type="button">Try again</button><button class="btn" type="button"><span class="icon i-copy" aria-hidden="true"></span> Copy request</button></div></section>
+      <section class="card stack" id="low-balance" role="group" aria-labelledby="low-balance-t"><div class="row flex-nowrap items-start"><span class="tile warn"><span class="icon i-coin" aria-hidden="true"></span></span><div><h3 class="mt-0" id="low-balance-t">You need 590 木 more</h3><p class="m-0">Booking locks 3,000 木 plus a small network fee. You have 2,410 木.</p></div></div><div class="row"><a class="btn primary" href="https://faucet.testnet.gajumaru.io">Get test 木</a><button class="btn" type="button"><span class="icon i-copy" aria-hidden="true"></span> Copy my address</button></div></section>
+      <section class="card stack" id="another-request" role="group" aria-labelledby="another-request-t"><div class="row flex-nowrap items-start"><span class="tile info"><span class="icon i-pen" aria-hidden="true"></span></span><div><h3 class="mt-0" id="another-request-t">Finish your other request first</h3><p class="m-0">You have a request waiting in your wallet. Sign it or let it expire, then we'll send this one.</p></div></div><div class="row"><a class="btn primary" href="sign-action.html">Open the other request</a></div></section>
+      <section class="card stack" id="generic" role="group" aria-labelledby="generic-t"><div class="row flex-nowrap items-start"><span class="tile error"><span class="icon i-alert" aria-hidden="true"></span></span><div><h3 class="mt-0" id="generic-t">Something went wrong</h3><p class="m-0">Nothing was signed and no money moved. Try again, or quote <span class="mono">SR-7F3A-21C9</span> if you contact us.</p></div></div><div class="row"><button class="btn primary" type="button">Try again</button><a class="btn" href="feedback.html">Tell us</a></div></section>
     </div>
-
-    <h2>Sign-in, delivery and feedback</h2>
-    <div class="grid">
-      <div class="card" role="alert">
-        <strong>Shift ended: sign in again</strong> <span class="badge warn">Signed out</span>
-        <p>Your 12-hour sign-in on this phone has ended. Scans you queued are kept and send after you sign in.</p>
-        <a class="btn primary" href="connect-wallet.html">Sign in with wallet</a>
-      </div>
-      <div class="card" role="alert">
-        <strong>Removed from Brabant Road Haulage</strong>
-        <p>Your company's owner removed you, so you've been signed out. Ask them if this is a mistake.</p>
-      </div>
-      <div class="card" role="alert">
-        <strong>Code doesn't match</strong> <span class="badge error">2 tries left</span>
-        <p>Check the 6 digits with the receiver. After 5 wrong tries, entry locks for this delivery.</p>
-        <a class="btn" href="proof-of-delivery.html#code">Deliver without a code</a>
-      </div>
-      <div class="card" role="alert">
-        <strong>You can't confirm this delivery</strong>
-        <p>Your company isn't an attestor on GF-2026-0008, because you joined after it was booked. A colleague listed on it can sign, or ask the forwarder to have the shipper add you.</p>
-      </div>
-      <div class="card" role="alert">
-        <strong>Unverified company</strong> <span class="badge warn">Unverified</span>
-        <p>Harbourline Forwarding hasn't been checked by GajuFreight yet. You can still invite them; they'll show as Unverified until they are.</p>
-      </div>
-      <div class="card" role="alert">
-        <strong>Feedback not sent</strong>
-        <p>It's saved on this device and sends when you're back online. Support ref <code>SR-7F3A-21C9</code>.</p>
-        <a class="btn" href="feedback.html#failed">See your message</a>
-      </div>
+    <h2>Signing in</h2>
+    <div class="grid items-start">
+      <section class="card stack" id="signed-out" role="group" aria-labelledby="signed-out-t"><div class="row flex-nowrap items-start"><span class="tile info"><span class="icon i-lock" aria-hidden="true"></span></span><div><h3 class="mt-0" id="signed-out-t">Your shift has ended</h3><p class="m-0">Sign in again to carry on. Any scans saved on this phone are kept.</p></div></div><div class="row"><a class="btn primary" href="connect-wallet.html">Sign in</a></div></section>
+      <section class="card stack" id="removed" role="group" aria-labelledby="removed-t"><div class="row flex-nowrap items-start"><span class="tile error"><span class="icon i-cross" aria-hidden="true"></span></span><div><h3 class="mt-0" id="removed-t">You've been removed from Brabant Road Haulage</h3><p class="m-0">You're signed out and can't act for them any more. If that's a mistake, ask your company's owner.</p></div></div></section>
+      <section class="card stack" id="no-company" role="group" aria-labelledby="no-company-t"><div class="row flex-nowrap items-start"><span class="tile info"><span class="icon i-door" aria-hidden="true"></span></span><div><h3 class="mt-0" id="no-company-t">This account isn't part of a company yet</h3><p class="m-0">Set up your company, or ask a colleague for an invite link.</p></div></div><div class="row"><a class="btn primary" href="join.html">Set up a company</a></div></section>
+      <section class="card stack" id="no-page" role="group" aria-labelledby="no-page-t"><div class="row flex-nowrap items-start"><span class="tile warn"><span class="icon i-alert" aria-hidden="true"></span></span><div><h3 class="mt-0" id="no-page-t">We can't find that page</h3><p class="m-0">The link may be old, or it may be for a shipment you're not part of.</p></div></div><div class="row"><a class="btn primary" href="my-shipments.html">Go to My shipments</a></div></section>
     </div>
-
-    <h2>Contract rejections</h2>
-    <p class="muted">Messages come from one shared map (<code>scripts/demo/lib/errors.js</code>), so the demo and the UI say the same thing.</p>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th scope="col">Code</th><th scope="col">What the user sees</th><th scope="col">Where</th><th scope="col">Next step</th></tr></thead>
+    <h2>On a shipment</h2>
+    <div class="grid items-start">
+      <section class="card stack" id="changed" role="group" aria-labelledby="changed-t"><div class="row flex-nowrap items-start"><span class="tile info"><span class="icon i-clock" aria-hidden="true"></span></span><div><h3 class="mt-0" id="changed-t">This shipment has moved on</h3><p class="m-0">Someone else acted first, so that isn't possible any more. Here's how it stands now.</p></div></div><div class="row"><a class="btn primary" href="shipment-detail.html">View the shipment</a></div></section>
+      <section class="card stack" id="cant-confirm" role="group" aria-labelledby="cant-confirm-t"><div class="row flex-nowrap items-start"><span class="tile warn"><span class="icon i-lock" aria-hidden="true"></span></span><div><h3 class="mt-0" id="cant-confirm-t">You can't confirm this delivery</h3><p class="m-0">You joined after it was booked, so you're not on its list. A colleague who is can sign, or the shipper can add you.</p></div></div><div class="row"><button class="btn primary" type="button">Ask the shipper to add me</button></div></section>
+      <section class="card stack" id="unverified" role="group" aria-labelledby="unverified-t"><div class="row flex-nowrap items-start"><span class="tile warn"><span class="icon i-shield" aria-hidden="true"></span></span><div><h3 class="mt-0" id="unverified-t">Harbourline Forwarding isn't verified</h3><p class="m-0">GajuFreight hasn't checked this company yet. You can still invite them, and they'll show as Unverified.</p></div></div><div class="row"><button class="btn" type="button">Invite anyway</button></div></section>
+      <section class="card stack" id="upload" role="group" aria-labelledby="upload-t"><div class="row flex-nowrap items-start"><span class="tile error"><span class="icon i-camera" aria-hidden="true"></span></span><div><h3 class="mt-0" id="upload-t">Your photo didn't upload</h3><p class="m-0">It's saved on this phone, and we'll try again. You can sign once it has uploaded.</p></div></div><div class="row"><button class="btn primary" type="button">Try again</button></div></section>
+      <section class="card stack" id="evidence" role="group" aria-labelledby="evidence-t"><div class="row flex-nowrap items-start"><span class="tile error"><span class="icon i-alert" aria-hidden="true"></span></span><div><h3 class="mt-0" id="evidence-t">This file doesn't match its fingerprint</h3><p class="m-0">It has changed since it was signed for. Don't rely on it; ask whoever sent it for the original.</p></div></div><div class="row"><button class="btn" type="button">Report it</button></div></section>
+    </div>
+    <h2>When the contract says no</h2>
+    <p class="muted">Most of these can't be reached, because the screen doesn't offer the action. If one is, the person sees the first column.</p>
+    <details class="card mt-4"><summary class="py-2.5 font-bold cursor-pointer">Agree a price (21)</summary>
+      <div class="table-wrap"><table class="table-rows">
+        <thead><tr><th scope="col">What they see</th><th scope="col">Where</th><th scope="col">What the screen does</th><th scope="col">Contract code</th></tr></thead>
         <tbody>
-          <tr><td class="mono">UNAUTHORIZED</td><td>This account has no role in this shipment that allows the action</td><td>Scan, confirm, dispute</td><td>Shown before the action where possible; contact the shipper</td></tr>
-          <tr><td class="mono">ONLY_SHIPPER</td><td>Only the shipper can do this</td><td>Fund, refund</td><td>Read-only view</td></tr>
-          <tr><td class="mono">ONLY_ARBITER</td><td>Only a member of the arbiter panel can vote</td><td>Dispute</td><td>Read-only dispute view</td></tr>
-          <tr><td class="mono">BAD_STATE</td><td>That isn't possible at this stage of the shipment</td><td>Any</td><td>Refresh; show the current status and the receipt</td></tr>
-          <tr><td class="mono">BAD_AMOUNT</td><td>The shipment amount must be greater than zero</td><td>Book</td><td>Agreed terms can't be zero; re-quote</td></tr>
-          <tr><td class="mono">INSUFFICIENT_BALANCE</td><td>Your account balance is too low</td><td>Fund, book</td><td>Show balance and top-up (testnet faucet)</td></tr>
-          <tr><td class="mono">NOT_AGREED</td><td>A shipment can only be created from an agreed quote, on exactly the agreed terms</td><td>Book</td><td>Terms are pre-filled from the quote; re-open it</td></tr>
-          <tr><td class="mono">BAD_SCHEDULE</td><td>Milestones must each be 1–100%, at different places, and total at most 100%</td><td>Quote</td><td>Highlight the schedule</td></tr>
-          <tr><td class="mono">NOT_INVITED</td><td>Only the requester and the invited party can act on this quote thread</td><td>Quote</td><td>Read-only view</td></tr>
-          <tr><td class="mono">ONLY_REQUESTER</td><td>Only whoever asked for the quotes can counter, accept or withdraw</td><td>Quote</td><td>No Accept, Counter or Withdraw for forwarders</td></tr>
-          <tr><td class="mono">NOT_YOUR_TURN</td><td>The other side has to respond first</td><td>Quote</td><td>"Waiting for Tasman"; Accept and Counter return with the revised quote</td></tr>
-          <tr><td class="mono">BAD_PRICE</td><td>A counter-offer needs a price greater than zero</td><td>Quote</td><td>Inline on the target price field</td></tr>
-          <tr><td class="mono">BAD_CONSIGNMENT</td><td>Describe the consignment with 1 to 20 unit lines, each with a count, size and weight, give the origin and destination as UN/LOCODEs such as NLRTM, and choose an Incoterm</td><td>Quote</td><td>Inline on the unit lines, place codes or Incoterm picker, whichever is wrong</td></tr>
-          <tr><td class="mono">LATE_DEADLINE</td><td>The quoted delivery deadline is later than the requester asked for</td><td>Quote</td><td>Inline on the deadline field, with the latest allowed date</td></tr>
-          <tr><td class="mono">THREAD_CLOSED</td><td>This forwarder has declined the request</td><td>Quote</td><td>"Declined" on the thread, with the reason; nothing to act on</td></tr>
-          <tr><td class="mono">NO_OFFER</td><td>There's no offer on this thread to accept yet</td><td>Quote</td><td>Accept is disabled until an offer arrives</td></tr>
-          <tr><td class="mono">TERMS_CHANGED</td><td>The offer changed since you saw it</td><td>Quote</td><td>Show old and new terms side by side</td></tr>
-          <tr><td class="mono">OFFER_EXPIRED</td><td>This offer is no longer valid</td><td>Quote</td><td>Ask for a new quote</td></tr>
-          <tr><td class="mono">MANIFEST_MISMATCH</td><td>The package list on this device doesn't match the booked manifest</td><td>Scan</td><td>Refresh before scanning</td></tr>
-          <tr><td class="mono">WRONG_AMOUNT</td><td>Escrow must be funded with exactly the agreed amount, and a booking confirmed with exactly the bond</td><td>Fund, confirm</td><td>The amount is filled in from the agreement; re-open it</td></tr>
-          <tr><td class="mono">ONLY_PAYEE</td><td>Only the company being paid can confirm the booking or release the shipment back to the payer</td><td>Confirm, step back</td><td>Read-only view</td></tr>
-          <tr><td class="mono">CONFIRM_EXPIRED</td><td>The time to confirm this booking has passed; the shipper can cancel it for a full refund</td><td>Confirm</td><td>Ask the shipper to book again from a new agreement</td></tr>
-          <tr><td class="mono">ONLY_VERIFIER</td><td>Only GajuFreight's verifier can record or revoke a business verification</td><td>Admin: verification</td><td>Sign with the verifier wallet the admins set</td></tr>
-          <tr><td class="mono">BAD_EXPIRY</td><td>A verification must last until a block after this one</td><td>Admin: verification</td><td>The app sets the expiry; refresh and verify again</td></tr>
-          <tr><td class="mono">NOT_VERIFIED</td><td>That address has no verification to revoke</td><td>Admin: verification</td><td>Refresh the company's record</td></tr>
-          <tr><td class="mono">UNVERIFIED_ARBITER</td><td>Every arbiter on a panel must be a business GajuFreight has verified as an arbiter</td><td>Request quotes, quote</td><td>Pick from the verified arbiters list</td></tr>
-          <tr><td class="mono">BAD_REPLACEMENT</td><td>A quote can replace one arbiter: name one on the panel and a new one not already on it</td><td>Quote</td><td>Inline on the replacement picker</td></tr>
-          <tr><td class="mono">NOT_PAYABLE_PARTY</td><td>One of the parties or arbiters can't receive payments, so the shipment can't be booked</td><td>Book</td><td>Ask that party to check its account; pick another arbiter</td></tr>
-          <tr><td class="mono">BAD_ROLES</td><td>Name at least one role, each once</td><td>Admin: verification</td><td>Inline on the roles picker</td></tr>
-          <tr><td class="mono">ALREADY_FLAGGED</td><td>This shipment has already been flagged once; the shipper or forwarder can still raise a dispute directly (only the shipper once a delivery is held)</td><td>Flag dispute</td><td>Ask the shipper to raise it; after delivery only the shipper can</td></tr>
-          <tr><td class="mono">NOTHING_DISPUTED</td><td>Everything has already been paid out, so there's nothing left to dispute</td><td>Dispute</td><td>Settle it outside the platform</td></tr>
-          <tr><td class="mono">DEPOSIT_EXPIRED</td><td>The time to raise this flagged dispute has passed; it can now lapse</td><td>Dispute</td><td>Lapse the flag first (anyone can sign it). The shipment returns to where it was; then raise a dispute directly if that status allows it (only the shipper once a delivery is held)</td></tr>
-          <tr><td class="mono">DEPOSIT_WINDOW_OPEN</td><td>The shipper or forwarder can still raise this flagged dispute</td><td>Lapse</td><td>Wait for the window to end</td></tr>
-          <tr><td class="mono">TOO_MANY_CHARGES</td><td>This shipment already has the most extra charges allowed (20)</td><td>Propose charge</td><td>Settle further charges outside the platform</td></tr>
-          <tr><td class="mono">NO_CHARGE</td><td>There's no extra charge with that number on this shipment</td><td>Charges</td><td>Refresh the charges list</td></tr>
-          <tr><td class="mono">CHARGE_CLOSED</td><td>That extra charge has already been accepted or declined</td><td>Charges</td><td>Show its outcome</td></tr>
-          <tr><td class="mono">NOT_EXPIRED</td><td>The delivery deadline hasn't passed yet</td><td>Refund</td><td>The button is disabled until the deadline, with its date</td></tr>
-          <tr><td class="mono">ARBITRATION_OPEN</td><td>The panel still has time to rule</td><td>Fallback</td><td>Show the countdown</td></tr>
-          <tr><td class="mono">BAD_SPLIT</td><td>The split must be between 0% and 100%</td><td>Vote; Request quotes</td><td>Vote: the slider prevents it. Request: the fallback picker offers only 0–100%</td></tr>
-          <tr><td class="mono">CONFLICTED_ARBITER</td><td>An arbiter can't also be the shipper, carrier or consignee</td><td>Request quotes; Book</td><td>Request: you can't add yourself to the panel, inline on the picker. Book: the winning forwarder or the consignee is on your panel; withdraw and request again with another arbiter (forwarders see the panel first, so they'd normally decline)</td></tr>
-          <tr><td class="mono">BAD_QUORUM</td><td>The panel needs distinct arbiters, no more than the platform allows, and a quorum between 1 and its size</td><td>Request quotes; Book</td><td>Request: inline on the panel and quorum pickers. Book: nothing to edit; it means the Admin team lowered the panel cap after you requested, so withdraw and request again with a smaller panel</td></tr>
-          <tr><td class="mono">BAD_DEADLINE</td><td>The delivery deadline must be in the future, and the arbitration and challenge windows longer than 0 blocks</td><td>Request quotes; Quote; Book</td><td>Request: the window pickers don't offer 0. Quote: the date picker blocks past dates. Book: nothing to edit; the quoted deadline has passed, so ask the forwarder to re-quote</td></tr>
-          <tr><td class="mono">BAD_MANIFEST</td><td>A manifest needs at least one package with unique, well-formed IDs</td><td>Book</td><td>Highlight duplicate or malformed rows</td></tr>
-          <tr><td class="mono">BAD_LABEL</td><td>Not a GajuFreight package label</td><td>Scan</td><td>Try again or type the ID</td></tr>
-          <tr><td class="mono">BAD_KIND</td><td>Delivery is confirmed separately, not as a scan</td><td>(not reachable from the UI)</td><td>—</td></tr>
+          <tr><td data-label="What they see"><div><strong>Milestones must each be 1–100%, at different places, and total at most 100%</strong></div></td><td data-label="Where"><div>Quote</div></td><td data-label="What the screen does"><div>Highlight the schedule</div></td><td data-label="Contract code"><div><span class="mono">BAD_SCHEDULE</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>Only the requester and the invited party can act on this quote thread</strong></div></td><td data-label="Where"><div>Quote</div></td><td data-label="What the screen does"><div>Read-only view</div></td><td data-label="Contract code"><div><span class="mono">NOT_INVITED</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>Only whoever asked for the quotes can counter, accept or withdraw</strong></div></td><td data-label="Where"><div>Quote</div></td><td data-label="What the screen does"><div>No Accept, Counter or Withdraw for forwarders</div></td><td data-label="Contract code"><div><span class="mono">ONLY_REQUESTER</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>The other side has to respond first</strong></div></td><td data-label="Where"><div>Quote</div></td><td data-label="What the screen does"><div>"Waiting for Tasman"; Accept and Counter return with the revised quote</div></td><td data-label="Contract code"><div><span class="mono">NOT_YOUR_TURN</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>A counter-offer needs a price greater than zero</strong></div></td><td data-label="Where"><div>Quote</div></td><td data-label="What the screen does"><div>Inline on the target price field</div></td><td data-label="Contract code"><div><span class="mono">BAD_PRICE</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>Describe the consignment with 1 to 20 unit lines, each with a count, size and weight, give the origin and destination as UN/LOCODEs such as NLRTM, and choose an Incoterm</strong></div></td><td data-label="Where"><div>Quote</div></td><td data-label="What the screen does"><div>Inline on the unit lines, place codes or Incoterm picker, whichever is wrong</div></td><td data-label="Contract code"><div><span class="mono">BAD_CONSIGNMENT</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>The quoted delivery deadline is later than the requester asked for</strong></div></td><td data-label="Where"><div>Quote</div></td><td data-label="What the screen does"><div>Inline on the deadline field, with the latest allowed date</div></td><td data-label="Contract code"><div><span class="mono">LATE_DEADLINE</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>This forwarder has declined the request</strong></div></td><td data-label="Where"><div>Quote</div></td><td data-label="What the screen does"><div>"Declined" on the thread, with the reason; nothing to act on</div></td><td data-label="Contract code"><div><span class="mono">THREAD_CLOSED</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>There's no offer on this thread to accept yet</strong></div></td><td data-label="Where"><div>Quote</div></td><td data-label="What the screen does"><div>Accept is disabled until an offer arrives</div></td><td data-label="Contract code"><div><span class="mono">NO_OFFER</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>The offer changed since you saw it</strong></div></td><td data-label="Where"><div>Quote</div></td><td data-label="What the screen does"><div>Show old and new terms side by side</div></td><td data-label="Contract code"><div><span class="mono">TERMS_CHANGED</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>This offer is no longer valid</strong></div></td><td data-label="Where"><div>Quote</div></td><td data-label="What the screen does"><div>Ask for a new quote</div></td><td data-label="Contract code"><div><span class="mono">OFFER_EXPIRED</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>Every arbiter on a panel must be a business GajuFreight has verified as an arbiter</strong></div></td><td data-label="Where"><div>Request quotes, quote</div></td><td data-label="What the screen does"><div>Pick from the verified arbiters list</div></td><td data-label="Contract code"><div><span class="mono">UNVERIFIED_ARBITER</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>A quote can replace one arbiter: name one on the panel and a new one not already on it</strong></div></td><td data-label="Where"><div>Quote</div></td><td data-label="What the screen does"><div>Inline on the replacement picker</div></td><td data-label="Contract code"><div><span class="mono">BAD_REPLACEMENT</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>The split must be between 0% and 100%</strong></div></td><td data-label="Where"><div>Vote; Request quotes</div></td><td data-label="What the screen does"><div>Vote: the slider prevents it. Request: the fallback picker offers only 0–100%</div></td><td data-label="Contract code"><div><span class="mono">BAD_SPLIT</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>An arbiter can't also be the shipper, carrier or consignee</strong></div></td><td data-label="Where"><div>Request quotes; Book</div></td><td data-label="What the screen does"><div>Request: you can't add yourself to the panel, inline on the picker. Book: the winning forwarder or the consignee is on your panel; withdraw and request again with another arbiter (forwarders see the panel first, so they'd normally decline)</div></td><td data-label="Contract code"><div><span class="mono">CONFLICTED_ARBITER</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>The panel needs distinct arbiters, no more than the platform allows, and a quorum between 1 and its size</strong></div></td><td data-label="Where"><div>Request quotes; Book</div></td><td data-label="What the screen does"><div>Request: inline on the panel and quorum pickers. Book: nothing to edit; it means the Admin team lowered the panel cap after you requested, so withdraw and request again with a smaller panel</div></td><td data-label="Contract code"><div><span class="mono">BAD_QUORUM</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>The delivery deadline must be in the future, and the arbitration and challenge windows longer than 0 blocks</strong></div></td><td data-label="Where"><div>Request quotes; Quote; Book</div></td><td data-label="What the screen does"><div>Request: the window pickers don't offer 0. Quote: the date picker blocks past dates. Book: nothing to edit; the quoted deadline has passed, so ask the forwarder to re-quote</div></td><td data-label="Contract code"><div><span class="mono">BAD_DEADLINE</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>You have used all your counters on this quote</strong></div></td><td data-label="Where"><div>Quote</div></td><td data-label="What the screen does"><div>Counter goes; accept the final quote or let it lapse</div></td><td data-label="Contract code"><div><span class="mono">ROUND_LIMIT</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>Too many forwarders invited</strong></div></td><td data-label="Where"><div>Request quotes</div></td><td data-label="What the screen does"><div>The picker stops at the limit and says what it is</div></td><td data-label="Contract code"><div><span class="mono">BAD_INVITED</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>New quotes and bookings are paused. Shipments already booked carry on</strong></div></td><td data-label="Where"><div>Request quotes; Book</div></td><td data-label="What the screen does"><div>Banner on the page; the button is disabled</div></td><td data-label="Contract code"><div><span class="mono">BOOKINGS_CLOSED</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>GajuFreight isn't set up on this network yet</strong></div></td><td data-label="Where"><div>Admin; Request quotes</div></td><td data-label="What the screen does"><div>Admins: propose the contract template</div></td><td data-label="Contract code"><div><span class="mono">NO_TEMPLATE</span></div></td></tr>
         </tbody>
-      </table>
-    </div>
-
-    <div class="note">Every contract error a person can hit has a row here. <code>BAD_STATE</code> uses the wording you approved ("That isn't possible at this stage of the shipment."); the shared message map adopts it in the next change. Internal errors (<code>UNKNOWN_CONTRACT</code>, <code>UNKNOWN_ENTRYPOINT</code>, <code>UNKNOWN_ACCOUNT</code>, <code>NOT_PAYABLE</code>) show a generic "Something went wrong; nothing was signed" and are logged.</div>
+      </table></div>
+    </details>
+    <details class="card mt-4"><summary class="py-2.5 font-bold cursor-pointer">Book and confirm (12)</summary>
+      <div class="table-wrap"><table class="table-rows">
+        <thead><tr><th scope="col">What they see</th><th scope="col">Where</th><th scope="col">What the screen does</th><th scope="col">Contract code</th></tr></thead>
+        <tbody>
+          <tr><td data-label="What they see"><div><strong>Only the shipper can do this</strong></div></td><td data-label="Where"><div>Fund, refund</div></td><td data-label="What the screen does"><div>Read-only view</div></td><td data-label="Contract code"><div><span class="mono">ONLY_SHIPPER</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>The shipment amount must be greater than zero</strong></div></td><td data-label="Where"><div>Book</div></td><td data-label="What the screen does"><div>Agreed terms can't be zero; re-quote</div></td><td data-label="Contract code"><div><span class="mono">BAD_AMOUNT</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>Your account balance is too low</strong></div></td><td data-label="Where"><div>Fund, book</div></td><td data-label="What the screen does"><div>Show balance and top-up (testnet faucet)</div></td><td data-label="Contract code"><div><span class="mono">INSUFFICIENT_BALANCE</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>A shipment can only be created from an agreed quote, on exactly the agreed terms</strong></div></td><td data-label="Where"><div>Book</div></td><td data-label="What the screen does"><div>Terms are pre-filled from the quote; re-open it</div></td><td data-label="Contract code"><div><span class="mono">NOT_AGREED</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>Escrow must be funded with exactly the agreed amount, and a booking confirmed with exactly the bond</strong></div></td><td data-label="Where"><div>Fund, confirm</div></td><td data-label="What the screen does"><div>The amount is filled in from the agreement; re-open it</div></td><td data-label="Contract code"><div><span class="mono">WRONG_AMOUNT</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>Only the company being paid can confirm the booking or release the shipment back to the payer</strong></div></td><td data-label="Where"><div>Confirm, step back</div></td><td data-label="What the screen does"><div>Read-only view</div></td><td data-label="Contract code"><div><span class="mono">ONLY_PAYEE</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>The time to confirm this booking has passed; the shipper can cancel it for a full refund</strong></div></td><td data-label="Where"><div>Confirm</div></td><td data-label="What the screen does"><div>Ask the shipper to book again from a new agreement</div></td><td data-label="Contract code"><div><span class="mono">CONFIRM_EXPIRED</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>One of the parties or arbiters can't receive payments, so the shipment can't be booked</strong></div></td><td data-label="Where"><div>Book</div></td><td data-label="What the screen does"><div>Ask that party to check its account; pick another arbiter</div></td><td data-label="Contract code"><div><span class="mono">NOT_PAYABLE_PARTY</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>A manifest needs at least one package with unique, well-formed IDs</strong></div></td><td data-label="Where"><div>Book</div></td><td data-label="What the screen does"><div>Highlight duplicate or malformed rows</div></td><td data-label="Contract code"><div><span class="mono">BAD_MANIFEST</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>The price is above the current limit per shipment</strong></div></td><td data-label="Where"><div>Book</div></td><td data-label="What the screen does"><div>Shown when quoting; ask for a lower price or split the load</div></td><td data-label="Contract code"><div><span class="mono">OVER_LIMIT</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>A shipment has already been booked from this agreement</strong></div></td><td data-label="Where"><div>Book</div></td><td data-label="What the screen does"><div>Open the shipment it booked</div></td><td data-label="Contract code"><div><span class="mono">QUOTE_USED</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>This quote wasn't made on GajuFreight</strong></div></td><td data-label="Where"><div>Book</div></td><td data-label="What the screen does"><div>Stop, and send feedback</div></td><td data-label="Contract code"><div><span class="mono">UNKNOWN_QUOTE</span></div></td></tr>
+        </tbody>
+      </table></div>
+    </details>
+    <details class="card mt-4"><summary class="py-2.5 font-bold cursor-pointer">Scan, deliver and confirm (9)</summary>
+      <div class="table-wrap"><table class="table-rows">
+        <thead><tr><th scope="col">What they see</th><th scope="col">Where</th><th scope="col">What the screen does</th><th scope="col">Contract code</th></tr></thead>
+        <tbody>
+          <tr><td data-label="What they see"><div><strong>This account has no role in this shipment that allows the action</strong></div></td><td data-label="Where"><div>Scan, confirm, dispute</div></td><td data-label="What the screen does"><div>Shown before the action where possible; contact the shipper</div></td><td data-label="Contract code"><div><span class="mono">UNAUTHORIZED</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>That isn't possible at this stage of the shipment</strong></div></td><td data-label="Where"><div>Any</div></td><td data-label="What the screen does"><div>Refresh; show the current status and the receipt</div></td><td data-label="Contract code"><div><span class="mono">BAD_STATE</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>The package list on this device doesn't match the booked manifest</strong></div></td><td data-label="Where"><div>Scan</div></td><td data-label="What the screen does"><div>Refresh before scanning</div></td><td data-label="Contract code"><div><span class="mono">MANIFEST_MISMATCH</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>Not a GajuFreight package label</strong></div></td><td data-label="Where"><div>Scan</div></td><td data-label="What the screen does"><div>Try again or type the ID</div></td><td data-label="Contract code"><div><span class="mono">BAD_LABEL</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>You've already approved removing this company; the other side has to approve it too</strong></div></td><td data-label="Where"><div>Who can confirm</div></td><td data-label="What the screen does"><div>"Removal waiting" beside the company, with no button</div></td><td data-label="Contract code"><div><span class="mono">ALREADY_APPROVED</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>That company can already confirm this shipment, or the list is full</strong></div></td><td data-label="Where"><div>Who can confirm</div></td><td data-label="What the screen does"><div>The picker leaves out companies already listed</div></td><td data-label="Contract code"><div><span class="mono">BAD_ATTESTORS</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>The company being paid can't confirm its own shipment</strong></div></td><td data-label="Where"><div>Who can confirm</div></td><td data-label="What the screen does"><div>The picker leaves it out</div></td><td data-label="Contract code"><div><span class="mono">CONFLICTED_ATTESTOR</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>That company isn't on this shipment's list</strong></div></td><td data-label="Where"><div>Who can confirm</div></td><td data-label="What the screen does"><div>Refresh the list</div></td><td data-label="Contract code"><div><span class="mono">NOT_ATTESTOR</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>The delivery can still be challenged</strong></div></td><td data-label="Where"><div>Release payment</div></td><td data-label="What the screen does"><div>Shows when it can be released; no button until then</div></td><td data-label="Contract code"><div><span class="mono">CHALLENGE_OPEN</span></div></td></tr>
+        </tbody>
+      </table></div>
+    </details>
+    <details class="card mt-4"><summary class="py-2.5 font-bold cursor-pointer">Disputes, refunds and charges (10)</summary>
+      <div class="table-wrap"><table class="table-rows">
+        <thead><tr><th scope="col">What they see</th><th scope="col">Where</th><th scope="col">What the screen does</th><th scope="col">Contract code</th></tr></thead>
+        <tbody>
+          <tr><td data-label="What they see"><div><strong>Only a member of the arbiter panel can vote</strong></div></td><td data-label="Where"><div>Dispute</div></td><td data-label="What the screen does"><div>Read-only dispute view</div></td><td data-label="Contract code"><div><span class="mono">ONLY_ARBITER</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>This shipment has already been flagged once; the shipper or forwarder can still raise a dispute directly (only the shipper once a delivery is held)</strong></div></td><td data-label="Where"><div>Flag dispute</div></td><td data-label="What the screen does"><div>Ask the shipper to raise it; after delivery only the shipper can</div></td><td data-label="Contract code"><div><span class="mono">ALREADY_FLAGGED</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>Everything has already been paid out, so there's nothing left to dispute</strong></div></td><td data-label="Where"><div>Dispute</div></td><td data-label="What the screen does"><div>Settle it outside the platform</div></td><td data-label="Contract code"><div><span class="mono">NOTHING_DISPUTED</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>The time to raise this flagged dispute has passed; it can now lapse</strong></div></td><td data-label="Where"><div>Dispute</div></td><td data-label="What the screen does"><div>Lapse the flag first (anyone can sign it). The shipment returns to where it was; then raise a dispute directly if that status allows it (only the shipper once a delivery is held)</div></td><td data-label="Contract code"><div><span class="mono">DEPOSIT_EXPIRED</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>The shipper or forwarder can still raise this flagged dispute</strong></div></td><td data-label="Where"><div>Lapse</div></td><td data-label="What the screen does"><div>Wait for the window to end</div></td><td data-label="Contract code"><div><span class="mono">DEPOSIT_WINDOW_OPEN</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>This shipment already has the most extra charges allowed (20)</strong></div></td><td data-label="Where"><div>Propose charge</div></td><td data-label="What the screen does"><div>Settle further charges outside the platform</div></td><td data-label="Contract code"><div><span class="mono">TOO_MANY_CHARGES</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>There's no extra charge with that number on this shipment</strong></div></td><td data-label="Where"><div>Charges</div></td><td data-label="What the screen does"><div>Refresh the charges list</div></td><td data-label="Contract code"><div><span class="mono">NO_CHARGE</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>That extra charge has already been accepted or declined</strong></div></td><td data-label="Where"><div>Charges</div></td><td data-label="What the screen does"><div>Show its outcome</div></td><td data-label="Contract code"><div><span class="mono">CHARGE_CLOSED</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>The delivery deadline hasn't passed yet</strong></div></td><td data-label="Where"><div>Refund</div></td><td data-label="What the screen does"><div>The button is disabled until the deadline, with its date</div></td><td data-label="Contract code"><div><span class="mono">NOT_EXPIRED</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>The panel still has time to rule</strong></div></td><td data-label="Where"><div>Fallback</div></td><td data-label="What the screen does"><div>Show the countdown</div></td><td data-label="Contract code"><div><span class="mono">ARBITRATION_OPEN</span></div></td></tr>
+        </tbody>
+      </table></div>
+    </details>
+    <details class="card mt-4"><summary class="py-2.5 font-bold cursor-pointer">Legs (7)</summary>
+      <div class="table-wrap"><table class="table-rows">
+        <thead><tr><th scope="col">What they see</th><th scope="col">Where</th><th scope="col">What the screen does</th><th scope="col">Contract code</th></tr></thead>
+        <tbody>
+          <tr><td data-label="What they see"><div><strong>Only the company being paid for the shipment can subcontract it</strong></div></td><td data-label="Where"><div>Legs</div></td><td data-label="What the screen does"><div>No Add a leg for anyone else</div></td><td data-label="Contract code"><div><span class="mono">NOT_PAYEE</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>A leg can't be split into more legs</strong></div></td><td data-label="Where"><div>Legs</div></td><td data-label="What the screen does"><div>No Add a leg on a leg</div></td><td data-label="Contract code"><div><span class="mono">NOT_MAIN</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>A leg has to belong to a GajuFreight shipment</strong></div></td><td data-label="Where"><div>Legs</div></td><td data-label="What the screen does"><div>Stop, and send feedback</div></td><td data-label="Contract code"><div><span class="mono">UNKNOWN_ESCROW</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>Your legs can't cost more than the shipment itself</strong></div></td><td data-label="Where"><div>Legs</div></td><td data-label="What the screen does"><div>Shows what's left to spend beside the price</div></td><td data-label="Contract code"><div><span class="mono">LEG_TOO_LARGE</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>This leg hasn't finished yet</strong></div></td><td data-label="Where"><div>Legs</div></td><td data-label="What the screen does"><div>Free up the budget appears once the leg ends</div></td><td data-label="Contract code"><div><span class="mono">LEG_OPEN</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>This leg's unused budget has already been freed</strong></div></td><td data-label="Where"><div>Legs</div></td><td data-label="What the screen does"><div>Shows the budget as available</div></td><td data-label="Contract code"><div><span class="mono">LEG_RELEASED</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>That isn't a leg of a GajuFreight shipment</strong></div></td><td data-label="Where"><div>Legs</div></td><td data-label="What the screen does"><div>Stop, and send feedback</div></td><td data-label="Contract code"><div><span class="mono">NOT_LEG</span></div></td></tr>
+        </tbody>
+      </table></div>
+    </details>
+    <details class="card mt-4"><summary class="py-2.5 font-bold cursor-pointer">Admin (9)</summary>
+      <div class="table-wrap"><table class="table-rows">
+        <thead><tr><th scope="col">What they see</th><th scope="col">Where</th><th scope="col">What the screen does</th><th scope="col">Contract code</th></tr></thead>
+        <tbody>
+          <tr><td data-label="What they see"><div><strong>Only GajuFreight's verifier can record or revoke a business verification</strong></div></td><td data-label="Where"><div>Admin: verification</div></td><td data-label="What the screen does"><div>Sign with the verifier wallet the admins set</div></td><td data-label="Contract code"><div><span class="mono">ONLY_VERIFIER</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>A verification must last until a block after this one</strong></div></td><td data-label="Where"><div>Admin: verification</div></td><td data-label="What the screen does"><div>The app sets the expiry; refresh and verify again</div></td><td data-label="Contract code"><div><span class="mono">BAD_EXPIRY</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>That address has no verification to revoke</strong></div></td><td data-label="Where"><div>Admin: verification</div></td><td data-label="What the screen does"><div>Refresh the company's record</div></td><td data-label="Contract code"><div><span class="mono">NOT_VERIFIED</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>Name at least one role, each once</strong></div></td><td data-label="Where"><div>Admin: verification</div></td><td data-label="What the screen does"><div>Inline on the roles picker</div></td><td data-label="Contract code"><div><span class="mono">BAD_ROLES</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>Only an admin can change platform settings</strong></div></td><td data-label="Where"><div>Admin</div></td><td data-label="What the screen does"><div>Read-only settings</div></td><td data-label="Contract code"><div><span class="mono">ONLY_ADMIN</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>That value isn't allowed</strong></div></td><td data-label="Where"><div>Admin</div></td><td data-label="What the screen does"><div>Inline on the field, with the allowed range</div></td><td data-label="Contract code"><div><span class="mono">BAD_SETTING</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>There's no open proposal with that number</strong></div></td><td data-label="Where"><div>Admin</div></td><td data-label="What the screen does"><div>Refresh the list</div></td><td data-label="Contract code"><div><span class="mono">NO_PROPOSAL</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>This proposal has expired</strong></div></td><td data-label="Where"><div>Admin</div></td><td data-label="What the screen does"><div>Propose it again</div></td><td data-label="Contract code"><div><span class="mono">PROPOSAL_EXPIRED</span></div></td></tr>
+          <tr><td data-label="What they see"><div><strong>GajuFreight needs an account that can receive its fees</strong></div></td><td data-label="Where"><div>Admin</div></td><td data-label="What the screen does"><div>Inline on the fee account</div></td><td data-label="Contract code"><div><span class="mono">BAD_TREASURY</span></div></td></tr>
+        </tbody>
+      </table></div>
+    </details>
   </main>
   <footer class="app-foot">
     <details>

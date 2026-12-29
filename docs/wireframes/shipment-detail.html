@@ -10,15 +10,205 @@
 <body>
   <div class="wf-bar" data-theme="dark" role="region" aria-label="Design review">
     <a href="index.html">← All screens</a><span>Demo step 6 of 9 · Shipment</span><a href="scan-session.html">Next: Port scan-in →</a>
-    <details><summary>Other states (8)</summary><span class="states"><a href="#awaiting">waiting to confirm</a><a href="#in-transit">in transit</a><a href="#releasing">payment releasing</a><a href="#paid">paid out</a><a href="#held">delivery held</a><a href="#missing">pallet missing</a><a href="#loading">loading</a><a href="#offline">can't connect</a></span></details>
-    <details><summary>Design notes</summary><p>One page for every party. Status, place and money come first, and paid + held always equals the price. Nothing counts as paid until it's final: until then it's shown as releasing, striped and labelled. The missing-pallet state belongs to GF-2026-0008, the exception shipment, and keeps round 4 items 1 and 2.</p><p>Actions change with the viewer: Tasman sees <em>Propose a charge</em>, the port sees <em>Scan in</em>, and carriers' prices are never shown to the shipper. The first demo has no disputes or refunds.</p></details>
+    <details><summary>Other states (20)</summary><span class="states"><a href="#awaiting">waiting to confirm</a><a href="#not-confirmed">not confirmed in time</a><a href="#cancelled">cancelled</a><a href="#in-transit">in transit</a><a href="#releasing">payment releasing</a><a href="#paid">paid out</a><a href="#held">delivery held</a><a href="#release-due">ready to release</a><a href="#stepped-back">forwarder stepped back</a><a href="#missing">pallet missing</a><a href="#charge-paid">extra charge paid</a><a href="#confirmers">who can confirm</a><a href="#loading">loading</a><a href="#offline">can't connect</a><a href="#forwarder">forwarder: in transit</a><a href="#update">forwarder: add an update</a><a href="#propose-charge">forwarder: propose a charge</a><a href="#f-charges">forwarder: charges</a><a href="#f-release-due">forwarder: release payment</a><a href="#customs">customs broker</a></span></details>
+    <details><summary>Design notes</summary><p>One page for every party. Status, place and money come first, and paid + held always equals the price. Nothing counts as paid until it's final: until then it's shown as releasing, striped and labelled. The missing-pallet state belongs to GF-2026-0008, the exception shipment, and keeps round 4 items 1 and 2.</p><p>Actions change with the viewer: Tasman sees <em>Propose a charge</em>, the port sees <em>Scan in</em>, and carriers' prices are never shown to the shipper. The first demo has no disputes or refunds.</p><p>Two things the contract doesn't do by itself, so the screens ask someone to sign: an unconfirmed booking isn't refunded until a side cancels it, and a held delivery isn't paid until someone releases it.</p></details>
   </div>
+  <div class="state" id="forwarder-view" role="group" aria-label="Forwarder">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html">My shipments</a><a href="legs-board.html">Legs</a></nav>
+    <span class="row"><span class="who">Tasman Freight Forwarding <small>· Forwarder</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <section class="state" id="update" aria-label="Add an update"><div class="stack">
+    <a class="crumb" href="#forwarder"><span class="icon i-back" aria-hidden="true"></span> GF-2026-0012</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Add an update</h1></div><p class="muted">It shows on the shipment for everyone. It never releases a payment: only an independent company can do that.</p></div></div>
+    <section class="card stack max-w-[720px]">
+      <div><label for="up-k">What happened?</label><select id="up-k"><option selected>Loaded on a vessel or vehicle</option><option>Transferred to another vessel</option><option>Unloaded</option><option>Something else</option></select></div>
+      <div class="grid"><div><label for="up-w">Where</label><input id="up-w" value="Yantian (CNYTN)"></div><div><label for="up-t">When</label><input id="up-t" value="3 Nov 2026, 09:20"></div></div>
+      <div class="grid"><div><label for="up-v">Vessel and voyage</label><span class="hint" id="up-v-h">Optional</span><input id="up-v" value="MV Kauri Star, 042W" aria-describedby="up-v-h"></div><div><label for="up-s">Seal number</label><span class="hint" id="up-s-h">Optional</span><input id="up-s" value="SL-512077" aria-describedby="up-s-h"></div></div>
+      <div><label for="up-f">Photo or document</label><span class="hint" id="up-f-h">Everyone on the shipment can see it. Only its fingerprint goes on-chain</span><input id="up-f" value="" type="file" aria-describedby="up-f-h"></div>
+      <a class="btn primary" href="sign-action.html#add-update">Review and sign</a></section>
+    </div></section>
+    <section class="state" id="propose-charge" aria-label="Propose an extra charge"><div class="stack">
+    <a class="crumb" href="#forwarder"><span class="icon i-back" aria-hidden="true"></span> GF-2026-0008</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Propose an extra charge</h1></div><p class="muted">For costs outside the agreed price. Aroha can pay it or decline it.</p></div></div>
+    <section class="card stack max-w-[720px]">
+      <div><label for="ch-k">What is it for?</label><select id="ch-k"><option selected>Port storage (demurrage)</option><option>Container kept too long (detention)</option><option>Waiting time</option><option>Delivering again</option><option>Customs duty</option><option>Something else</option></select></div>
+      <div><label for="ch-a">Amount</label><input id="ch-a" value="120 木"></div>
+      <div><label for="ch-n">Why</label><textarea id="ch-n" rows="2">3 days' storage at Maasvlakte II while customs held the container.</textarea></div>
+      <div><label for="ch-f">Invoice or proof</label><span class="hint" id="ch-f-h">Aroha sees the file. Only its fingerprint goes on-chain</span><input id="ch-f" value="" type="file" aria-describedby="ch-f-h"></div>
+      <p class="irreversible">The amount and type are public on-chain, and you can't change or withdraw them once proposed.</p>
+      <a class="btn primary" href="sign-action.html#propose-charge">Review and sign</a>
+      <p class="text-sm muted">No GajuFreight fee. This is charge 3 of up to 20, and you can still propose one after the shipment ends.</p></section>
+    </div></section>
+    <section class="state" id="f-charges" aria-label="Extra charges"><div class="stack">
+    <a class="crumb" href="#forwarder"><span class="icon i-back" aria-hidden="true"></span> GF-2026-0008</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Extra charges</h1></div><p class="muted">GF-2026-0008 · Aroha Home Goods</p></div><div class="row"><a class="btn" href="#propose-charge">Propose a charge</a></div></div>
+    <section class="card"><h2>Extra charges</h2><ul class="scan-list">
+          <li><span class="grow"><strong>Delivering again, Tilburg</strong><br><span class="badge pending">Waiting for Aroha</span> Proposed 2 Nov</span><strong class="amount">60 木</strong></li>
+          <li><span class="grow"><strong>Storage, 3 days at Maasvlakte II</strong><br><span class="badge final">Paid</span> Accepted 31 Oct</span><strong class="amount">120 木</strong></li>
+          <li><span class="grow"><strong>Waiting, 4 hours at Tilburg</strong><br><span class="badge ">✕ Declined</span> Settle it with Aroha outside GajuFreight</span><strong class="amount">40 木</strong></li>
+        </ul><p class="text-sm muted">Paid straight to you. They never change the price, the escrow or a dispute.</p></section>
+    </div></section>
+    <section class="state" id="f-release-due" aria-label="Release the held payment"><div class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head">
+      <div><div class="row"><h1 class="text-2xl m-0">GF-2026-0012</h1><span class="badge pending">Delivered, payment ready</span></div><p class="muted">Homewares, 3 pallets · Aroha Home Goods to Lindqvist Retail BV</p></div>
+      
+    </div>
+    <div class="alert info" role="status"><span class="icon i-check" aria-hidden="true"></span><div><strong>Nobody disputed this delivery</strong><p>The day to raise a problem ended Wed 2 Dec, 10:42. The last 1,500 木 doesn't move by itself: anyone on the shipment can release it to you.</p></div><a class="btn primary" href="sign-action.html#release-held">Release 1,500 木</a></div>
+    <section class="card" aria-label="Payment">
+      <div class="row spread mb-3"><h2 class="m-0">Payment</h2><span class="row gap-0 text-sm muted"><span class="icon i-shield" aria-hidden="true"></span>&nbsp;Held by the contract, not by GajuFreight</span></div>
+      <dl class="sums"><div><dt><span class="icon i-check" aria-hidden="true"></span> Paid to you</dt><dd>1,500 木</dd></div><div class="op" aria-hidden="true">+</div><div><dt><span class="icon i-lock" aria-hidden="true"></span> Held in escrow</dt><dd>1,500 木</dd></div><div class="op" aria-hidden="true">=</div><div class="total"><dt>Agreed price</dt><dd>3,000 木</dd></div></dl>
+      <ol class="payments" aria-label="Payment schedule">
+        <li class="paid sm:grow-[20]"><b>Yantian scan-in</b><span class="amount">600 木</span> <span class="muted">· 20%</span><br><span class="badge final">Paid</span> <span class="muted">2 Nov</span></li>
+        <li class="paid sm:grow-[30]"><b>Rotterdam scan-in</b><span class="amount">900 木</span> <span class="muted">· 30%</span><br><span class="badge final">Paid</span> <span class="muted">28 Nov</span></li>
+        <li class=" sm:grow-[50]"><b>Delivery in Tilburg</b><span class="amount">1,500 木</span> <span class="muted">· 50%</span><br><span class="badge money">Held</span> <span class="muted">Ready to release</span></li>
+      </ol>
+    </section>
+    <div class="grid lg:grid-cols-[1.6fr_1fr] items-start">
+      <section class="card"><h2>What's happened</h2>
+      <ol class="timeline">
+        <li class="next"><strong>Payment released</strong> <span class="badge ">→ Next</span><span class="when">When someone signs it</span></li>
+        <li><strong>Delivered to Lindqvist DC, Tilburg</strong> <span class="badge custody">3 of 3</span> <span class="badge final">Final</span><span class="when">1 Dec, 10:42 · Brabant Road Haulage · left in a safe place, no code</span></li>
+        <li><strong>Customs cleared</strong> <span class="badge final">Final</span><span class="when">30 Nov, 11:15 · Delta Customs Brokers</span><details class="tx"><summary>Transaction <span class="mono">th_3Bf…9Tq</span></summary><dl class="facts">  <div><dt>Block</dt><dd>1,219,785 · final</dd></div>  <div><dt>Signed by</dt><dd>Delta Customs Brokers <span class="mono">ak_6Dc…4Hs</span></dd></div>  <div><dt>Evidence</dt><dd><span class="mono">5ac3…1e08</span> <span class="badge ok">Matches on-chain hash</span></dd></div></dl></details></li>
+        <li><strong>Scanned in at Rotterdam</strong> <span class="badge custody">3 of 3</span> <span class="badge final">Final</span><span class="when">28 Nov, 07:55 · Maasvlakte Port Services</span><p class="m-0"><strong>900 木 paid to Tasman</strong></p><details class="tx"><summary>Transaction <span class="mono">th_8Pv…5Gn</span></summary><dl class="facts">  <div><dt>Block</dt><dd>1,218,758 · final</dd></div>  <div><dt>Signed by</dt><dd>Maasvlakte Port Services <span class="mono">ak_8Mv…2Kd</span></dd></div>  <div><dt>Evidence</dt><dd><span class="mono">ef70…796b</span> <span class="badge ok">Matches on-chain hash</span></dd></div></dl></details></li>
+        <li><strong>Transshipped at Singapore</strong> <span class="badge final">Final</span><span class="when">8 Nov, 21:15 · Tasman Freight Forwarding · now on MV Tōtara Bay</span><details class="tx"><summary>Transaction <span class="mono">th_6Rk…1Zs</span></summary><dl class="facts">  <div><dt>Block</dt><dd>1,209,425 · final</dd></div>  <div><dt>Signed by</dt><dd>Tasman Freight Forwarding <span class="mono">ak_5Tq…8Wd</span></dd></div>  <div><dt>Evidence</dt><dd><span class="mono">0fb7…c65a</span> <span class="badge ok">Matches on-chain hash</span></dd></div></dl></details></li>
+        <li><strong>Loaded on MV Kauri Star</strong> <span class="badge final">Final</span><span class="when">3 Nov, 09:20 · Tasman Freight Forwarding · voyage 042W · seal SL-512077</span><details class="tx"><summary>Transaction <span class="mono">th_4Lw…8Jm</span></summary><dl class="facts">  <div><dt>Block</dt><dd>1,206,787 · final</dd></div>  <div><dt>Signed by</dt><dd>Tasman Freight Forwarding <span class="mono">ak_5Tq…8Wd</span></dd></div>  <div><dt>Evidence</dt><dd><span class="mono">91d0…37bc</span> <span class="badge ok">Matches on-chain hash</span></dd></div></dl></details></li>
+        <li><strong>Scanned in at Yantian</strong> <span class="badge custody">3 of 3</span> <span class="badge final">Final</span><span class="when">2 Nov, 16:40 · Yantian Terminal Services</span><p class="m-0"><strong>600 木 paid to Tasman</strong></p><details class="tx"><summary>Transaction <span class="mono">th_7Hd…4Ra</span></summary><dl class="facts">  <div><dt>Block</dt><dd>1,206,453 · final</dd></div>  <div><dt>Signed by</dt><dd>Yantian Terminal Services <span class="mono">ak_3Yt…6Vb</span></dd></div>  <div><dt>Evidence</dt><dd><span class="mono">c2ae…f822</span> <span class="badge ok">Matches on-chain hash</span></dd></div></dl></details></li>
+        <li><strong>Tasman confirmed the booking</strong> <span class="badge final">Final</span><span class="when">30 Oct, 11:31 · Tasman Freight Forwarding</span><p class="m-0">Paid GajuFreight's 30 木 fee from its bond</p><details class="tx"><summary>Transaction <span class="mono">th_9Xc…e2P</span></summary><dl class="facts">  <div><dt>Block</dt><dd>1,204,910 · final</dd></div>  <div><dt>Signed by</dt><dd>Tasman Freight Forwarding <span class="mono">ak_5Tq…8Wd</span></dd></div></dl></details></li>
+        <li><strong>Booked and funded</strong> <span class="badge final">Final</span><span class="when">30 Oct, 10:08 · Aroha Home Goods</span><p class="m-0">3,000 木 locked in escrow</p><details class="tx"><summary>Transaction <span class="mono">th_2mQ…v7K</span></summary><dl class="facts">  <div><dt>Block</dt><dd>1,204,883 · final</dd></div>  <div><dt>Signed by</dt><dd>Aroha Home Goods <span class="mono">ak_2Fx…9Qw</span></dd></div></dl></details></li>
+      </ol></section>
+      <div class="stack">
+        <section class="card"><h2>Packages</h2>
+          <ul class="scan-list">
+            <li><span class="icon i-box" aria-hidden="true"></span><span class="grow"><strong class="mono">GF12-P1</strong><br>Table lamps</span><span class="text-sm text-right"><span class="badge ok">Delivered</span></span></li>
+            <li><span class="icon i-box" aria-hidden="true"></span><span class="grow"><strong class="mono">GF12-P2</strong><br>Kitchenware</span><span class="text-sm text-right"><span class="badge ok">Delivered</span></span></li>
+            <li><span class="icon i-box" aria-hidden="true"></span><span class="grow"><strong class="mono">GF12-P3</strong><br>Textiles</span><span class="text-sm text-right"><span class="badge ok">Delivered</span></span></li>
+          </ul>
+          <a class="btn block mt-3" href="print-labels.html"><span class="icon i-scan" aria-hidden="true"></span> Print labels</a>
+        </section>
+        <section class="card"><h2>Agreed terms</h2>
+          <dl class="facts">
+            <div><dt>From</dt><dd>Aroha Home Goods <small><span class="badge ok">Verified</span> shipper</small></dd></div>
+            <div><dt>Deliver by</dt><dd>Sat 5 Dec 2026, 09:00 <small>block 1,222,140</small></dd></div>
+            <div><dt>If it's late</dt><dd>Aroha can reclaim whatever is still held</dd></div>
+            <div><dt>Who confirms</dt><dd>Yantian Terminal Services, Maasvlakte Port Services, Delta Customs Brokers, Brabant Road Haulage</dd></div>
+            <div><dt>If you disagree</dt><dd>2 of 3 verified arbiters split what's still held, within 3 days <small>If they can't agree: 50% each</small></dd></div>
+          </dl>
+        </section>
+      </div>
+    </div>
+    </div></section>
+    <section class="state default" id="forwarder" aria-label="In transit, forwarder"><div class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head">
+      <div><div class="row"><h1 class="text-2xl m-0">GF-2026-0012</h1><span class="badge ok">On track</span> <span class="badge custody">In transit</span></div><p class="muted">Homewares, 3 pallets · Aroha Home Goods to Lindqvist Retail BV</p></div>
+      <div class="row"><a class="btn" href="#update"><span class="icon i-pen" aria-hidden="true"></span> Add an update</a><a class="btn" href="#propose-charge"><span class="icon i-coin" aria-hidden="true"></span> Propose a charge</a></div>
+    </div>
+    <section class="card" aria-label="Where it is now">
+      <div class="row spread mb-4"><div><h2 class="m-0">At Rotterdam, cleared by customs</h2><p class="m-0 muted">Next: Brabant Road Haulage (your leg 2) delivers to Lindqvist DC, Tilburg on Tue 1 Dec</p></div><div class="sm:text-right"><strong>On time</strong><br><small>Deadline Sat 5 Dec, 09:00</small></div></div>
+      <ol class="route" aria-label="Route">
+        <li><b class="node"><span class="icon i-check" aria-hidden="true"></span></b><strong>Yantian</strong><span>2 Nov</span></li>
+        <li><b class="node"><span class="icon i-check" aria-hidden="true"></span></b><strong>Singapore</strong><span>8 Nov</span></li>
+        <li class="now" aria-current="step"><b class="node"><span class="icon i-crane" aria-hidden="true"></span></b><strong>Rotterdam</strong><span>28 Nov</span></li>
+        <li><b class="node"><span class="icon i-door" aria-hidden="true"></span></b><strong>Tilburg</strong><span>Due 1 Dec</span></li>
+      </ol>
+    </section>
+    <section class="card" aria-label="Payment">
+      <div class="row spread mb-3"><h2 class="m-0">Payment</h2><span class="row gap-0 text-sm muted"><span class="icon i-shield" aria-hidden="true"></span>&nbsp;Held by the contract, not by GajuFreight</span></div>
+      <dl class="sums"><div><dt><span class="icon i-check" aria-hidden="true"></span> Paid to you</dt><dd>1,500 木</dd></div><div class="op" aria-hidden="true">+</div><div><dt><span class="icon i-lock" aria-hidden="true"></span> Held in escrow</dt><dd>1,500 木</dd></div><div class="op" aria-hidden="true">=</div><div class="total"><dt>Agreed price</dt><dd>3,000 木</dd></div></dl>
+      <ol class="payments" aria-label="Payment schedule">
+        <li class="paid sm:grow-[20]"><b>Yantian scan-in</b><span class="amount">600 木</span> <span class="muted">· 20%</span><br><span class="badge final">Paid</span> <span class="muted">2 Nov</span></li>
+        <li class="paid sm:grow-[30]"><b>Rotterdam scan-in</b><span class="amount">900 木</span> <span class="muted">· 30%</span><br><span class="badge final">Paid</span> <span class="muted">28 Nov</span></li>
+        <li class=" sm:grow-[50]"><b>Delivery in Tilburg</b><span class="amount">1,500 木</span> <span class="muted">· 50%</span><br><span class="badge money">Held</span> <span class="muted">Due 1 Dec</span></li>
+      </ol>
+    </section>
+    <div class="grid lg:grid-cols-[1.6fr_1fr] items-start">
+      <section class="card"><h2>What's happened</h2>
+      <ol class="timeline">
+        <li class="next"><strong>Delivered to Lindqvist DC, Tilburg</strong> <span class="badge ">→ Next</span><span class="when">Due Tue 1 Dec · pays you the last 1,500 木</span></li>
+        <li><strong>Customs cleared</strong> <span class="badge final">Final</span><span class="when">30 Nov, 11:15 · Delta Customs Brokers</span><details class="tx"><summary>Transaction <span class="mono">th_3Bf…9Tq</span></summary><dl class="facts">  <div><dt>Block</dt><dd>1,219,785 · final</dd></div>  <div><dt>Signed by</dt><dd>Delta Customs Brokers <span class="mono">ak_6Dc…4Hs</span></dd></div>  <div><dt>Evidence</dt><dd><span class="mono">5ac3…1e08</span> <span class="badge ok">Matches on-chain hash</span></dd></div></dl></details></li>
+        <li><strong>Scanned in at Rotterdam</strong> <span class="badge custody">3 of 3</span> <span class="badge final">Final</span><span class="when">28 Nov, 07:55 · Maasvlakte Port Services</span><p class="m-0"><strong>900 木 paid to you</strong></p><details class="tx"><summary>Transaction <span class="mono">th_8Pv…5Gn</span></summary><dl class="facts">  <div><dt>Block</dt><dd>1,218,758 · final</dd></div>  <div><dt>Signed by</dt><dd>Maasvlakte Port Services <span class="mono">ak_8Mv…2Kd</span></dd></div>  <div><dt>Evidence</dt><dd><span class="mono">ef70…796b</span> <span class="badge ok">Matches on-chain hash</span></dd></div></dl></details></li>
+        <li><strong>Transshipped at Singapore</strong> <span class="badge final">Final</span><span class="when">8 Nov, 21:15 · Tasman Freight Forwarding · now on MV Tōtara Bay</span><details class="tx"><summary>Transaction <span class="mono">th_6Rk…1Zs</span></summary><dl class="facts">  <div><dt>Block</dt><dd>1,209,425 · final</dd></div>  <div><dt>Signed by</dt><dd>Tasman Freight Forwarding <span class="mono">ak_5Tq…8Wd</span></dd></div>  <div><dt>Evidence</dt><dd><span class="mono">0fb7…c65a</span> <span class="badge ok">Matches on-chain hash</span></dd></div></dl></details></li>
+        <li><strong>Loaded on MV Kauri Star</strong> <span class="badge final">Final</span><span class="when">3 Nov, 09:20 · Tasman Freight Forwarding · voyage 042W · seal SL-512077</span><details class="tx"><summary>Transaction <span class="mono">th_4Lw…8Jm</span></summary><dl class="facts">  <div><dt>Block</dt><dd>1,206,787 · final</dd></div>  <div><dt>Signed by</dt><dd>Tasman Freight Forwarding <span class="mono">ak_5Tq…8Wd</span></dd></div>  <div><dt>Evidence</dt><dd><span class="mono">91d0…37bc</span> <span class="badge ok">Matches on-chain hash</span></dd></div></dl></details></li>
+        <li><strong>Scanned in at Yantian</strong> <span class="badge custody">3 of 3</span> <span class="badge final">Final</span><span class="when">2 Nov, 16:40 · Yantian Terminal Services</span><p class="m-0"><strong>600 木 paid to you</strong></p><details class="tx"><summary>Transaction <span class="mono">th_7Hd…4Ra</span></summary><dl class="facts">  <div><dt>Block</dt><dd>1,206,453 · final</dd></div>  <div><dt>Signed by</dt><dd>Yantian Terminal Services <span class="mono">ak_3Yt…6Vb</span></dd></div>  <div><dt>Evidence</dt><dd><span class="mono">c2ae…f822</span> <span class="badge ok">Matches on-chain hash</span></dd></div></dl></details></li>
+        <li><strong>Tasman confirmed the booking</strong> <span class="badge final">Final</span><span class="when">30 Oct, 11:31 · Tasman Freight Forwarding</span><p class="m-0">You paid GajuFreight's 30 木 fee from your bond</p><details class="tx"><summary>Transaction <span class="mono">th_9Xc…e2P</span></summary><dl class="facts">  <div><dt>Block</dt><dd>1,204,910 · final</dd></div>  <div><dt>Signed by</dt><dd>Tasman Freight Forwarding <span class="mono">ak_5Tq…8Wd</span></dd></div></dl></details></li>
+        <li><strong>Booked and funded</strong> <span class="badge final">Final</span><span class="when">30 Oct, 10:08 · Aroha Home Goods</span><p class="m-0">3,000 木 locked in escrow</p><details class="tx"><summary>Transaction <span class="mono">th_2mQ…v7K</span></summary><dl class="facts">  <div><dt>Block</dt><dd>1,204,883 · final</dd></div>  <div><dt>Signed by</dt><dd>Aroha Home Goods <span class="mono">ak_2Fx…9Qw</span></dd></div></dl></details></li>
+      </ol></section>
+      <div class="stack">
+        <section class="card"><h2>Packages</h2>
+          <ul class="scan-list">
+            <li><span class="icon i-box" aria-hidden="true"></span><span class="grow"><strong class="mono">GF12-P1</strong><br>Table lamps</span><span class="text-sm text-right">Rotterdam</span></li>
+            <li><span class="icon i-box" aria-hidden="true"></span><span class="grow"><strong class="mono">GF12-P2</strong><br>Kitchenware</span><span class="text-sm text-right">Rotterdam</span></li>
+            <li><span class="icon i-box" aria-hidden="true"></span><span class="grow"><strong class="mono">GF12-P3</strong><br>Textiles</span><span class="text-sm text-right">Rotterdam</span></li>
+          </ul>
+          <a class="btn block mt-3" href="print-labels.html"><span class="icon i-scan" aria-hidden="true"></span> Print labels</a>
+        </section>
+        <section class="card"><h2>Agreed terms</h2>
+          <dl class="facts">
+            <div><dt>From</dt><dd>Aroha Home Goods <small><span class="badge ok">Verified</span> shipper</small></dd></div>
+            <div><dt>Deliver by</dt><dd>Sat 5 Dec 2026, 09:00 <small>block 1,222,140</small></dd></div>
+            <div><dt>If it's late</dt><dd>Aroha can reclaim whatever is still held</dd></div>
+            <div><dt>Who confirms</dt><dd>Yantian Terminal Services, Maasvlakte Port Services, Delta Customs Brokers, Brabant Road Haulage</dd></div>
+            <div><dt>If you disagree</dt><dd>2 of 3 verified arbiters split what's still held, within 3 days <small>If they can't agree: 50% each</small></dd></div>
+          </dl>
+        </section>
+        <section class="card"><h2>Can't finish this job?</h2><p>You can step back at any time before delivery. Aroha gets back whatever you haven't earned.</p><a class="btn danger" href="sign-action.html#step-back">Step back</a></section>
+      </div>
+    </div>
+    </div></section>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="customs" role="group" aria-label="Customs broker">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html" aria-current="page">Today</a></nav>
+    <span class="row"><span class="who">Delta Customs Brokers <small>· Customs</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack max-w-[720px]">
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Record customs clearance</h1></div><p class="muted">GF-2026-0012 · 3 pallets at Maasvlakte II, Rotterdam</p></div></div>
+    <section class="card stack">
+      <dl class="facts">
+        <div><dt>Goods</dt><dd>Homewares: table lamps, kitchenware, textiles</dd></div>
+        <div><dt>From</dt><dd>Aroha Home Goods, Yantian (CNYTN)</dd></div>
+        <div><dt>Terms</dt><dd>FCA</dd></div>
+      </dl>
+      <div><label for="cu-r">Result</label><select id="cu-r"><option selected>Cleared</option><option>Held for inspection</option><option>Refused</option></select></div>
+      <div><label for="cu-d">Declaration number</label><span class="hint" id="cu-d-h">Seen by the shipper and forwarder. Only its fingerprint goes on-chain</span><input id="cu-d" value="26NLJ7K2QF0451" aria-describedby="cu-d-h"></div>
+      <div><label for="cu-f">Clearance document</label><input id="cu-f" value="" type="file"></div>
+      <p class="irreversible">Your signature goes on the permanent record. No payment depends on it for this shipment.</p>
+      <a class="btn primary" href="sign-action.html#customs">Review and sign</a></section>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state default" id="shipper-view" role="group" aria-label="Shipper">
   <header class="app-head">
     <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
     <nav class="app-nav" aria-label="Main"><a href="my-shipments.html">My shipments</a><a href="request-quotes.html">Request quotes</a></nav>
     <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
   </header>
-  <main>
+  <main class="stack">
     <section class="state" id="awaiting" aria-label="Waiting for the forwarder to confirm"><div class="stack">
     <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
     <div class="page-head">
@@ -55,12 +245,57 @@
             <div><dt>Paid to</dt><dd>Tasman Freight Forwarding <small><span class="badge ok">Verified</span> forwarder</small></dd></div>
             <div><dt>Deliver by</dt><dd>Sat 5 Dec 2026, 09:00 <small>block 1,222,140</small></dd></div>
             <div><dt>If it's late</dt><dd>You can reclaim whatever is still held</dd></div>
-            <div><dt>Who confirms</dt><dd>Yantian Terminal Services, Maasvlakte Port Services, Delta Customs Brokers, Brabant Road Haulage</dd></div>
+            <div><dt>Who confirms</dt><dd>Yantian Terminal Services, Maasvlakte Port Services, Delta Customs Brokers, Brabant Road Haulage <small><a href="#confirmers">Add or remove a company</a></small></dd></div>
             <div><dt>If you disagree</dt><dd>2 of 3 verified arbiters split what's still held, within 3 days <small>If they can't agree: 50% each</small></dd></div>
           </dl>
         </section>
       </div>
     </div>
+    </div></section>
+    <section class="state" id="not-confirmed" aria-label="Not confirmed in time"><div class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head">
+      <div><div class="row"><h1 class="text-2xl m-0">GF-2026-0012</h1><span class="badge warn">Not confirmed in time</span></div><p class="muted">Homewares, 3 pallets · Aroha Home Goods to Lindqvist Retail BV</p></div>
+      
+    </div>
+    <div class="alert warn" role="status"><span class="icon i-clock" aria-hidden="true"></span><div><strong>Tasman didn't confirm by Sat 31 Oct, 10:08</strong><p>It's too late for them to take the job now. Your 3,000 木 is safe but stays locked until you take it back, and there's no GajuFreight fee.</p></div><a class="btn primary" href="sign-action.html#cancel-booking">Take back 3,000 木</a></div>
+    <section class="card" aria-label="Payment">
+      <div class="row spread mb-3"><h2 class="m-0">Payment</h2><span class="row gap-0 text-sm muted"><span class="icon i-shield" aria-hidden="true"></span>&nbsp;Held by the contract, not by GajuFreight</span></div>
+      <dl class="sums"><div><dt><span class="icon i-lock" aria-hidden="true"></span> Held in escrow</dt><dd>3,000 木</dd></div><div class="op" aria-hidden="true">=</div><div class="total"><dt>Agreed price</dt><dd>3,000 木</dd></div></dl>
+      <ol class="payments" aria-label="Payment schedule">
+        <li class=" sm:grow-[20]"><b>Yantian scan-in</b><span class="amount">600 木</span> <span class="muted">· 20%</span><br><span class="badge money">Held</span> <span class="muted"></span></li>
+        <li class=" sm:grow-[30]"><b>Rotterdam scan-in</b><span class="amount">900 木</span> <span class="muted">· 30%</span><br><span class="badge money">Held</span> <span class="muted"></span></li>
+        <li class=" sm:grow-[50]"><b>Delivery in Tilburg</b><span class="amount">1,500 木</span> <span class="muted">· 50%</span><br><span class="badge money">Held</span> <span class="muted"></span></li>
+      </ol>
+    </section>
+    <section class="card"><h2>What next?</h2><p>Nordhaven's quote closed when you accepted Tasman's, so you'll need fresh ones.</p><div class="row"><a class="btn" href="request-quotes.html">Request quotes again</a><button class="btn" type="button">Message Tasman</button></div></section>
+      <section class="card"><h2>What's happened</h2>
+      <ol class="timeline">
+        <li class="exception"><strong>The time to confirm ran out</strong> <span class="badge warn">Not confirmed</span><span class="when">31 Oct, 10:08</span></li>
+        <li><strong>Booked and funded</strong> <span class="badge final">Final</span><span class="when">30 Oct, 10:08 · Aroha Home Goods</span><p class="m-0">3,000 木 locked in escrow</p><details class="tx"><summary>Transaction <span class="mono">th_2mQ…v7K</span></summary><dl class="facts">  <div><dt>Block</dt><dd>1,204,883 · final</dd></div>  <div><dt>Signed by</dt><dd>Aroha Home Goods <span class="mono">ak_2Fx…9Qw</span></dd></div></dl></details></li>
+      </ol></section>
+    </div></section>
+    <section class="state" id="cancelled" aria-label="Booking cancelled"><div class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head">
+      <div><div class="row"><h1 class="text-2xl m-0">GF-2026-0012</h1><span class="badge ">Cancelled</span></div><p class="muted">Homewares, 3 pallets · Aroha Home Goods to Lindqvist Retail BV</p></div>
+      <div class="row"><a class="btn" href="request-quotes.html">Request quotes again</a></div>
+    </div>
+    <div class="alert success" role="status"><span class="icon i-check" aria-hidden="true"></span><div><strong>3,000 木 is back in your account</strong><p>You cancelled before Tasman confirmed, so there was no GajuFreight fee. This shipment is closed.</p></div></div>
+    <section class="card" aria-label="Payment">
+      <div class="row spread mb-3"><h2 class="m-0">Payment</h2><span class="row gap-0 text-sm muted"><span class="icon i-shield" aria-hidden="true"></span>&nbsp;Held by the contract, not by GajuFreight</span></div>
+      <dl class="sums"><div><dt><span class="icon i-back" aria-hidden="true"></span> Returned to you</dt><dd>3,000 木</dd></div><div class="op" aria-hidden="true">+</div><div><dt><span class="icon i-coin" aria-hidden="true"></span> Paid to Tasman</dt><dd>0 木</dd></div><div class="op" aria-hidden="true">=</div><div class="total"><dt>Agreed price</dt><dd>3,000 木</dd></div></dl>
+      <ol class="payments" aria-label="Payment schedule">
+        <li class="refunded sm:grow-[20]"><b>Yantian scan-in</b><span class="amount">600 木</span> <span class="muted">· 20%</span><br><span class="badge ">Returned</span> <span class="muted"></span></li>
+        <li class="refunded sm:grow-[30]"><b>Rotterdam scan-in</b><span class="amount">900 木</span> <span class="muted">· 30%</span><br><span class="badge ">Returned</span> <span class="muted"></span></li>
+        <li class="refunded sm:grow-[50]"><b>Delivery in Tilburg</b><span class="amount">1,500 木</span> <span class="muted">· 50%</span><br><span class="badge ">Returned</span> <span class="muted"></span></li>
+      </ol>
+    </section>
+      <section class="card"><h2>What's happened</h2>
+      <ol class="timeline">
+        <li><strong>You cancelled the booking</strong> <span class="badge final">Final</span><span class="when">30 Oct, 10:55 · Aroha Home Goods</span><p class="m-0"><strong>3,000 木 returned to you</strong></p><details class="tx"><summary>Transaction <span class="mono">th_1Vd…6Yc</span></summary><dl class="facts">  <div><dt>Block</dt><dd>1,204,898 · final</dd></div>  <div><dt>Signed by</dt><dd>Aroha Home Goods <span class="mono">ak_2Fx…9Qw</span></dd></div></dl></details></li>
+        <li><strong>Booked and funded</strong> <span class="badge final">Final</span><span class="when">30 Oct, 10:08 · Aroha Home Goods</span><p class="m-0">3,000 木 locked in escrow</p><details class="tx"><summary>Transaction <span class="mono">th_2mQ…v7K</span></summary><dl class="facts">  <div><dt>Block</dt><dd>1,204,883 · final</dd></div>  <div><dt>Signed by</dt><dd>Aroha Home Goods <span class="mono">ak_2Fx…9Qw</span></dd></div></dl></details></li>
+      </ol></section>
     </div></section>
     <section class="state" id="releasing" aria-label="A payment is releasing"><div class="stack">
     <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
@@ -111,7 +346,7 @@
             <div><dt>Paid to</dt><dd>Tasman Freight Forwarding <small><span class="badge ok">Verified</span> forwarder</small></dd></div>
             <div><dt>Deliver by</dt><dd>Sat 5 Dec 2026, 09:00 <small>block 1,222,140</small></dd></div>
             <div><dt>If it's late</dt><dd>You can reclaim whatever is still held</dd></div>
-            <div><dt>Who confirms</dt><dd>Yantian Terminal Services, Maasvlakte Port Services, Delta Customs Brokers, Brabant Road Haulage</dd></div>
+            <div><dt>Who confirms</dt><dd>Yantian Terminal Services, Maasvlakte Port Services, Delta Customs Brokers, Brabant Road Haulage <small><a href="#confirmers">Add or remove a company</a></small></dd></div>
             <div><dt>If you disagree</dt><dd>2 of 3 verified arbiters split what's still held, within 3 days <small>If they can't agree: 50% each</small></dd></div>
           </dl>
         </section>
@@ -168,7 +403,7 @@
             <div><dt>Paid to</dt><dd>Tasman Freight Forwarding <small><span class="badge ok">Verified</span> forwarder</small></dd></div>
             <div><dt>Deliver by</dt><dd>Sat 5 Dec 2026, 09:00 <small>block 1,222,140</small></dd></div>
             <div><dt>If it's late</dt><dd>You can reclaim whatever is still held</dd></div>
-            <div><dt>Who confirms</dt><dd>Yantian Terminal Services, Maasvlakte Port Services, Delta Customs Brokers, Brabant Road Haulage</dd></div>
+            <div><dt>Who confirms</dt><dd>Yantian Terminal Services, Maasvlakte Port Services, Delta Customs Brokers, Brabant Road Haulage <small><a href="#confirmers">Add or remove a company</a></small></dd></div>
             <div><dt>If you disagree</dt><dd>2 of 3 verified arbiters split what's still held, within 3 days <small>If they can't agree: 50% each</small></dd></div>
           </dl>
         </section>
@@ -181,7 +416,7 @@
       <div><div class="row"><h1 class="text-2xl m-0">GF-2026-0012</h1><span class="badge pending">Delivered, payment held</span></div><p class="muted">Homewares, 3 pallets · Aroha Home Goods to Lindqvist Retail BV</p></div>
       
     </div>
-    <div class="alert info" role="status"><span class="icon i-clock" aria-hidden="true"></span><div><strong>You have until Wed 2 Dec, 10:42 to raise a problem</strong><p>Brabant delivered without the consignee's code, so the last 1,500 木 waits a day. If nobody disputes it, it can then be released to Tasman. <span class="muted">Block 1,220,734</span></p></div><a class="btn" href="sign-action.html#dispute-shipper">Raise a dispute</a></div>
+    <div class="alert info" role="status"><span class="icon i-clock" aria-hidden="true"></span><div><strong>You have until Wed 2 Dec, 10:42 to raise a problem</strong><p>Brabant delivered without the consignee's code, so the last 1,500 木 waits a day. If nobody disputes it, anyone can then release it to Tasman. <span class="muted">Block 1,220,734</span></p></div><a class="btn" href="sign-action.html#dispute-held">Raise a dispute</a></div>
     <section class="card" aria-label="Payment">
       <div class="row spread mb-3"><h2 class="m-0">Payment</h2><span class="row gap-0 text-sm muted"><span class="icon i-shield" aria-hidden="true"></span>&nbsp;Held by the contract, not by GajuFreight</span></div>
       <dl class="sums"><div><dt><span class="icon i-check" aria-hidden="true"></span> Paid to Tasman</dt><dd>1,500 木</dd></div><div class="op" aria-hidden="true">+</div><div><dt><span class="icon i-lock" aria-hidden="true"></span> Held in escrow</dt><dd>1,500 木</dd></div><div class="op" aria-hidden="true">=</div><div class="total"><dt>Agreed price</dt><dd>3,000 木</dd></div></dl>
@@ -218,12 +453,86 @@
             <div><dt>Paid to</dt><dd>Tasman Freight Forwarding <small><span class="badge ok">Verified</span> forwarder</small></dd></div>
             <div><dt>Deliver by</dt><dd>Sat 5 Dec 2026, 09:00 <small>block 1,222,140</small></dd></div>
             <div><dt>If it's late</dt><dd>You can reclaim whatever is still held</dd></div>
-            <div><dt>Who confirms</dt><dd>Yantian Terminal Services, Maasvlakte Port Services, Delta Customs Brokers, Brabant Road Haulage</dd></div>
+            <div><dt>Who confirms</dt><dd>Yantian Terminal Services, Maasvlakte Port Services, Delta Customs Brokers, Brabant Road Haulage <small><a href="#confirmers">Add or remove a company</a></small></dd></div>
             <div><dt>If you disagree</dt><dd>2 of 3 verified arbiters split what's still held, within 3 days <small>If they can't agree: 50% each</small></dd></div>
           </dl>
         </section>
       </div>
     </div>
+    </div></section>
+    <section class="state" id="release-due" aria-label="Held payment ready to release"><div class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head">
+      <div><div class="row"><h1 class="text-2xl m-0">GF-2026-0012</h1><span class="badge pending">Delivered, payment ready</span></div><p class="muted">Homewares, 3 pallets · Aroha Home Goods to Lindqvist Retail BV</p></div>
+      
+    </div>
+    <div class="alert info" role="status"><span class="icon i-check" aria-hidden="true"></span><div><strong>Nobody disputed this delivery</strong><p>The day to raise a problem ended Wed 2 Dec, 10:42. The last 1,500 木 doesn't move by itself: anyone on the shipment can release it to Tasman.</p></div><a class="btn" href="sign-action.html#release-held">Release 1,500 木</a></div>
+    <section class="card" aria-label="Payment">
+      <div class="row spread mb-3"><h2 class="m-0">Payment</h2><span class="row gap-0 text-sm muted"><span class="icon i-shield" aria-hidden="true"></span>&nbsp;Held by the contract, not by GajuFreight</span></div>
+      <dl class="sums"><div><dt><span class="icon i-check" aria-hidden="true"></span> Paid to Tasman</dt><dd>1,500 木</dd></div><div class="op" aria-hidden="true">+</div><div><dt><span class="icon i-lock" aria-hidden="true"></span> Held in escrow</dt><dd>1,500 木</dd></div><div class="op" aria-hidden="true">=</div><div class="total"><dt>Agreed price</dt><dd>3,000 木</dd></div></dl>
+      <ol class="payments" aria-label="Payment schedule">
+        <li class="paid sm:grow-[20]"><b>Yantian scan-in</b><span class="amount">600 木</span> <span class="muted">· 20%</span><br><span class="badge final">Paid</span> <span class="muted">2 Nov</span></li>
+        <li class="paid sm:grow-[30]"><b>Rotterdam scan-in</b><span class="amount">900 木</span> <span class="muted">· 30%</span><br><span class="badge final">Paid</span> <span class="muted">28 Nov</span></li>
+        <li class=" sm:grow-[50]"><b>Delivery in Tilburg</b><span class="amount">1,500 木</span> <span class="muted">· 50%</span><br><span class="badge money">Held</span> <span class="muted">Ready to release</span></li>
+      </ol>
+    </section>
+    <div class="grid lg:grid-cols-[1.6fr_1fr] items-start">
+      <section class="card"><h2>What's happened</h2>
+      <ol class="timeline">
+        <li class="next"><strong>Payment released</strong> <span class="badge ">→ Next</span><span class="when">When someone signs it</span></li>
+        <li><strong>Delivered to Lindqvist DC, Tilburg</strong> <span class="badge custody">3 of 3</span> <span class="badge final">Final</span><span class="when">1 Dec, 10:42 · Brabant Road Haulage · left in a safe place, no code</span></li>
+        <li><strong>Customs cleared</strong> <span class="badge final">Final</span><span class="when">30 Nov, 11:15 · Delta Customs Brokers</span><details class="tx"><summary>Transaction <span class="mono">th_3Bf…9Tq</span></summary><dl class="facts">  <div><dt>Block</dt><dd>1,219,785 · final</dd></div>  <div><dt>Signed by</dt><dd>Delta Customs Brokers <span class="mono">ak_6Dc…4Hs</span></dd></div>  <div><dt>Evidence</dt><dd><span class="mono">5ac3…1e08</span> <span class="badge ok">Matches on-chain hash</span></dd></div></dl></details></li>
+        <li><strong>Scanned in at Rotterdam</strong> <span class="badge custody">3 of 3</span> <span class="badge final">Final</span><span class="when">28 Nov, 07:55 · Maasvlakte Port Services</span><p class="m-0"><strong>900 木 paid to Tasman</strong></p><details class="tx"><summary>Transaction <span class="mono">th_8Pv…5Gn</span></summary><dl class="facts">  <div><dt>Block</dt><dd>1,218,758 · final</dd></div>  <div><dt>Signed by</dt><dd>Maasvlakte Port Services <span class="mono">ak_8Mv…2Kd</span></dd></div>  <div><dt>Evidence</dt><dd><span class="mono">ef70…796b</span> <span class="badge ok">Matches on-chain hash</span></dd></div></dl></details></li>
+        <li><strong>Transshipped at Singapore</strong> <span class="badge final">Final</span><span class="when">8 Nov, 21:15 · Tasman Freight Forwarding · now on MV Tōtara Bay</span><details class="tx"><summary>Transaction <span class="mono">th_6Rk…1Zs</span></summary><dl class="facts">  <div><dt>Block</dt><dd>1,209,425 · final</dd></div>  <div><dt>Signed by</dt><dd>Tasman Freight Forwarding <span class="mono">ak_5Tq…8Wd</span></dd></div>  <div><dt>Evidence</dt><dd><span class="mono">0fb7…c65a</span> <span class="badge ok">Matches on-chain hash</span></dd></div></dl></details></li>
+        <li><strong>Loaded on MV Kauri Star</strong> <span class="badge final">Final</span><span class="when">3 Nov, 09:20 · Tasman Freight Forwarding · voyage 042W · seal SL-512077</span><details class="tx"><summary>Transaction <span class="mono">th_4Lw…8Jm</span></summary><dl class="facts">  <div><dt>Block</dt><dd>1,206,787 · final</dd></div>  <div><dt>Signed by</dt><dd>Tasman Freight Forwarding <span class="mono">ak_5Tq…8Wd</span></dd></div>  <div><dt>Evidence</dt><dd><span class="mono">91d0…37bc</span> <span class="badge ok">Matches on-chain hash</span></dd></div></dl></details></li>
+        <li><strong>Scanned in at Yantian</strong> <span class="badge custody">3 of 3</span> <span class="badge final">Final</span><span class="when">2 Nov, 16:40 · Yantian Terminal Services</span><p class="m-0"><strong>600 木 paid to Tasman</strong></p><details class="tx"><summary>Transaction <span class="mono">th_7Hd…4Ra</span></summary><dl class="facts">  <div><dt>Block</dt><dd>1,206,453 · final</dd></div>  <div><dt>Signed by</dt><dd>Yantian Terminal Services <span class="mono">ak_3Yt…6Vb</span></dd></div>  <div><dt>Evidence</dt><dd><span class="mono">c2ae…f822</span> <span class="badge ok">Matches on-chain hash</span></dd></div></dl></details></li>
+        <li><strong>Tasman confirmed the booking</strong> <span class="badge final">Final</span><span class="when">30 Oct, 11:31 · Tasman Freight Forwarding</span><p class="m-0">Paid GajuFreight's 30 木 fee from its bond</p><details class="tx"><summary>Transaction <span class="mono">th_9Xc…e2P</span></summary><dl class="facts">  <div><dt>Block</dt><dd>1,204,910 · final</dd></div>  <div><dt>Signed by</dt><dd>Tasman Freight Forwarding <span class="mono">ak_5Tq…8Wd</span></dd></div></dl></details></li>
+        <li><strong>Booked and funded</strong> <span class="badge final">Final</span><span class="when">30 Oct, 10:08 · Aroha Home Goods</span><p class="m-0">3,000 木 locked in escrow</p><details class="tx"><summary>Transaction <span class="mono">th_2mQ…v7K</span></summary><dl class="facts">  <div><dt>Block</dt><dd>1,204,883 · final</dd></div>  <div><dt>Signed by</dt><dd>Aroha Home Goods <span class="mono">ak_2Fx…9Qw</span></dd></div></dl></details></li>
+      </ol></section>
+      <div class="stack">
+        <section class="card"><h2>Packages</h2>
+          <ul class="scan-list">
+            <li><span class="icon i-box" aria-hidden="true"></span><span class="grow"><strong class="mono">GF12-P1</strong><br>Table lamps</span><span class="text-sm text-right"><span class="badge ok">Delivered</span></span></li>
+            <li><span class="icon i-box" aria-hidden="true"></span><span class="grow"><strong class="mono">GF12-P2</strong><br>Kitchenware</span><span class="text-sm text-right"><span class="badge ok">Delivered</span></span></li>
+            <li><span class="icon i-box" aria-hidden="true"></span><span class="grow"><strong class="mono">GF12-P3</strong><br>Textiles</span><span class="text-sm text-right"><span class="badge ok">Delivered</span></span></li>
+          </ul>
+          <a class="btn block mt-3" href="print-labels.html"><span class="icon i-scan" aria-hidden="true"></span> Print labels</a>
+        </section>
+        <section class="card"><h2>Agreed terms</h2>
+          <dl class="facts">
+            <div><dt>Paid to</dt><dd>Tasman Freight Forwarding <small><span class="badge ok">Verified</span> forwarder</small></dd></div>
+            <div><dt>Deliver by</dt><dd>Sat 5 Dec 2026, 09:00 <small>block 1,222,140</small></dd></div>
+            <div><dt>If it's late</dt><dd>You can reclaim whatever is still held</dd></div>
+            <div><dt>Who confirms</dt><dd>Yantian Terminal Services, Maasvlakte Port Services, Delta Customs Brokers, Brabant Road Haulage <small><a href="#confirmers">Add or remove a company</a></small></dd></div>
+            <div><dt>If you disagree</dt><dd>2 of 3 verified arbiters split what's still held, within 3 days <small>If they can't agree: 50% each</small></dd></div>
+          </dl>
+        </section>
+      </div>
+    </div>
+    </div></section>
+    <section class="state" id="stepped-back" aria-label="The forwarder stepped back"><div class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head">
+      <div><div class="row"><h1 class="text-2xl m-0">GF-2026-0012</h1><span class="badge warn">Tasman stepped back</span></div><p class="muted">Homewares, 3 pallets · Aroha Home Goods to Lindqvist Retail BV</p></div>
+      <div class="row"><a class="btn primary" href="request-quotes.html">Find another forwarder</a></div>
+    </div>
+    <div class="alert warn" role="status"><span class="icon i-alert" aria-hidden="true"></span><div><strong>Tasman has given up this job</strong><p>They returned the 2,400 木 they hadn't earned. The 600 木 paid at Yantian stays paid. Your pallets are at Yantian with Yantian Terminal Services.</p></div><button class="btn" type="button">Message Yantian</button></div>
+    <section class="card" aria-label="Payment">
+      <div class="row spread mb-3"><h2 class="m-0">Payment</h2><span class="row gap-0 text-sm muted"><span class="icon i-shield" aria-hidden="true"></span>&nbsp;Held by the contract, not by GajuFreight</span></div>
+      <dl class="sums"><div><dt><span class="icon i-check" aria-hidden="true"></span> Paid to Tasman</dt><dd>600 木</dd></div><div class="op" aria-hidden="true">+</div><div><dt><span class="icon i-back" aria-hidden="true"></span> Returned to you</dt><dd>2,400 木</dd></div><div class="op" aria-hidden="true">=</div><div class="total"><dt>Agreed price</dt><dd>3,000 木</dd></div></dl>
+      <ol class="payments" aria-label="Payment schedule">
+        <li class="paid sm:grow-[20]"><b>Yantian scan-in</b><span class="amount">600 木</span> <span class="muted">· 20%</span><br><span class="badge final">Paid</span> <span class="muted">2 Nov</span></li>
+        <li class="refunded sm:grow-[30]"><b>Rotterdam scan-in</b><span class="amount">900 木</span> <span class="muted">· 30%</span><br><span class="badge ">Returned</span> <span class="muted"></span></li>
+        <li class="refunded sm:grow-[50]"><b>Delivery in Tilburg</b><span class="amount">1,500 木</span> <span class="muted">· 50%</span><br><span class="badge ">Returned</span> <span class="muted"></span></li>
+      </ol>
+    </section>
+      <section class="card"><h2>What's happened</h2>
+      <ol class="timeline">
+        <li class="exception"><strong>Tasman stepped back</strong> <span class="badge final">Final</span><span class="when">3 Nov, 08:15 · Tasman Freight Forwarding</span><p class="m-0"><strong>2,400 木 returned to you</strong></p><details class="tx"><summary>Transaction <span class="mono">th_8Qe…2Lf</span></summary><dl class="facts">  <div><dt>Block</dt><dd>1,206,765 · final</dd></div>  <div><dt>Signed by</dt><dd>Tasman Freight Forwarding <span class="mono">ak_5Tq…8Wd</span></dd></div></dl></details></li>
+        <li><strong>Scanned in at Yantian</strong> <span class="badge custody">3 of 3</span> <span class="badge final">Final</span><span class="when">2 Nov, 16:40 · Yantian Terminal Services</span><p class="m-0"><strong>600 木 paid to Tasman</strong></p><details class="tx"><summary>Transaction <span class="mono">th_7Hd…4Ra</span></summary><dl class="facts">  <div><dt>Block</dt><dd>1,206,453 · final</dd></div>  <div><dt>Signed by</dt><dd>Yantian Terminal Services <span class="mono">ak_3Yt…6Vb</span></dd></div>  <div><dt>Evidence</dt><dd><span class="mono">c2ae…f822</span> <span class="badge ok">Matches on-chain hash</span></dd></div></dl></details></li>
+        <li><strong>Tasman confirmed the booking</strong> <span class="badge final">Final</span><span class="when">30 Oct, 11:31 · Tasman Freight Forwarding</span><p class="m-0">Paid GajuFreight's 30 木 fee from its bond</p><details class="tx"><summary>Transaction <span class="mono">th_9Xc…e2P</span></summary><dl class="facts">  <div><dt>Block</dt><dd>1,204,910 · final</dd></div>  <div><dt>Signed by</dt><dd>Tasman Freight Forwarding <span class="mono">ak_5Tq…8Wd</span></dd></div></dl></details></li>
+        <li><strong>Booked and funded</strong> <span class="badge final">Final</span><span class="when">30 Oct, 10:08 · Aroha Home Goods</span><p class="m-0">3,000 木 locked in escrow</p><details class="tx"><summary>Transaction <span class="mono">th_2mQ…v7K</span></summary><dl class="facts">  <div><dt>Block</dt><dd>1,204,883 · final</dd></div>  <div><dt>Signed by</dt><dd>Aroha Home Goods <span class="mono">ak_2Fx…9Qw</span></dd></div></dl></details></li>
+      </ol></section>
     </div></section>
     <section class="state" id="missing" aria-label="A pallet is missing"><div class="stack">
     <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
@@ -274,6 +583,32 @@
         <p><span class="badge ">✕ Declined</span> Settle it with Tasman outside GajuFreight.</p>
       </section>
     </div>
+    </div></section>
+    <section class="state" id="charge-paid" aria-label="Extra charge paid"><div class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head">
+      <div><div class="row"><h1 class="text-2xl m-0">GF-2026-0008</h1><span class="badge warn">1 pallet missing</span> <span class="badge custody">In transit</span></div><p class="muted">Homewares, 3 pallets · Aroha Home Goods to Lindqvist Retail BV</p></div>
+      
+    </div>
+    <div class="alert success" role="status"><span class="icon i-check" aria-hidden="true"></span><div><strong>You paid Tasman 120 木 for storage</strong><p>It went straight to them and is final. The shipment's price and the 900 木 still held haven't changed.</p></div></div>
+    <section class="card"><h2>Extra charges</h2><ul class="scan-list">
+          <li><span class="grow"><strong>Storage, 3 days at Maasvlakte II</strong><br><span class="badge final">Paid</span> 31 Oct, 09:12</span><strong class="amount">120 木</strong></li>
+          <li><span class="grow"><strong>Waiting, 4 hours at Tilburg</strong><br><span class="badge ">✕ Declined</span> Settle it with Tasman outside GajuFreight</span><strong class="amount">40 木</strong></li>
+        </ul><p class="text-sm muted">Paid straight to Tasman. They never change the price, the escrow or a dispute.</p></section>
+    </div></section>
+    <section class="state" id="confirmers" aria-label="Who can confirm this shipment"><div class="stack">
+    <a class="crumb" href="#in-transit"><span class="icon i-back" aria-hidden="true"></span> GF-2026-0012</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Who can confirm this shipment</h1></div><p class="muted">Their signatures release your money. You can add a company yourself; removing one needs Tasman to agree too.</p></div></div>
+    <section class="card"><h2>Companies that confirm</h2>
+        <ul class="scan-list">
+          <li><span class="icon i-shield" aria-hidden="true"></span><span class="grow"><strong>Yantian Terminal Services</strong> <span class="badge ok">Verified</span><br><small>Scans in at Yantian · done</small></span></li>
+          <li><span class="icon i-shield" aria-hidden="true"></span><span class="grow"><strong>Maasvlakte Port Services</strong> <span class="badge ok">Verified</span><br><small>Scans in at Rotterdam · done</small></span></li>
+          <li><span class="icon i-shield" aria-hidden="true"></span><span class="grow"><strong>Delta Customs Brokers</strong> <span class="badge ok">Verified</span><br><small>Customs at Rotterdam</small><p class="m-0 text-sm"><span class="badge pending">Removal waiting</span> You approved it. Tasman has to approve it too.</p></span></li>
+          <li><span class="icon i-shield" aria-hidden="true"></span><span class="grow"><strong>Brabant Road Haulage</strong> <span class="badge ok">Verified</span><br><small>Delivers to Tilburg</small></span><a class="btn" href="sign-action.html#remove-confirmer" aria-label="Remove Brabant Road Haulage">Remove</a></li>
+        </ul></section>
+    <section class="card stack"><h2 class="mt-0">Add a company</h2><p>Use this if a port or a delivery company changes. You can add one on your own, because it's your money their signature releases.</p>
+      <div><label for="conf-co">Company</label><span class="hint" id="conf-co-h">Tasman can never be on this list</span><select id="conf-co" aria-describedby="conf-co-h"><option selected>Tilburg Freight Surveyors · verified</option><option>Antwerp Gateway Terminal · verified</option></select></div>
+      <a class="btn primary" href="sign-action.html#add-confirmer">Add company</a></section>
     </div></section>
     <section class="state" id="loading" aria-label="Loading"><div class="stack">
     <p class="sr-only" role="status">Loading shipment GF-2026-0012</p>
@@ -345,7 +680,7 @@
             <div><dt>Paid to</dt><dd>Tasman Freight Forwarding <small><span class="badge ok">Verified</span> forwarder</small></dd></div>
             <div><dt>Deliver by</dt><dd>Sat 5 Dec 2026, 09:00 <small>block 1,222,140</small></dd></div>
             <div><dt>If it's late</dt><dd>You can reclaim whatever is still held</dd></div>
-            <div><dt>Who confirms</dt><dd>Yantian Terminal Services, Maasvlakte Port Services, Delta Customs Brokers, Brabant Road Haulage</dd></div>
+            <div><dt>Who confirms</dt><dd>Yantian Terminal Services, Maasvlakte Port Services, Delta Customs Brokers, Brabant Road Haulage <small><a href="#confirmers">Add or remove a company</a></small></dd></div>
             <div><dt>If you disagree</dt><dd>2 of 3 verified arbiters split what's still held, within 3 days <small>If they can't agree: 50% each</small></dd></div>
           </dl>
         </section>
@@ -365,5 +700,6 @@
       </dl>
     </details>
   </footer>
+  </div>
 </body>
 </html>

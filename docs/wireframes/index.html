@@ -45,6 +45,8 @@
       <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">Book and confirm</h3><ul class="scan-list">
         <li><span class="grow">Book and fund: <a href="book-shipment.html#review">review</a>, <a href="shipment-detail.html#awaiting">waiting for Tasman</a></span><span class="badge money">First demo</span></li>
         <li><span class="grow">Confirm with the bond: <a href="book-shipment.html#confirm">forwarder</a></span><span class="badge money">First demo</span></li>
+        <li><span class="grow">Not confirmed: <a href="shipment-detail.html#not-confirmed">shipper takes it back</a>, <a href="book-shipment.html#late">forwarder too late</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Cancel: <a href="sign-action.html#cancel-booking">shipper</a>, <a href="sign-action.html#decline-booking">forwarder</a>, <a href="shipment-detail.html#cancelled">cancelled</a></span><span class="badge">○ Later</span></li>
         <li><span class="grow">Book problems: <a href="book-shipment.html#short">balance too low</a>, <a href="book-shipment.html#paused">bookings paused</a></span><span class="badge">○ Later</span></li>
       </ul></section>
       <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">Sign</h3><ul class="scan-list">
@@ -53,6 +55,8 @@
       </ul></section>
       <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">Move and get paid</h3><ul class="scan-list">
         <li><span class="grow">Shipment: <a href="shipment-detail.html#in-transit">in transit</a>, <a href="shipment-detail.html#releasing">releasing</a>, <a href="shipment-detail.html#paid">paid out</a></span><span class="badge money">First demo</span></li>
+        <li><span class="grow">Forwarder: <a href="shipment-detail.html#forwarder">shipment</a></span><span class="badge money">First demo</span></li>
+        <li><span class="grow"><a href="shipment-detail.html#update">add an update</a>, <a href="shipment-detail.html#customs">customs clearance</a>, <a href="shipment-detail.html#confirmers">change who can confirm</a></span><span class="badge">○ Later</span></li>
         <li><span class="grow">Scan in: <a href="scan-session.html#scan">scan</a>, <a href="scan-session.html#review">sign</a>, <a href="scan-session.html#done">done</a></span><span class="badge money">First demo</span></li>
         <li><span class="grow">Scan problems: <a href="scan-session.html#exceptions">wrong labels</a>, <a href="scan-session.html#offline">no signal</a>, <a href="scan-session.html#not-allowed">not allowed</a>, <a href="scan-session.html#refresh">old list</a></span><span class="badge">○ Later</span></li>
         <li><span class="grow">Deliver: <a href="proof-of-delivery.html#load">scan</a>, <a href="proof-of-delivery.html#code">code</a>, <a href="proof-of-delivery.html#sign">sign</a></span><span class="badge money">First demo</span></li>
@@ -67,6 +71,28 @@
       <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">Delivery held for a day</h3><ul class="scan-list">
         <li><span class="grow">Driver: <a href="proof-of-delivery.html#no-code">no code</a>, <a href="proof-of-delivery.html#wrong-code">wrong code</a></span><span class="badge">○ Later</span></li>
         <li><span class="grow">Shipper: <a href="shipment-detail.html#held">challenge or wait</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Release it: <a href="shipment-detail.html#release-due">shipper</a>, <a href="shipment-detail.html#f-release-due">forwarder</a></span><span class="badge">○ Later</span></li>
+      </ul></section>
+      <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">A dispute</h3><ul class="scan-list">
+        <li><span class="grow">Report: <a href="receive-delivery.html#report">consignee</a>, <a href="sign-action.html#flag-dispute">driver flags it</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Flagged: <a href="dispute-panel.html#flagged">shipper</a>, <a href="dispute-panel.html#f-flagged">forwarder</a>, <a href="sign-action.html#dispute-shipper">deposit</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Nobody raises it: <a href="dispute-panel.html#lapse">flag runs out</a>, <a href="dispute-panel.html#lapsed">after</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Decide: <a href="dispute-panel.html#raised">shipper</a>, <a href="dispute-panel.html#f-raised">forwarder</a>, <a href="dispute-panel.html#vote">arbiter votes</a>, <a href="dispute-panel.html#voted">waiting</a>, <a href="dispute-panel.html#read-only">not on the panel</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Ruling: <a href="dispute-panel.html#ruled">shipper</a>, <a href="dispute-panel.html#f-ruled">forwarder</a>, <a href="dispute-panel.html#a-ruled">arbiter</a>, <a href="receive-delivery.html#outcome">consignee</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">No decision: <a href="dispute-panel.html#deadlock">shipper</a>, <a href="dispute-panel.html#a-deadlock">arbiter</a>, <a href="dispute-panel.html#fallback-paid">split paid</a></span><span class="badge">○ Later</span></li>
+      </ul></section>
+      <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">A refund</h3><ul class="scan-list">
+        <li><span class="grow">After the deadline: <a href="refund.html#available">nothing paid yet</a>, <a href="refund.html#partly-paid">some paid</a>, <a href="refund.html#refunded">refunded</a>, <a href="refund.html#forwarder">forwarder</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Not possible: <a href="refund.html#too-early">too early</a>, <a href="refund.html#delivered-first">delivered first</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Forwarder steps back: <a href="sign-action.html#step-back">sign</a>, <a href="shipment-detail.html#stepped-back">shipper sees</a></span><span class="badge">○ Later</span></li>
+      </ul></section>
+      <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">Extra charges</h3><ul class="scan-list">
+        <li><span class="grow">Propose: <a href="shipment-detail.html#propose-charge">forwarder</a>, <a href="shipment-detail.html#f-charges">their charges</a></span><span class="badge">○ Later</span></li>
+        <li><span class="grow">Answer: <a href="shipment-detail.html#charges">shipper</a>, <a href="sign-action.html#accept-charge">pay</a>, <a href="sign-action.html#decline-charge">decline</a>, <a href="shipment-detail.html#charge-paid">paid</a></span><span class="badge">○ Later</span></li>
+      </ul></section>
+      <section class="card mb-4 break-inside-avoid"><h3 class="mt-0">Messages and errors</h3><ul class="scan-list">
+        <li><span class="grow">Any screen: <a href="edge-states.html#no-wallet">wallet and network</a>, <a href="edge-states.html#signed-out">signing in</a>, <a href="edge-states.html#changed">on a shipment</a></span><span class="badge money">First demo</span></li>
+        <li><span class="grow">Contract refusals: <a href="edge-states.html">all of them</a></span><span class="badge">○ Later</span></li>
       </ul></section>
     </div>
     <h2>Two codes that never look alike</h2>

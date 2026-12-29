@@ -233,9 +233,6 @@
   .grid {
     display: grid;
   }
-  .hidden {
-    display: none;
-  }
   .inline {
     display: inline;
   }
@@ -271,6 +268,9 @@
   }
   .w-\[13\%\] {
     width: 13%;
+  }
+  .w-\[26\%\] {
+    width: 26%;
   }
   .w-auto {
     width: auto;
@@ -326,11 +326,17 @@
   .gap-x-3 {
     column-gap: calc(var(--spacing) * 3);
   }
+  .gap-x-6 {
+    column-gap: calc(var(--spacing) * 6);
+  }
   .p-0 {
     padding: 0px;
   }
   .px-0 {
     padding-inline: 0px;
+  }
+  .py-2\.5 {
+    padding-block: calc(var(--spacing) * 2.5);
   }
   .py-3 {
     padding-block: calc(var(--spacing) * 3);
@@ -823,6 +829,7 @@
   }
   .btn:disabled, .btn[aria-disabled='true'] {
     border-style: dashed;
+    background: var(--gf-well);
     color: var(--gf-muted);
     border-color: var(--gf-line-strong);
     cursor: not-allowed;
@@ -1547,6 +1554,24 @@
     font-size: var(--text-xl);
     line-height: 1.6;
   }
+  .sums.list {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .sums.list > div {
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+  }
+  .sums.list dd {
+    font-size: var(--text-lg);
+  }
+  .sums.list .op {
+    display: none;
+  }
+  .sums.list .total {
+    border-top: 2px solid var(--gf-ink);
+    padding-top: 0.5rem;
+  }
   .payments {
     display: flex;
     gap: 0.25rem;
@@ -1593,6 +1618,7 @@
     font-weight: 700;
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
   .queue {
     list-style: none;
