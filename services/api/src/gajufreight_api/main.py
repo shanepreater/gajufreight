@@ -15,18 +15,20 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from gajufreight_api import __version__, relay_routes
+from gajufreight_api import __version__, relay_routes, shipment_routes
+from gajufreight_api.chain_reader import ChainReader
 from gajufreight_api.errors import ApiError
 from gajufreight_api.poller import Poller
 from gajufreight_api.relay import Relay
 from gajufreight_api.settings import DemoSettings, demo_settings
+from gajufreight_api.shipment_routes import ShipmentStore
 from gajufreight_chain.http import ServiceError
 from gajufreight_chain.node import NodeClient
 from gajufreight_chain.tx_builder import TxBuilderClient
 
 logger = logging.getLogger(__name__)
 
-TRACK_SECONDS = 3.0  # about a microblock
+POLL_SECONDS = 3.0  # about a microblock
 
 
 class Health(BaseModel):
@@ -72,11 +74,19 @@ def _add_demo(app: FastAPI, demo: DemoSettings) -> None:
         ):
             relay = Relay(node, tx_builder, demo.public_url)
             app.state.relay = relay
-            with Poller("relay", relay.track, TRACK_SECONDS):
+            store = ShipmentStore()
+            app.state.shipments = store
+            platform = demo.deployment
+            reader = ChainReader(node, tx_builder, platform.platform, platform.height)
+            with (
+                Poller("relay", relay.track, POLL_SECONDS),
+                Poller("reader", lambda: reader.read(store.publish), POLL_SECONDS),
+            ):
                 yield
 
     app.router.lifespan_context = lifespan
     app.include_router(relay_routes.router)
+    app.include_router(shipment_routes.router)
 
 
 app = create_app(demo_settings(os.environ))

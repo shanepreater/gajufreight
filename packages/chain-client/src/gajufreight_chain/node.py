@@ -13,6 +13,7 @@ from gajufreight_chain.models import (
     Account,
     Generation,
     KeyBlock,
+    MicroBlock,
     MicroBlockTransactions,
     MinedTransaction,
     Status,
@@ -55,6 +56,10 @@ class NodeClient(JsonClient):
     def current_generation(self) -> Generation:
         """Return the top generation."""
         return self._get("/generations/current", Generation)
+
+    def micro_block(self, micro_block: str) -> MicroBlock:
+        """Return one microblock's header."""
+        return self._get(f"/micro-blocks/hash/{micro_block}/header", MicroBlock)
 
     def micro_block_transactions(self, micro_block: str) -> MicroBlockTransactions:
         """Return the transactions in one microblock."""

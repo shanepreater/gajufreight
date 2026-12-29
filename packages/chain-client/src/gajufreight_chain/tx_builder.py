@@ -74,6 +74,15 @@ class DecodedEvent(BaseModel):
     fields: list[object]
 
 
+class DecodedCall(BaseModel):
+    """A contract call's function and its arguments by name."""
+
+    model_config = ConfigDict(frozen=True)
+
+    function: str
+    args: dict[str, object]
+
+
 class TxBuilderClient(JsonClient):
     """Talks to a tx-builder on localhost."""
 
@@ -158,6 +167,11 @@ class TxBuilderClient(JsonClient):
             "POST", "/hash", {"parts": [part.model_dump() for part in parts]}
         )
         return str(body["hash"])
+
+    def decode_call(self, contract_name: str, call_data: str) -> DecodedCall:
+        """Read a call's function and arguments from its transaction's call data."""
+        request = {"contract_name": contract_name, "call_data": call_data}
+        return self._model(DecodedCall, "POST", "/calls/decode", request)
 
     def decode_events(
         self, contract_name: str, log: list[dict[str, object]]

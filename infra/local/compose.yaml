@@ -137,12 +137,15 @@ services:
       # published to this machine only. Wallets on it open links at PUBLIC_URL.
       DEMO_MODE: ${DEMO_MODE:-1}
       PUBLIC_URL: http://localhost:${API_PORT:-8000}
+      DEPLOYMENT_FILE: /deployment.json
       S3_ENDPOINT: http://s3:7070
       S3_BUCKET: ${S3_BUCKET:-evidence}
       S3_ACCESS_KEY: ${S3_ACCESS_KEY:?run infra/local/init-env.sh}
       S3_SECRET_KEY: ${S3_SECRET_KEY:?run infra/local/init-env.sh}
       BAO_ADDR: http://openbao:8200
       BAO_TOKEN: ${BAO_TOKEN:?run infra/local/init-env.sh}
+    volumes:
+      - ../../contracts/deployments/testnet.json:/deployment.json:ro
     read_only: true
     tmpfs: [/tmp]
     ports:

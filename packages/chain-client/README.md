@@ -5,7 +5,7 @@ A typed client for the Gajumaru node HTTP API, shared by GajuFreight's Python se
 | Module | What it does |
 | :--- | :--- |
 | `networks` | Testnet and mainnet: node URL, network id, finality rule |
-| `node` | `NodeClient`: status, key blocks, generations, microblock transactions, transaction info and finality, accounts, posting signed transactions |
+| `node` | `NodeClient`: status, key blocks, generations, microblock headers and transactions, transaction info and finality, accounts, posting signed transactions |
 | `models` | Pydantic models of the responses we read; amounts are `int` puck |
 | `events` | Recognising contract events by the hash of their name (spike E7b) |
 | `finality` | `is_final`: witness finality on mainnet, a depth elsewhere (HLD §7 Q17) |

@@ -1,10 +1,12 @@
 """A pretend chain and tx-builder, so the relay's rules are tested without a network."""
 
 from collections.abc import Iterator
+from dataclasses import replace
 
 import pytest
 
 from gajufreight_api.relay import Relay
+from gajufreight_api.settings import DemoSettings, Deployment
 from gajufreight_chain.models import (
     CallInfo,
     KeyBlock,
@@ -16,6 +18,12 @@ from gajufreight_chain.networks import TESTNET
 from gajufreight_chain.node import NodeClient, NodeError
 from gajufreight_chain.tx_builder import SignedCheck, TxBuilderClient, UnsignedTx
 
+# Nothing listens on these ports: a unit test never reaches a real chain.
+DEMO = DemoSettings(
+    deployment=Deployment("ct_platform", height=100),
+    network=replace(TESTNET, node_url="http://127.0.0.1:9/v3"),
+    tx_builder_url="http://127.0.0.1:9",
+)
 ALICE = "ak_alice"
 BOB = "ak_bob"
 
@@ -32,7 +40,13 @@ class FakeNode(NodeClient):
         self.outcome = "ok"
 
     def current_key_block(self) -> KeyBlock:
-        return KeyBlock(hash="kh_1", height=self.height, prev_key_hash="kh_0", time=0)
+        return KeyBlock(
+            hash="kh_1",
+            height=self.height,
+            prev_hash="kh_0",
+            prev_key_hash="kh_0",
+            time=0,
+        )
 
     def status(self) -> Status:
         return Status(

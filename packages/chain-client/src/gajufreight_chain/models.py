@@ -34,10 +34,15 @@ class Status(NodeModel):
 
 
 class KeyBlock(NodeModel):
-    """A key block: one per generation, it fixes the generation's height."""
+    """A key block: one per generation, it fixes the generation's height.
+
+    ``prev_hash`` is the block just before it: the last microblock of the generation
+    below, or that generation's key block if it has none.
+    """
 
     hash: str
     height: int
+    prev_hash: str
     prev_key_hash: str
     time: int
 
@@ -47,6 +52,19 @@ class Generation(NodeModel):
 
     key_block: KeyBlock
     micro_blocks: list[str]
+
+    @property
+    def last_block(self) -> str:
+        """The block the next generation must be built on."""
+        return self.micro_blocks[-1] if self.micro_blocks else self.key_block.hash
+
+
+class MicroBlock(NodeModel):
+    """A microblock's header: ``time`` is when it was mined, in Unix milliseconds."""
+
+    hash: str
+    height: int
+    time: int
 
 
 class Account(NodeModel):
