@@ -1,12 +1,15 @@
 # What the PR Risk Index may merge by itself (decision log #45). Read from main, so a PR can't
 # loosen its own rules, and a change to this file scores as critical.
 #
-# It's an allowlist: only paths marked "low" under min_tier can merge themselves. Everything else,
-# including any path added later, waits for the project owner.
+# Only Markdown under docs/ can merge itself, and not the files listed above it in min_tier: those
+# tell people and agents what to build or run. New docs are low unless listed, so add any that give
+# instructions. Everything else waits for the project owner.
 version: 1
 mode: enforce
 
 signals:
+  size:
+    deletion_weight: 1 # removing a doc's content matters as much as adding to it
   critical_files:
     default: 40
     paths: # first match wins
@@ -27,8 +30,16 @@ signals:
       "docs/contract-interface.md": medium
       "docs/brand/**": medium # designs are approved by eye
       "docs/wireframes/**": medium
+      "docs/ux/**": medium
+      "docs/hld.md": medium # what agents build from, and what's confirmed
+      "docs/implementation-blueprint.md": medium
+      "docs/dev-approach.md": medium
+      "docs/m1-build-plan.md": medium # an approved plan: its tasks need no further go-ahead
+      "docs/qpq-q-and-a.md": medium
+      "docs/deployment-plan.md": medium # commands people run
+      "docs/scripted-contract-deployment.md": medium
+      "docs/runbooks/**": medium
       "docs/**/*.md": low
-      "README.md": low
       ".github/**": high
       "contracts/**": high
       "services/**": high

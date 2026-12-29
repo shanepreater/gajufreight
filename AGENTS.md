@@ -40,7 +40,7 @@ An interface change (contract events or errors → `chain-types` → services �
 7. **Don't build on unconfirmed features** ([HLD §7](docs/hld.md#7-open-questions)). Say so and stop.
 8. **Commits and PRs are attributed to the user only.** No agent co-author trailers or "generated with" footers.
 9. **Keep agent context lean** for speed and cost. AGENTS.md, CLAUDE.md and skills hold rules, not explanations: link to docs instead of copying them, never duplicate between files, and load only the skill and docs the task needs. Every added line must earn its place.
-10. **Agents never merge a PR, change repository settings, deploy to a shared environment or send a mainnet transaction** without the project owner's go-ahead for that specific action. The local stack and testnet test runs are fine. Only the PR Risk Index merges by itself, and only [low-risk docs](.github/pr-risk-instructions.yml): never word, split or pad a change to lower its score, and add the `needs-review` label if the project owner should see it.
+10. **Agents never merge a PR or switch on auto-merge, change repository settings, deploy to a shared environment or send a mainnet transaction** without the project owner's go-ahead for that specific action. The local stack and testnet test runs are fine. Only the PR Risk Index merges by itself, and only [low-risk docs](.github/pr-risk-instructions.yml): never word, split or pad a change to lower its score, and open the PR with the `needs-review` label if the project owner should see it.
 11. **Never weaken, skip or delete a test, check or security control to get a pass.** Find the cause and fix that; retry only when the failure is the infrastructure's. If the check itself is wrong, say so and get a go-ahead.
 
 ## Contract invariants

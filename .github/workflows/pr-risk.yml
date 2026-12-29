@@ -8,7 +8,17 @@ name: PR Risk Index
 on:
   pull_request_target:
     branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled, edited]
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+      - converted_to_draft
+      - labeled
+      - unlabeled
+      - edited
+      - auto_merge_enabled
+      - auto_merge_disabled
 
 permissions: {}
 
@@ -19,20 +29,32 @@ concurrency:
 jobs:
   pr-risk:
     # The action doesn't check who wrote a PR, and this repo is public. Forks, bots and other
-    # people's PRs are never scored, so they can never merge themselves.
+    # people's PRs are never scored, so they can never merge themselves. Drafts are scored: a skipped
+    # check counts as passed, which would let a push made while in draft go unscored.
     if: >-
-      !github.event.pull_request.draft
-      && github.event.pull_request.head.repo.full_name == github.repository
+      github.event.pull_request.head.repo.full_name == github.repository
       && github.event.pull_request.user.login == github.repository_owner
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      PIP_ONLY_BINARY: ":all:" # the action installs PyYAML: never run a package's build script
     permissions:
       contents: write # switch on auto-merge
       pull-requests: write # comment, label and switch on auto-merge
       issues: write # create the risk labels
     steps:
-      - uses: argodevops/argo-pr-risk-index@988788d8d917ebd0a256245714d5492a14b7bd16 # v2.0.0
+      - id: risk
+        uses: argodevops/argo-pr-risk-index@988788d8d917ebd0a256245714d5492a14b7bd16 # v2.0.0
         with:
           # A merge made with this token starts no workflows on main. That's fine for the docs it
           # merges: the quality gate has already passed on the PR.
           merge-token: ${{ github.token }}
+
+      # The check passes at every tier, so auto-merge left on would merge code once CI passes. The
+      # action only warns if it can't switch it off, and leaves it alone if a person switched it on.
+      - name: Fail if auto-merge is on above low risk
+        if: steps.risk.outputs.tier != 'low' || github.event.pull_request.draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}
+        run: test "$(gh api "$PR" --jq '.auto_merge != null')" = false
