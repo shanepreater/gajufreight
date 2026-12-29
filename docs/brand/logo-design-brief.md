@@ -9,7 +9,7 @@
 ---
 
 ## 2. Visual Identity & Brand Continuity
-The Gaju ecosystem uses a clean, tech-forward, minimal aesthetic centered around structural balance, clarity, and Japanese functional design principles.
+The Gaju ecosystem uses a clean, tech-forward, minimal aesthetic centred on structural balance, clarity, and Japanese functional design principles.
 
 ### Key Ecosystem Design Motifs:
 1. **The Symbol / Currency Link:** The core Gaju symbol originates from the Japanese Kanji **木** (*Ki*, meaning tree), reflecting the underlying Banyan tree root/branch architecture (*Groot* root layer with branching platforms).
@@ -26,25 +26,25 @@ The Gaju ecosystem uses a clean, tech-forward, minimal aesthetic centered around
 The logo must consist of an **Icon (Mark)** + **Logotype (Wordmark)** designed to work together or as standalone elements.
 
 ### Concept Direction A: The "Gaju Flow & Freight" (Recommended)
-* **Iconography:** A stylized integration of the **木** (Ki / tree branch) motif crossed with forward motion arrows, container grid lines, or a dynamic isometric shipping box/cube.
+* **Iconography:** A stylised integration of the **木** (Ki / tree branch) motif crossed with forward motion arrows, container grid lines, or a dynamic isometric shipping box/cube.
 * **Symbolic Meaning:** Represents trade moving along the Gajumaru network branches—seamless logistics sitting on top of the root resource layer.
 
 ### Concept Direction B: The "Geometric Intercept / Route"
-* **Iconography:** Clean geometric lines forming a stylized **'G'** integrated with a shipping arrow, transit vector, or interconnected nodes/cargo mark.
+* **Iconography:** Clean geometric lines forming a stylised **'G'** integrated with a shipping arrow, transit vector, or interconnected nodes/cargo mark.
 * **Symbolic Meaning:** Represents direct point-to-point shipping, fast settlement, and transparent logistics.
 
 ---
 
-## 4. Typography & Color Palette
+## 4. Typography & Colour Palette
 
 ### Typography:
 * **Primary Text:** "GajuFreight"
 * **Style:** Modern, bold geometric sans-serif (e.g., Inter, Montserrat, or custom geometric typeface matching GajuMarket/QPQ brand guidelines).
-* **Treatment:** Clean kerning; optional visual distinction between **"Gaju"** (medium/regular weight) and **"Freight"** (bold or stylized weight) to preserve product family naming hierarchy.
+* **Treatment:** Clean kerning; optional visual distinction between **"Gaju"** (medium/regular weight) and **"Freight"** (bold or stylised weight) to preserve product family naming hierarchy.
 
-### Color Palette:
+### Colour Palette:
 * **Primary (Gaju Core):** Dark Charcoal / Off-Black (`#111827` or `#1A1A1A`) and Crisp White (`#FFFFFF`).
-* **Accent (Freight / Logistics Identity):** Industrial / Freight Accent Color (e.g., International Signal Orange `#FF5722` or Cargo Blue `#0066FF`) to distinguish the freight product line while harmonizing with the dark/light neutral base.
+* **Accent (Freight / Logistics Identity):** Industrial / Freight Accent Colour (e.g., International Signal Orange `#FF5722` or Cargo Blue `#0066FF`) to distinguish the freight product line while harmonising with the dark/light neutral base.
 
 ---
 
@@ -53,7 +53,7 @@ The logo must consist of an **Icon (Mark)** + **Logotype (Wordmark)** designed t
 ### Format Requirements:
 1. **Primary Format:** Pure, clean **SVG (Scalable Vector Graphics)**.
    * Outlined text/fonts (converted to vector paths).
-   * Clean node points and organized layer hierarchy.
+   * Clean node points and organised layer hierarchy.
    * No embedded raster images or unexpanded strokes/effects.
 2. **Secondary Formats (Derived from SVG):**
    * High-resolution PNG (Transparent background, Light & Dark mode variants).
@@ -61,9 +61,9 @@ The logo must consist of an **Icon (Mark)** + **Logotype (Wordmark)** designed t
 
 ### Required Variations:
 * **Full Horizontal Logo:** Icon + "GajuFreight" logotype.
-* **Stacked Logo:** Icon centered above "GajuFreight".
+* **Stacked Logo:** Icon centred above "GajuFreight".
 * **Standalone Icon (App Icon / Favicon):** Square-cropped 1:1 format suitable for web browser tabs, mobile apps, and UI badges.
-* **Monochrome / Single-Color Versions:** Solid black and solid white for stamps, shipping labels, and single-color print media.
+* **Monochrome / Single-Colour Versions:** Solid black and solid white for stamps, shipping labels, and single-colour print media.
 
 ---
 
