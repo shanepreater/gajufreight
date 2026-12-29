@@ -69,7 +69,8 @@ send(Signer, Network, Platform, Fun, Args) ->
 
 %% What a call would return now, as {ok, Value} or {revert | error, Reason}. Nothing is sent.
 view(Platform, Fun, Args) ->
-    {Nobody, _} = chain_tx:keypair(<<0:256>>),
+    %% A new account each time: the node refuses a dry run from one that has sent anything.
+    {Nobody, _} = chain_tx:keypair(crypto:strong_rand_bytes(32)),
     {ok, Tx} = call(Nobody, 1, 0, Platform, Fun, Args),
     result(chain_tx:dry_run(Tx, Nobody)).
 

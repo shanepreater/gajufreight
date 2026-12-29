@@ -8,7 +8,8 @@
 %%   --node HOST:PORT  the node to use (default the network's node_url)
 %%   --keys FILE       the platform's admin keys (default gaju-private/testnet-platform.json)
 %%   --arbiters FILE   the arbiters' throwaway keys and made-up company details, created if
-%%                     missing (default gaju-private/testnet-arbiters.json, never committed)
+%%                     missing (default testnet-arbiters.json beside the --keys file, never
+%%                     committed)
 %%   --libs DIR|zx     a build-toolchain.sh build, or the zx packages (default zx)
 %%
 %% What's done is read from the chain, so running it again sends only what's missing. Doing a
@@ -20,10 +21,11 @@
 -define(QUORUM, 2).
 
 main(Args) ->
-    Private = filename:join(root(), "gaju-private"),
-    Opts = options(Args, #{libs => "zx", node => default,
-                           keys => filename:join(Private, "testnet-platform.json"),
-                           arbiters => filename:join(Private, "testnet-arbiters.json")}),
+    Given = options(Args, #{libs => "zx", node => default,
+                            keys => filename:join([root(), "gaju-private", "testnet-platform.json"])}),
+    %% Beside the keys, so a new worktree given only --keys doesn't make a second set of arbiters.
+    Beside = filename:join(filename:dirname(maps:get(keys, Given)), "testnet-arbiters.json"),
+    Opts = maps:merge(#{arbiters => Beside}, Given),
     [load(M) || M <- [chain_tx, platform_ops, faucet]],
     ok = chain_tx:load_libs(maps:get(libs, Opts)),
     try setup(Opts)
@@ -128,7 +130,7 @@ load(Module) ->
 options([], Opts) -> Opts;
 options(["--node", N | R], O) -> options(R, O#{node := N});
 options(["--keys", F | R], O) -> options(R, O#{keys := F});
-options(["--arbiters", F | R], O) -> options(R, O#{arbiters := F});
+options(["--arbiters", F | R], O) -> options(R, O#{arbiters => F});
 options(["--libs", L | R], O) -> options(R, O#{libs := L});
 options([Other | _], _) -> abort("unknown option ~s (see the top of this script)", [Other]).
 
