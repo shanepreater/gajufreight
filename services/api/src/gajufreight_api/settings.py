@@ -42,6 +42,7 @@ class DemoSettings:
     network: Network = TESTNET
     tx_builder_url: str = DEFAULT_URL
     public_url: str = "http://localhost:8000"
+    data_dir: Path = Path(".data")  # goods, evidence and delivery codes
 
     def __post_init__(self) -> None:
         """Refuse plain HTTP except on this machine (threat model T5)."""
@@ -65,4 +66,5 @@ def demo_settings(environ: Mapping[str, str]) -> DemoSettings | None:
         network=network,
         tx_builder_url=environ.get("TX_BUILDER_URL", DemoSettings.tx_builder_url),
         public_url=environ.get("PUBLIC_URL", DemoSettings.public_url),
+        data_dir=Path(environ.get("DATA_DIR", DemoSettings.data_dir)),
     )

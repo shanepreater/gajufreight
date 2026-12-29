@@ -14,10 +14,11 @@ COPY services services
 RUN uv sync --locked --no-dev --no-editable --package gajufreight-api
 
 FROM python:3.14-slim@sha256:00ebdcac87ebf7fd62576d8bbe8f8f1e94198befcc4e38c4db9671e61e0dfcfe
-RUN useradd --system --uid 10001 --no-create-home api
+RUN useradd --system --uid 10001 --no-create-home api \
+  && install -d -o 10001 -m 700 /data
 COPY --from=build /app/.venv /app/.venv
 USER 10001
-ENV PATH=/app/.venv/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+ENV PATH=/app/.venv/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 DATA_DIR=/data
 # No access log: a wallet's link is a secret, and it is in the path.
 EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \

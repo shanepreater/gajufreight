@@ -12,11 +12,14 @@ from contextlib import asynccontextmanager
 from typing import Literal
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from gajufreight_api import __version__, relay_routes, shipment_routes
+from gajufreight_api import __version__, booking_routes, relay_routes, shipment_routes
+from gajufreight_api.bookings import Bookings
 from gajufreight_api.chain_reader import ChainReader
+from gajufreight_api.documents import Documents
 from gajufreight_api.errors import ApiError
 from gajufreight_api.poller import Poller
 from gajufreight_api.relay import Relay
@@ -58,6 +61,12 @@ def create_app(demo: DemoSettings | None = None) -> FastAPI:
         logger.warning("chain unavailable: %s", error)
         return JSONResponse({"code": "CHAIN_UNAVAILABLE"}, status_code=503)
 
+    @app.exception_handler(RequestValidationError)
+    def invalid(_request: Request, error: RequestValidationError) -> JSONResponse:
+        # Where the mistakes are, so a form can point at them.
+        fields = [".".join(map(str, e["loc"][1:])) for e in error.errors()]
+        return JSONResponse({"code": "BAD_REQUEST", "fields": fields}, status_code=422)
+
     if demo is not None:
         _add_demo(app, demo)
     return app
@@ -77,6 +86,10 @@ def _add_demo(app: FastAPI, demo: DemoSettings) -> None:
             store = ShipmentStore()
             app.state.shipments = store
             platform = demo.deployment
+            documents = Documents(demo.data_dir)
+            app.state.bookings = Bookings(
+                relay, tx_builder, store, documents, platform.platform
+            )
             reader = ChainReader(node, tx_builder, platform.platform, platform.height)
             with (
                 Poller("relay", relay.track, POLL_SECONDS),
@@ -87,6 +100,7 @@ def _add_demo(app: FastAPI, demo: DemoSettings) -> None:
     app.router.lifespan_context = lifespan
     app.include_router(relay_routes.router)
     app.include_router(shipment_routes.router)
+    app.include_router(booking_routes.router)
 
 
 app = create_app(demo_settings(os.environ))

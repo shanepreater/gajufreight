@@ -167,6 +167,7 @@ class ShipmentSummary(BaseModel):
 class Shipment(ShipmentSummary):
     """A shipment in full."""
 
+    job: str  # the hash of the goods and the consignee, which stay off-chain
     dispute: Dispute
     offers: list[Offer]
     agreed: Terms | None = None
@@ -254,6 +255,7 @@ def _requested(event: ChainEvent) -> Shipment | None:
         parent=contract_address(args["parent"]) if args["parent"] else None,
         shipper=str(event.fields[1]),
         consignment=Consignment.model_validate(args["consignment"]),
+        job=str(args["job"]),
         dispute=Dispute.model_validate(args["dispute"]),
         offers=[Offer(forwarder=a) for a in dict.fromkeys(invited)],
         requested_at=event.time,

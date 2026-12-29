@@ -18,7 +18,7 @@ infra/local/init-env.sh                                    # once: random creden
 docker compose -f infra/local/compose.yaml up --build -d   # first build of the tx-builder takes a few minutes
 curl localhost:8000/health                                 # {"status":"ok",...}
 open http://localhost:8000/docs                            # the API's docs
-docker compose -f infra/local/compose.yaml down            # stop; add -v to delete the data too
+docker compose -f infra/local/compose.yaml down            # stop; add -v to delete the data too, goods and evidence included
 ```
 
 ## What runs

@@ -1,6 +1,6 @@
 # API
 
-The GajuFreight API (Python, FastAPI). It builds unsigned transactions and never holds user keys (hard rule 1). So far it has a health check and, when the testnet demo is on, the signing relay and the shipment reader.
+The GajuFreight API (Python, FastAPI). It builds unsigned transactions and never holds user keys (hard rule 1). So far it has a health check and, when the testnet demo is on, the booking steps, the signing relay and the shipment reader.
 
 ## Run
 
@@ -16,10 +16,46 @@ DEMO_MODE=1 uv run uvicorn gajufreight_api.main:app --reload --no-access-log   #
 | `TX_BUILDER_URL` | `http://127.0.0.1:8790` | The [tx-builder](../tx-builder/README.md) |
 | `PUBLIC_URL` | `http://localhost:8000` | Where wallets reach this API: `https`, or `http` on localhost only |
 | `DEPLOYMENT_FILE` | `contracts/deployments/testnet.json` | Which Platform to follow, and from which height |
+| `DATA_DIR` | `.data` (`/data` in the image) | Where goods, evidence and delivery codes are kept. **Back it up:** the chain holds only their hashes |
+
+## Booking steps
+
+Each one builds a transaction, tries it on the chain, and returns it for one wallet to sign. **The contract decides** who may do what and when: a call it would refuse is never offered for signing, and its own [error code](../../docs/contract-interface.md) comes back instead.
+
+| Request | Signed by | Body |
+| :--- | :--- | :--- |
+| `POST /shipments` | Shipper | `signer`, `invited` forwarders, `consignment`, `dispute` terms and `goods` |
+| `POST /shipments/{id}/quote` | Forwarder | `signer`, `price` (puck, as text), `schedule`, `deadline`, `attestors`, `valid_until` |
+| `POST /shipments/{id}/accept` | Shipper | `forwarder`, and the `terms_hash` of the offer they saw, so a changed offer is refused |
+| `POST /shipments/{id}/book` | Shipper | None. Sends exactly the agreed price |
+| `POST /shipments/{id}/confirm` | Forwarder | None. Sends the bond the fee comes from |
+| `POST /shipments/{id}/scan-in` | An agreed attestor | `signer`, `location`, `packages`, `note` |
+| `POST /shipments/{id}/deliver` | An agreed attestor | `signer`, `packages`, `note` and the customer's `code`, if they gave it |
+| `GET /shipments/{id}/goods` | — | Returns what is in each package, the address, and the delivery code once booked |
+
+The answer has the wallet's `link`, an `id` to follow at `/signing-requests/{id}`, the `amount` and `network_fee` in puck, and `expires_at`. On the forwarder's quote and confirmation, `platform_fee` holds our fee and the rate and minimum it comes from, read from that quote's own contract; it is never above 10% of the price.
+
+- **Packages** are numbered `P1`, `P2`… in the order given, one for each unit in the consignment.
+- **Off-chain:** goods, notes and scans are stored in `DATA_DIR`. The chain gets a hash, salted so nobody can guess what is behind it, and a document that no longer matches its hash is never returned.
+- **Delivery code:** the last payment is released at once only with the right code *and* every package. Otherwise it waits for the shipper, or for the challenge window. After 5 wrong tries the code is locked, and delivery can still be recorded without it.
+- **Not here yet:** sign-in ([#81](https://github.com/shanepreater/gajufreight/issues/81), [#82](https://github.com/shanepreater/gajufreight/issues/82)). Until then anyone who can reach the API can read `goods`, which is why these exist only in the demo.
+
+Errors, besides the contract's:
+
+| Code | Status | When |
+| :--- | :--- | :--- |
+| `BAD_REQUEST` | 422 | The body is wrong; `fields` says where |
+| `WRONG_PACKAGE_COUNT`, `UNKNOWN_PACKAGE`, `WRONG_DELIVERY_CODE` | 400 | The goods don't match the consignment, or a scan or code doesn't match the shipment |
+| `UNKNOWN_DOCUMENT` | 404 | The shipment wasn't requested through this API, so it doesn't hold its goods |
+| `NOT_AGREED` | 409 | No offer has been accepted |
+| `INSUFFICIENT_FUNDS` | 409 | The signer can't cover the amount plus the most the call could cost (its whole gas limit, about 0.005 Gaju, although far less is charged) |
+| `DELIVERY_CODE_LOCKED` | 409 | Five wrong codes |
+| `CALL_REFUSED` | 409 | The chain would refuse the call without giving a code |
+| `ALTERED_DOCUMENT` | 500 | A stored document no longer matches its hash |
 
 ## Signing relay
 
-[ADR 0012](../../docs/adr/0012-transaction-building-and-grids-relay.md). Nothing public opens a request yet: the booking endpoints will ([#186](https://github.com/shanepreater/gajufreight/issues/186)), through `Relay.open`.
+[ADR 0012](../../docs/adr/0012-transaction-building-and-grids-relay.md). The booking steps open its requests.
 
 | Request | For | Returns |
 | :--- | :--- | :--- |

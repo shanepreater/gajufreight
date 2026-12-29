@@ -146,6 +146,7 @@ services:
       BAO_TOKEN: ${BAO_TOKEN:?run infra/local/init-env.sh}
     volumes:
       - ../../contracts/deployments/testnet.json:/deployment.json:ro
+      - api-data:/data
     read_only: true
     tmpfs: [/tmp]
     ports:
@@ -154,3 +155,4 @@ services:
 volumes:
   postgres-data:
   s3-data:
+  api-data:
