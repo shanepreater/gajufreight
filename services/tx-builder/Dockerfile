@@ -1,7 +1,7 @@
 # tx-builder image (ADR 0012). Build from the repo root:
 #   docker build -f services/tx-builder/Dockerfile --build-arg NETWORK=build .
 # NETWORK picks contracts/networks/<NETWORK>.json; "build" has a placeholder platform
-# address, so use the real network once Platform is deployed there (#71).
+# address, so the local stack passes "testnet" (infra/local/compose.yaml).
 # Sophia and Hakuzaru come from the pinned build (contracts/tools/build-toolchain.sh,
 # threat model G1). The image holds no keys.
 

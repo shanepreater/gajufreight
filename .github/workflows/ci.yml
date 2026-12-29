@@ -116,6 +116,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: SOPHIA_LIBS="$HOME/sophia" escript contracts/tools/build.escript --check
 
+      - name: Deployment steps (offline tests)
+        if: ${{ !cancelled() }}
+        run: contracts/tools/test.sh
+
       - name: Hakuzaru builds and signs exactly as the zx packages do
         if: ${{ !cancelled() }}
         run: escript contracts/tools/check-toolchain.escript "$HOME/sophia"

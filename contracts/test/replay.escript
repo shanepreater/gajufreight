@@ -51,7 +51,7 @@ main([Mode | Args]) when Mode =:= "plan"; Mode =:= "encode" ->
                  "encode" -> #{max_blocks => infinity, max_value => infinity}
              end,
     Opts = options(Args, Budget#{traces => default_traces(), libs => "zx", limit => all, seed => 1}),
-    ok = code:add_paths(ebins(maps:get(libs, Opts))),
+    ok = load_chain_tx(maps:get(libs, Opts)),
     Chosen = select(load(maps:get(traces, Opts)), Opts),
     case Mode of
         "plan" -> plan(Chosen, Opts);
@@ -62,7 +62,7 @@ main(["run" | Args]) ->
                            traces => default_traces(), libs => "zx", limit => all, seed => 1,
                            node => "tsuriai.jp:4013", concurrency => 8,
                            funder => filename:join([root(), "gaju-private", "testnet-funder.json"])}),
-    ok = code:add_paths(ebins(maps:get(libs, Opts))),
+    ok = load_chain_tx(maps:get(libs, Opts)),
     Chosen = select(load(maps:get(traces, Opts)), Opts),
     live(Chosen, Opts);
 main(_) ->
@@ -194,7 +194,7 @@ build(S = #{"op" := Op, "contract" := Label, "function" := Fun}, Run) ->
 %% The runner's FATE must match Hakuzaru's Sophia-literal path, which the spike proved on testnet:
 %% the same call built both ways, for a hash, an option, a record, a tuple and variants.
 self_check() ->
-    Run = #{addresses => #{"Q#1" => contract_address(<<2:256>>)}, offset => 0, seed => "self-check"},
+    Run = #{addresses => #{"Q#1" => chain_tx:contract_address(<<2:256>>)}, offset => 0, seed => "self-check"},
     {Me, _} = account("me", Run),
     Q = contract("Q#1", Run),
     Hash = lists:duplicate(64, $a),
@@ -214,8 +214,6 @@ self_check() ->
      end || {Kind, Fun, Json, Sophia} <- Cases],
     ok.
 
-contract_address(Pub) -> binary_to_list(gmser_api_encoder:encode(contract_pubkey, Pub)).
-
 %% A call that returns a contract it created (Platform.new_quote, book) names it from then on.
 bind_result(#{"result" := #{"$addr" := Label}}, Run) -> bind(Label, contract, Run);
 bind_result(_, Run) -> Run.
@@ -225,11 +223,7 @@ bind_result(_, Run) -> Run.
 %% Funds every account the chosen traces use, replays the traces a few at a time, and compares
 %% every step's outcome, result, events and balance changes with the demo's (README).
 live(Chosen, Opts) ->
-    {ok, _} = application:ensure_all_started(hakuzaru),
-    [Host, Port] = string:split(maps:get(node, Opts), ":", trailing),
-    ok = hz:chain_nodes([{Host, list_to_integer(Port)}]),
-    ok = hz:timeout(30000),  % public testnet nodes can be slow to answer
-    {ok, NetworkID} = hz:network_id(),
+    {ok, NetworkID} = chain_tx:connect(maps:get(node, Opts)),
     self_check(),
     io:format("seed ~b: replaying ~b traces on ~s (~s)~n",
               [maps:get(seed, Opts), length(Chosen), maps:get(node, Opts), NetworkID]),
@@ -242,8 +236,7 @@ live(Chosen, Opts) ->
 funder(File) ->
     {ok, Bin} = file:read_file(File),
     {ok, #{"seed_hex" := Hex}} = zj:decode(Bin),
-    #{public := Pub, secret := Sec} = ecu_eddsa:sign_seed_keypair(binary:decode_hex(list_to_binary(Hex))),
-    {binary_to_list(gmser_api_encoder:encode(account_pubkey, Pub)), Sec}.
+    chain_tx:keypair(binary:decode_hex(list_to_binary(Hex))).
 
 %% Tops every account up to what its trace needs. Keys come from each trace's id, so a later run
 %% reuses what an earlier one left and needs only the difference.
@@ -253,11 +246,11 @@ fund(Chosen, {Funder, Secret}, NetworkID) ->
     %% Each balance is read once: spends still pending from an earlier run can land meanwhile.
     %% Thousands of reads, so 16 at a time; a public node stalls on some for its full timeout.
     io:format("reading ~b balances~n", [length(Needs)]),
-    Balances = pmap(fun({Address, _}) -> balance(Address) end, Needs, 16),
+    Balances = pmap(fun({Address, _}) -> chain_tx:balance(Address) end, Needs, 16),
     TopUps = [{Address, Need, Need - B} || {{Address, Need}, B} <- lists:zip(Needs, Balances), Need > B],
     Total = lists:sum([Short || {_, _, Short} <- TopUps]),
     %% What sub-funders kept from an earlier run counts too (fan_out/3).
-    Have = balance(Funder) + lists:sum([balance(Sub) || {Sub, _} <- sub_funders()]),
+    Have = chain_tx:balance(Funder) + lists:sum([chain_tx:balance(Sub) || {Sub, _} <- sub_funders()]),
     io:format("funding ~b accounts with ~s Gaju; the funder ~s holds ~s~n",
               [length(TopUps), gaju(Total), Funder, gaju(Have)]),
     %% Leave room for the spends themselves, made once by the funder or a sub-funder and once more
@@ -307,7 +300,7 @@ deal(Items, N) ->
 spend_all(Targets, From, NetworkID) -> spend_all(Targets, From, NetworkID, 5).
 
 spend_all(Targets, {From, Secret} = Spender, NetworkID, Tries) ->
-    {ok, #{"nonce" := Last}} = ask(fun() -> hz:acc(From) end),
+    {ok, #{"nonce" := Last}} = chain_tx:ask(fun() -> hz:acc(From) end),
     try
         spend_batches(Targets, Last + 1, From, Secret, NetworkID)
     catch
@@ -322,65 +315,17 @@ spend_all(Targets, {From, Secret} = Spender, NetworkID, Tries) ->
 spend_batches([], _, _, _, _) -> ok;
 spend_batches(Targets, Nonce, From, Secret, NetworkID) ->
     {Batch, Rest} = lists:split(min(?PENDING, length(Targets)), Targets),
-    Due = [{Address, Short} || {Address, Need, _} <- Batch, (Short = Need - balance(Address)) > 0],
-    {ok, Height} = ask(fun hz:top_height/0),
-    Hashes = [case posted(fun() -> hz:spend(From, Secret, Address, Amount, ?GAS_PRICE, 20000,
+    Due = [{Address, Short} || {Address, Need, _} <- Batch, (Short = Need - chain_tx:balance(Address)) > 0],
+    {ok, Height} = chain_tx:ask(fun hz:top_height/0),
+    Hashes = [case chain_tx:posted(fun() -> hz:spend(From, Secret, Address, Amount, ?GAS_PRICE, 20000,
                                              Height + 100, Nonce + I, <<>>, NetworkID) end) of
                   {ok, Hash} -> Hash;
                   {rejected, Why} ->
                       throw({fail, io_lib:format("~b to ~s at nonce ~b rejected: ~p",
                                                  [Amount, Address, Nonce + I, Why])})
               end || {I, {Address, Amount}} <- lists:zip(lists:seq(0, length(Due) - 1), Due)],
-    [mined(Hash) || Hash <- Hashes],
+    [chain_tx:mined(Hash) || Hash <- Hashes],
     spend_batches(Rest, Nonce + length(Due), From, Secret, NetworkID).
-
-%% Posts a transaction. The node sometimes rejects a valid one as "Invalid tx" for a few seconds
-%% after the sender's last transactions were mined, so a rejection is retried before it counts.
-posted(Post) ->
-    retry(fun() ->
-              case Post() of
-                  {ok, #{"tx_hash" := Hash}} -> {done, {ok, Hash}};
-                  Rejected -> {again, {rejected, Rejected}}
-              end
-          end, 6, 10000).
-
-%% Calls Attempt until it returns {done, Value}, or Tries times, sleeping Ms between; then the
-%% last {again, Value}'s value.
-retry(Attempt, Tries, Ms) ->
-    case Attempt() of
-        {done, Value} -> Value;
-        {again, Value} when Tries =< 1 -> Value;
-        {again, _} -> timer:sleep(Ms), retry(Attempt, Tries - 1, Ms)
-    end.
-
-%% A node read, retried when the node times out or errors; "not found" is an answer.
-ask(Read) ->
-    retry(fun() ->
-              case Read() of
-                  {ok, _} = Answer -> {done, Answer};
-                  {error, "Account not found"} = Answer -> {done, Answer};
-                  Failed -> {again, Failed}
-              end
-          end, 5, 5000).
-
-%% A failed read inside a trace is reported against that trace (live_step/2).
-balance(Address) ->
-    case ask(fun() -> hz:acc(Address) end) of
-        {ok, #{"balance" := B}} -> B;
-        {error, "Account not found"} -> 0;
-        Failed -> throw({fail, io_lib:format("balance of ~s: ~p", [Address, Failed])})
-    end.
-
-%% Waits until a transaction is in a microblock: a few seconds when the miner is up.
-mined(Hash) ->
-    Found = retry(fun() ->
-                      case hz:tx(Hash) of
-                          {ok, #{"block_height" := H}} when H > 0 -> {done, ok};
-                          _ -> {again, missing}
-                      end
-                  end, 180, 2000),
-    Found =:= ok orelse throw({fail, io_lib:format("~s not mined after 6 minutes", [Hash])}),
-    ok.
 
 %% A few traces at a time: each uses only its own accounts, so they don't share nonces.
 pool(Traces, N, NetworkID) ->
@@ -422,7 +367,7 @@ collect(Left, Done, Acc) ->
 
 run_trace(T, NetworkID) ->
     Id = maps:get("id", T),
-    {ok, Top} = ask(fun hz:top_height/0),
+    {ok, Top} = chain_tx:ask(fun hz:top_height/0),
     Run = #{addresses => #{}, offset => Top - 1, seed => Id, network => NetworkID,
             gas => [], skipped => 0},
     Numbered = lists:zip(lists:seq(1, length(steps(T))), steps(T)),
@@ -454,11 +399,11 @@ live_step({I, S}, Run) ->
 
 %% Waits for that many key blocks from now, so a deadline the trace waits out has passed.
 advance(N) ->
-    {ok, From} = ask(fun hz:top_height/0),
+    {ok, From} = chain_tx:ask(fun hz:top_height/0),
     wait_height(From + N).
 
 wait_height(Target) ->
-    case ask(fun hz:top_height/0) of
+    case chain_tx:ask(fun hz:top_height/0) of
         {ok, H} when H >= Target -> ok;
         _ -> timer:sleep(10000), wait_height(Target)
     end.
@@ -475,19 +420,8 @@ send(S, Run) ->
     Watch = lists:usort([CallerLabel | maps:keys(maps:get("balances", S, #{}))]),
     Before = balances(Watch, Run),
     Signed = hz:sign_tx(unsigned(S, Caller, Run), Secret, maps:get(network, Run)),
-    Hash = case posted(fun() -> hz:post_tx(Signed) end) of
-               {ok, H} -> H;
-               {rejected, Why} ->
-                   %% A post whose reply timed out may still have reached the node; its retry
-                   %% is then a duplicate the node refuses, while the original is mined.
-                   Known = tx_hash(Signed),
-                   case ask(fun() -> hz:tx(Known) end) of
-                       {ok, _} -> Known;
-                       _ -> throw({fail, io_lib:format("rejected when posted: ~p", [Why])})
-                   end
-           end,
-    mined(Hash),
-    {ok, #{"call_info" := CI0}} = ask(fun() -> hz:tx_info(Hash) end),
+    Hash = chain_tx:submit(Signed),
+    {ok, #{"call_info" := CI0}} = chain_tx:ask(fun() -> hz:tx_info(Hash) end),
     CI = CI0#{"tx_hash" => Hash},
     Run1 = outcome(S, CI, Run),
     events(S, CI, Run1),
@@ -497,7 +431,7 @@ send(S, Run) ->
 unsigned(S = #{"op" := "deploy", "contract" := Kind}, Caller, Run) ->
     Compiled = compiled(Kind, maps:get("platform", S, undefined), Run),
     Args = args(Kind, "init", maps:get("args", S), Run),
-    {Nonce, TTL} = nonce_ttl(Caller),
+    {Nonce, TTL} = chain_tx:nonce_ttl(Caller),
     %% Hakuzaru 0.9.1 bundles a create's source by moving the whole VM into a temporary
     %% directory and deleting it, so concurrent creates would pull the working directory out
     %% from under each other. One at a time.
@@ -509,25 +443,10 @@ unsigned(S = #{"op" := "deploy", "contract" := Kind}, Caller, Run) ->
 unsigned(S = #{"contract" := Label, "function" := Fun}, Caller, Run) ->
     Kind = kind(Label),
     Args = args(Kind, Fun, maps:get("args", S), Run),
-    {Nonce, TTL} = nonce_ttl(Caller),
+    {Nonce, TTL} = chain_tx:nonce_ttl(Caller),
     {ok, Tx} = hz:contract_call(Caller, Nonce, ?LIVE_GAS, ?GAS_PRICE, int(maps:get("value", S)), TTL,
                                 aaci(Kind), contract(Label, Run), Fun, {fate, Args}),
     Tx.
-
-%% A signed transaction's hash, as the node names it.
-tx_hash(Signed) ->
-    {ok, Bin} = gmser_api_encoder:safe_decode(transaction, iolist_to_binary(Signed)),
-    {ok, Hash} = eblake2:blake2b(32, Bin),
-    binary_to_list(gmser_api_encoder:encode(tx_hash, Hash)).
-
-%% The next nonce after the last mined one (as the tx-builder does), and a short TTL.
-nonce_ttl(Caller) ->
-    Nonce = case ask(fun() -> hz:acc(Caller) end) of
-                {ok, #{"nonce" := N}} -> N + 1;
-                {error, "Account not found"} -> 1
-            end,
-    {ok, Height} = ask(fun hz:top_height/0),
-    {Nonce, Height + 100}.
 
 %% The call's outcome against the trace's: the same error code, or success with the same result.
 %% A contract a call creates gets its label here, from the address the chain returned.
@@ -537,7 +456,7 @@ outcome(S, #{"return_type" := Type, "return_value" := RV} = CI, Run) ->
             Why = io_lib:format("expected ~s, but it succeeded", [E]),
             diverged(lists:member(E, ?WAITING), S, Run, Why);
         {{ok, E}, _} ->
-            Reason = reason(RV),
+            Reason = chain_tx:reason(RV),
             matches_error(E, Reason)
                 orelse diverged(lists:member(Reason, ?EXPIRING), S, Run,
                               io_lib:format("expected ~s, got ~s: ~s", [E, Type, Reason])),
@@ -546,21 +465,21 @@ outcome(S, #{"return_type" := Type, "return_value" := RV} = CI, Run) ->
             bind_address(maps:get("as", S, undefined), maps:get("contract_id", CI), Run);
         {error, "ok"} ->
             Run1 = case maps:get("result", S, undefined) of
-                       #{"$addr" := Label} -> bind_created(Label, fate_value(RV), Run);
+                       #{"$addr" := Label} -> bind_created(Label, chain_tx:fate_value(RV), Run);
                        _ -> Run
                    end,
-            result(S, fate_value(RV), Run1),
+            result(S, chain_tx:fate_value(RV), Run1),
             Run1;
         {error, _} ->
-            diverged(lists:member(reason(RV), ?EXPIRING), S, Run,
+            diverged(lists:member(chain_tx:reason(RV), ?EXPIRING), S, Run,
                    io_lib:format("expected success, got ~s: ~s (~s, gas used ~p)",
-                                 [Type, reason(RV), maps:get("tx_hash", CI, "dry run"), maps:get("gas_used", CI)]))
+                                 [Type, chain_tx:reason(RV), maps:get("tx_hash", CI, "dry run"), maps:get("gas_used", CI)]))
     end.
 
 %% Throws: timing when the code is about time and the chain is past the step's height, else a
 %% mismatch.
 diverged(true, #{"height" := Model}, #{offset := Offset}, Why) ->
-    {ok, Top} = ask(fun hz:top_height/0),
+    {ok, Top} = chain_tx:ask(fun hz:top_height/0),
     case Top > Model + Offset of
         true -> throw({timing, Why});
         false -> throw({fail, Why})
@@ -574,24 +493,11 @@ matches_error(E, Reason) ->
     Reason =:= E orelse
         (E =:= "NOT_PAYABLE" andalso string:find(string:lowercase(Reason), "payable") =/= nomatch).
 
-reason(RV) ->
-    {ok, Bin} = gmser_api_encoder:safe_decode(contract_bytearray, list_to_binary(RV)),
-    try gmb_fate_encoding:deserialize(Bin) of
-        Text when is_binary(Text) -> binary_to_list(Text);
-        Other -> io_lib:format("~p", [Other])
-    catch
-        _:_ -> binary_to_list(Bin)
-    end.
-
-fate_value(RV) ->
-    {ok, Bin} = gmser_api_encoder:safe_decode(contract_bytearray, list_to_binary(RV)),
-    gmb_fate_encoding:deserialize(Bin).
-
 bind_address(undefined, _, Run) -> Run;
 bind_address(Label, Address, Run = #{addresses := A}) -> Run#{addresses := A#{Label => Address}}.
 
 bind_created(Label, {contract, Pub}, Run = #{addresses := A}) when not is_map_key(Label, A) ->
-    bind_address(Label, contract_address(Pub), Run);
+    bind_address(Label, chain_tx:contract_address(Pub), Run);
 bind_created(_, _, Run) -> Run.
 
 %% The result as FATE, converted from the trace by the function's return type.
@@ -619,13 +525,7 @@ live_view(S = #{"contract" := Label, "function" := Fun}, Run) ->
     {Viewer, _} = account("viewer", Run),
     {ok, Tx} = hz:contract_call(Viewer, 1, ?LIVE_GAS, ?GAS_PRICE, 0, 0, aaci(Kind), contract(Label, Run),
                                 Fun, {fate, args(Kind, Fun, maps:get("args", S), Run)}),
-    {ok, #{"hash" := Top}} = ask(fun hz:top_block/0),
-    Request = #{top => iolist_to_binary(Top), txs => [#{tx => iolist_to_binary(Tx)}],
-                accounts => [#{pub_key => list_to_binary(Viewer), amount => 1000000000000000000}]},
-    case ask(fun() -> hz:dry_run_map(Request) end) of
-        {ok, #{"results" := [#{"call_obj" := CI}]}} -> outcome(S, CI, Run);
-        Other -> throw({fail, io_lib:format("dry run failed: ~p", [Other])})
-    end.
+    outcome(S, chain_tx:dry_run(Tx, Viewer), Run).
 
 %% Every watched balance must change as the trace says. Gas is the one cost the demo doesn't
 %% have, and it's paid only by the caller, so the caller's change in value is the opposite of
@@ -637,10 +537,10 @@ label_balance(Label, Run) ->
     case lists:member($#, Label) of
         true ->
             case maps:find(Label, maps:get(addresses, Run)) of
-                {ok, Contract} -> balance(account_form(Contract));
+                {ok, Contract} -> chain_tx:balance(chain_tx:account_form(Contract));
                 error -> 0
             end;
-        false -> balance(element(1, account(Label, Run)))
+        false -> chain_tx:balance(element(1, account(Label, Run)))
     end.
 
 balance_changes(S, Caller, Before, After) ->
@@ -767,6 +667,12 @@ root() ->
         filename:dirname(filename:dirname(filename:dirname(filename:absname(escript:script_name()))))
     end).
 
+%% The chain code this shares with the deploy script, compiled as the runner starts.
+load_chain_tx(Libs) ->
+    {ok, chain_tx, Beam} = compile:file(filename:join([root(), "contracts", "tools", "chain_tx"]), [binary]),
+    {module, chain_tx} = code:load_binary(chain_tx, "chain_tx.erl", Beam),
+    chain_tx:load_libs(Libs).
+
 default_traces() -> filename:join([root(), "contracts", "build", "traces"]).
 
 source(Kind) ->
@@ -794,7 +700,7 @@ cached(Key, Make) ->
 compiled("ShipmentEscrow", undefined, _) ->
     escrow_for(gmser_api_encoder:encode(account_pubkey, <<0:256>>));
 compiled("ShipmentEscrow", Platform, Run) ->
-    escrow_for(list_to_binary(account_form(contract(Platform, Run))));
+    escrow_for(list_to_binary(chain_tx:account_form(contract(Platform, Run))));
 compiled(Kind, _, _) ->
     cached({compiled, Kind}, fun() -> compile(source(Kind)) end).
 
@@ -811,8 +717,7 @@ kind(Label) -> hd(string:split(Label, "#")).
 %% Each account's key comes from the run's seed and its label, so a run can be repeated.
 account(Label, #{seed := Seed}) ->
     {ok, Key} = eblake2:blake2b(32, iolist_to_binary([Seed, "/", Label])),
-    #{public := Pub, secret := Sec} = ecu_eddsa:sign_seed_keypair(Key),
-    {binary_to_list(gmser_api_encoder:encode(account_pubkey, Pub)), Sec}.
+    chain_tx:keypair(Key).
 
 %% A contract's address once it exists; offline, a made-up one per label.
 bind(undefined, _, Run) -> Run;
@@ -826,14 +731,9 @@ contract(Label, #{addresses := A}) ->
         _ -> throw({fail, io_lib:format("no contract ~s yet", [Label])})
     end.
 
-%% The same public key in account form, as a contract's address in an `address` position.
-account_form(ContractAddress) ->
-    {contract_pubkey, Pub} = gmser_api_encoder:decode(list_to_binary(ContractAddress)),
-    binary_to_list(gmser_api_encoder:encode(account_pubkey, Pub)).
-
 address(#{"$addr" := Label}, Run) ->
     case lists:member($#, Label) of
-        true -> account_form(contract(Label, Run));
+        true -> chain_tx:account_form(contract(Label, Run));
         false -> element(1, account(Label, Run))
     end.
 
@@ -973,14 +873,6 @@ options(["--node", N | R], O) -> options(R, O#{node := N});
 options(["--funder", F | R], O) -> options(R, O#{funder := F});
 options(["--concurrency", N | R], O) -> options(R, O#{concurrency := list_to_integer(N)});
 options([Other | _], _) -> abort("unknown option ~s", [Other]).
-
-ebins("zx") ->
-    Lib = filename:join(os:getenv("ZOMP_DIR", filename:join(os:getenv("HOME"), ".zx/zomp")), "lib/otpr"),
-    Pinned = [{"hakuzaru", "0.9.1"}, {"ec_utils", "1.0.0"}, {"sophia", "9.0.0"}, {"gmbytecode", "3.4.1"},
-              {"gmserialization", "0.1.3"}, {"zj", "1.1.0"}, {"base58", "0.1.1"}, {"eblake2", "1.0.1"}],
-    [filename:join([Lib, App, Vsn, "ebin"]) || {App, Vsn} <- Pinned];
-ebins(Libs) ->
-    filelib:wildcard(filename:join([Libs, "lib", "*", "ebin"])).
 
 gaju(Puck) -> io_lib:format("~.4f", [Puck / 1.0e18]).
 
