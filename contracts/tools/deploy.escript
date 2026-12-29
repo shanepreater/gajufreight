@@ -109,7 +109,6 @@ funded(Admin = {Address, _}) ->
 
 chain(Keys, Network, ManifestFile) ->
     #{source => fun(Name) -> sha256(source(Name)) end,
-      details => fun details/2,
       build => fun(Op) ->
                    io:format("~ts~n", [describe(Op)]),
                    Signer = {Address, Secret} = signer(Op, Keys),
@@ -117,7 +116,7 @@ chain(Keys, Network, ManifestFile) ->
                    {Nonce, TTL} = chain_tx:nonce_ttl(Address, ?VALID_FOR),
                    {ok, Tx} = unsigned(Op, Address, Nonce, TTL, Keys),
                    Signed = iolist_to_binary(hz:sign_tx(Tx, Secret, Network)),
-                   {list_to_binary(chain_tx:tx_hash(Signed)), Signed, TTL}
+                   {list_to_binary(chain_tx:tx_hash(Signed)), Signed, TTL, details(Op)}
                end,
       submit => fun chain_tx:submit/1,
       expired => fun chain_tx:expired/1,
@@ -204,9 +203,10 @@ compile(Name, Platform) ->
     {ok, Compiled} = so_compiler:from_string(binary_to_list(Source), [{aci, json}]),
     Compiled.
 
-details(Name, Platform) ->
+details({create, Name, Platform}) ->
     #{byte_code := Bytecode, compiler_version := Version} = compile(Name, Platform),
-    #{<<"compiler">> => iolist_to_binary(["sophia ", Version]), <<"bytecode_sha256">> => sha256(Bytecode)}.
+    #{<<"compiler">> => iolist_to_binary(["sophia ", Version]), <<"bytecode_sha256">> => sha256(Bytecode)};
+details(_) -> #{}.
 
 platform_aaci() -> hz_aaci:prepare(maps:get(aci, compile(<<"platform">>, none))).
 
