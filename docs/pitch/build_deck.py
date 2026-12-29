@@ -15,8 +15,8 @@ plan §5) and what's built so far (M1 build plan, progress log). State each figu
 on one slide only, so it can't go stale. Write for people outside freight
 technology: plain British English, with any trade term explained.
 
-Every slide shares one layout: ``add_frame`` draws it, and the positions and
-type sizes below are the only ones used, so new slides match.
+Content slides share one layout: ``new_slide`` draws it with the positions and type
+sizes below, so new ones match. Only the cover and the closing contact bar differ.
 """
 
 from collections.abc import Sequence
@@ -534,8 +534,8 @@ def shippers_slide(deck: Deck) -> None:
             ),
             Point(
                 "Pay only for proven stages",
-                "Each payment follows a scan by a port or carrier you agreed to, "
-                "with evidence kept on file.",
+                "Each payment follows a signed confirmation from someone you "
+                "agreed to, with evidence kept on file.",
             ),
             Point(
                 "Refunds are built in",
@@ -612,7 +612,7 @@ def trust_slide(deck: Deck) -> None:
             ),
             Point(
                 "Named witnesses per shipment",
-                "Only the ports and carriers agreed for this shipment can "
+                "Only the parties agreed for this shipment can "
                 "confirm a stage, and no one confirms their own payment.",
             ),
             Point(
@@ -647,6 +647,8 @@ def privacy_slide(deck: Deck) -> None:
                 "Agreed price and milestone schedule\n"
                 "Route, as port codes (for example CNSHA → NLRTM)\n"
                 "Cargo sizes, weights and deliver-by date\n"
+                "What each carrier is paid (our app shows it only to that "
+                "carrier and the forwarder)\n"
                 "Platform fees paid\n"
                 "Which addresses are verified businesses (no names)",
             ),
@@ -654,8 +656,7 @@ def privacy_slide(deck: Deck) -> None:
                 "Private to those involved",
                 "Company names, contacts and addresses\n"
                 "Who receives the goods\n"
-                "Documents, photos and delivery evidence\n"
-                "What each carrier is paid, shown only to it and the forwarder",
+                "Documents, photos and delivery evidence",
             ),
         ],
     )
