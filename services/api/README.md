@@ -36,6 +36,7 @@ Each one builds a transaction, tries it on the chain, and returns it for one wal
 The answer has the wallet's `link`, an `id` to follow at `/signing-requests/{id}`, the `amount` and `network_fee` in puck, and `expires_at`. On the forwarder's quote and confirmation, `platform_fee` holds our fee and the rate and minimum it comes from, read from that quote's own contract; it is never above 10% of the price.
 
 - **Packages** are numbered `P1`, `P2`… in the order given, one for each unit in the consignment.
+- **Stages pay in order:** a scan at a later stage's place is recorded but pays nothing, and has to be made again once the earlier stages are paid.
 - **Off-chain:** goods, notes and scans are stored in `DATA_DIR`. The chain gets a hash, salted so nobody can guess what is behind it, and a document that no longer matches its hash is never returned.
 - **Delivery code:** the last payment is released at once only with the right code *and* every package. Otherwise it waits for the shipper, or for the challenge window. After 5 wrong tries the code is locked, and delivery can still be recorded without it.
 - **Not here yet:** sign-in ([#81](https://github.com/shanepreater/gajufreight/issues/81), [#82](https://github.com/shanepreater/gajufreight/issues/82)). Until then anyone who can reach the API can read `goods`, which is why these exist only in the demo.
