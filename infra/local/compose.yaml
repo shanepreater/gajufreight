@@ -108,7 +108,7 @@ services:
       context: ../..
       dockerfile: services/tx-builder/Dockerfile
       args:
-        NETWORK: ${CONTRACTS_NETWORK:-build}
+        NETWORK: ${CONTRACTS_NETWORK:-testnet}
     environment:
       TX_BUILDER_NODE: ${NODE_HOST_PORT:-tsuriai.jp:4013}
 
