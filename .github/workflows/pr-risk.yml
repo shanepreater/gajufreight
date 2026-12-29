@@ -44,8 +44,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
-      pull-requests: write # label the PR
-      issues: write # create the risk labels
+      pull-requests: write # create the risk labels and label the PR
     outputs:
       result: ${{ steps.risk.outputs.json }}
     steps:
@@ -77,6 +76,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
+      checks: read # see whether the quality gate really ran
       contents: write # switch auto-merge on or off
       pull-requests: write # switch auto-merge on or off
     steps:
@@ -92,7 +92,6 @@ jobs:
           SCORE_JSON: ${{ needs.score.outputs.result }}
           # The same files as "low" in pr-risk-instructions.yml: change both together.
           MAY_MERGE: >-
-            docs/README.md
             docs/cost-model.md
             docs/design-audit.md
             docs/forwarder-gap-analysis.md
@@ -108,7 +107,7 @@ jobs:
           # Sets `reason` before each check, so the first to fail explains itself. Each needs its own
           # `|| return 1`: bash ignores `set -e` inside a function called from an `if`.
           may_merge_itself() {
-            local files rules
+            local files checks rules
             reason="it couldn't be scored"
             [ "$SCORE_OUTCOME" = success ] || return 1
             reason="it isn't scored as low risk (see the score job's summary)"
@@ -116,16 +115,25 @@ jobs:
             reason="it's a draft"
             is '.draft == false' || return 1
             reason="its target branch or latest commit changed since it was scored"
-            is '.base.ref == "main" and .head.sha == env.HEAD_SHA' || return 1
+            is '.base.ref == "main" and .stack == null and .head.sha == env.HEAD_SHA' || return 1
 
-            # Doesn't rely on the score: checks every changed file, and its old name if renamed.
+            # From here on, nothing relies on the score: re-running an old run can reuse a stale one.
+            reason="it has the needs-review label"
+            is 'all(.labels[]; .name != "needs-review")' || return 1
+            reason="it changes more than 90 lines"
+            is '.additions + .deletions <= 90' || return 1
             reason="its changed files couldn't be read"
             files=$(gh api --paginate --slurp "repos/$REPO/pulls/$NUMBER/files?per_page=100") || return 1
-            reason="it changes a file that isn't on the list of docs that may merge themselves"
+            reason="it does more than edit docs on the list that may merge themselves"
             jq -e --argjson count "$(jq .changed_files <<< "$pr")" '
               add | length > 0 and length == $count
-              and all(.[] | .filename, .previous_filename // .filename;
-                IN(env.MAY_MERGE | splits("\\s+")))' <<< "$files" > /dev/null || return 1
+              and all(.[]; .status == "modified"
+                and (.filename | IN(env.MAY_MERGE | splits("\\s+"))))' <<< "$files" > /dev/null || return 1
+
+            # CI skips drafts, and GitHub counts a skipped check as passed until the real one starts.
+            reason="the quality gate hasn't started on this commit"
+            checks=$(gh api "repos/$REPO/commits/$HEAD_SHA/check-runs?check_name=Quality%20gate&app_id=15368&filter=all&per_page=100") || return 1
+            jq -e '.check_runs | max_by(.id) | . != null and .conclusion != "skipped"' <<< "$checks" > /dev/null || return 1
 
             # Without this rule, auto-merge wouldn't wait for this check after a later push.
             reason="main's rules couldn't be read"

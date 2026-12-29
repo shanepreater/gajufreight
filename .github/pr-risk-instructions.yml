@@ -9,7 +9,8 @@ mode: enforce
 
 signals:
   # Low is about 90 changed lines in one file, and fewer across several. It counts the author's
-  # other low-risk PRs merged in the last 24 hours too.
+  # other low-risk PRs merged in the last 24 hours too. workflows/pr-risk.yml also refuses any PR
+  # over 90 lines.
   size:
     low_lines: 20
     high_lines: 150
@@ -17,7 +18,6 @@ signals:
     recent_window_hours: 24
   critical_files:
     min_tier: # first match wins
-      "docs/README.md": low
       "docs/cost-model.md": low
       "docs/design-audit.md": low
       "docs/forwarder-gap-analysis.md": low
