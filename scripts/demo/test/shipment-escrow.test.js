@@ -292,7 +292,7 @@ describe('funding at creation (ADR 0005)', () => {
 
 describe('booking at the platform limits', () => {
   // The largest terms a booking can carry: the default max_panel (7) and max_attestors (10),
-  // and 100 one-percent milestones. The escrow reads them from its quote with a gas cap, so
+  // and 100 1% milestones. The escrow reads them from its quote with a gas cap, so
   // the contract replay (#70) checks on a chain that the caps are big enough for this.
   test('books with a full panel, full attestors and 100 milestones', () => {
     const chain = new SimChain();

@@ -8,7 +8,7 @@
 
 ## Jobs
 
-- **Attestor / carrier:** When a truck or container arrives or leaves, I want to record which packages are here in seconds, so custody is proven and I'm not blamed for goods I never had.
+- **Attestor / carrier:** When a lorry or container arrives or leaves, I want to record which packages are here in seconds, so custody is proven and I'm not blamed for goods I never had.
 - **Carrier (payout):** When delivery is proven, I want to see the money is really mine, so I can close the job and invoice nothing.
 
 ## Journey
@@ -19,7 +19,7 @@
 | Scan | Scans units one after another | "Did that one register?" | Focused | Silent failures; glare; damaged labels | Beep or vibration per scan; a big running count "2 of 3"; manual ID entry |
 | Review | Checks missing items and exceptions | "Pallet 2 isn't here. Is that my fault?" | Defensive | Fear of blame | A missing item is *recorded, not blocking*, and the record protects them |
 | **Sign** 📦 | Signs one checkpoint | "No signal on the quay…" | Frustrated | Flaky network | Hand off to GajuMobile by **deep link** (you can't scan your own screen); if offline, show "Saved on this phone", not signed yet, and ask for the signature once there's signal ([ADR 0012](../adr/0012-transaction-building-and-grids-relay.md)) |
-| Confirm | Sees pending → final | "Done, next truck" | Relieved | — | Return straight to *Scan next* |
+| Confirm | Sees pending → final | "Done, next lorry" | Relieved | — | Return straight to *Scan next* |
 | **Paid** 💰 | Carrier sees the payout | "Is it mine now?" | Satisfied | "Pending" looks like paid | The amount only goes green at *final* |
 
 📦 = custody changes · 💰 = money moves.

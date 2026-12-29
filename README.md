@@ -76,6 +76,6 @@ Specialist guidance for each area is in [.claude/skills/](.claude/skills/):
 | Infrastructure | [infra](.claude/skills/infra/SKILL.md) |
 | Testing | [sdet](.claude/skills/sdet/SKILL.md) |
 
-## License
+## Licence
 
 [GPL-3.0](LICENSE)

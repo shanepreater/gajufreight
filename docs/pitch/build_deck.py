@@ -12,9 +12,14 @@ in a browser: replace them with the real app's screens as those are built.
 Every claim here must match the design docs: fees (ADR 0018), verification
 (ADR 0019), what's public on-chain (HLD §6.8), the rollout (deployment
 plan §5) and what's built so far (M1 build plan, progress log). State each figure
-on one slide only, so it can't go stale.
+on one slide only, so it can't go stale. Write for people outside freight
+technology: plain British English, with any trade term explained.
+
+Content slides share one layout: ``new_slide`` draws it with the positions and type
+sizes below, so new ones match. Only the cover and the closing contact bar differ.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -24,7 +29,7 @@ from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.presentation import Presentation as Deck
 from pptx.slide import Slide
-from pptx.table import _Cell
+from pptx.table import Table, _Cell
 from pptx.util import Emu, Inches, Length, Pt
 
 HERE = Path(__file__).parent
@@ -46,6 +51,17 @@ WIDTH = Inches(13.333)
 HEIGHT = Inches(7.5)
 MARGIN = Inches(0.7)
 CONTENT_WIDTH = Emu(WIDTH - 2 * MARGIN)
+CONTENT_TOP = Inches(2.1)
+CARD_HEIGHT = Inches(3.8)
+NOTE_TOP = Inches(6.25)
+FOOTER_TOP = Inches(6.85)
+
+# Type sizes, in points. The cover alone uses its own, larger ones.
+TITLE = 30
+HEADING = 16
+BODY = 14
+TABLE = 13
+SMALL = 12
 
 # Who customers contact about the pilot.
 CONTACT = "Shane P · shane@argodevops.co.uk"
@@ -53,7 +69,7 @@ CONTACT = "Shane P · shane@argodevops.co.uk"
 
 @dataclass(frozen=True)
 class Point:
-    """A heading with a sentence of explanation, as used on card and list slides."""
+    """A heading with a sentence of explanation, as used on card slides."""
 
     title: str
     body: str
@@ -75,6 +91,9 @@ def add_text(
     """Place one text box; newlines in ``text`` become paragraphs."""
     frame = slide.shapes.add_textbox(left, top, width, height).text_frame
     frame.word_wrap = True
+    # No padding, so text lines up with the band, cards and logo.
+    frame.margin_left = frame.margin_right = Emu(0)
+    frame.margin_top = frame.margin_bottom = Emu(0)
     for index, line in enumerate(text.split("\n")):
         paragraph = frame.paragraphs[0] if index == 0 else frame.add_paragraph()
         paragraph.alignment = align
@@ -127,141 +146,146 @@ def style_cell(
     run.font.color.rgb = color
 
 
-def new_slide(deck: Deck, eyebrow: str, title: str, notes: str) -> Slide:
-    """Start a content slide: orange rule, eyebrow, headline, footer logo, notes."""
+def add_frame(deck: Deck, notes: str) -> Slide:
+    """Start any slide, the cover included: orange band across the top, notes."""
     slide = deck.slides.add_slide(deck.slide_layouts[6])
-    add_box(slide, MARGIN, Inches(0.55), Inches(0.9), Inches(0.08), ACCENT)
-    add_text(
-        slide,
-        MARGIN,
-        Inches(0.75),
-        Inches(11),
-        Inches(0.4),
-        eyebrow.upper(),
-        12,
-        bold=True,
-        color=ACCENT_TEXT,
-    )
-    add_text(
-        slide, MARGIN, Inches(1.1), Inches(11.9), Inches(1.2), title, 30, bold=True
-    )
-    slide.shapes.add_picture(str(LOGO), MARGIN, Inches(6.85), height=Inches(0.3))
-    number = len(deck.slides)
-    add_text(
-        slide,
-        Emu(WIDTH - MARGIN - Inches(1)),
-        Inches(6.82),
-        Inches(1),
-        Inches(0.4),
-        str(number),
-        11,
-        color=MUTED,
-        align=PP_ALIGN.RIGHT,
-    )
+    add_box(slide, Emu(0), Emu(0), WIDTH, Inches(0.14), ACCENT)
     slide.notes_slide.notes_text_frame.text = notes
     return slide
 
 
-def add_cards(slide: Slide, points: list[Point], top: Length, height: Length) -> None:
-    """Lay out points as equal cards in one row, each with a dark top rule."""
-    gap = Inches(0.3)
+def new_slide(deck: Deck, eyebrow: str, title: str, notes: str) -> Slide:
+    """Start a content slide: frame, eyebrow, one-line title, logo, number."""
+    slide = add_frame(deck, notes)
+    add_text(
+        slide,
+        MARGIN,
+        Inches(0.65),
+        CONTENT_WIDTH,
+        Inches(0.3),
+        eyebrow.upper(),
+        SMALL,
+        bold=True,
+        color=ACCENT_TEXT,
+    )
+    add_text(
+        slide,
+        MARGIN,
+        Inches(1.0),
+        CONTENT_WIDTH,
+        Inches(0.7),
+        title,
+        TITLE,
+        bold=True,
+    )
+    slide.shapes.add_picture(str(LOGO), MARGIN, FOOTER_TOP, height=Inches(0.3))
+    add_text(
+        slide,
+        Emu(WIDTH - MARGIN - Inches(1)),
+        Emu(FOOTER_TOP + Inches(0.05)),
+        Inches(1),
+        Inches(0.25),
+        str(len(deck.slides)),
+        SMALL,
+        color=MUTED,
+        align=PP_ALIGN.RIGHT,
+    )
+    return slide
+
+
+def add_note(slide: Slide, text: str) -> None:
+    """Add the one line of small print a slide may carry, above the footer."""
+    add_text(
+        slide,
+        MARGIN,
+        NOTE_TOP,
+        CONTENT_WIDTH,
+        Inches(0.3),
+        text,
+        SMALL,
+        color=MUTED,
+    )
+
+
+def add_table(
+    slide: Slide, rows: Sequence[tuple[str, ...]], widths: list[Length]
+) -> Table:
+    """Add a table with a dark header row; the last column takes what's left."""
+    table = slide.shapes.add_table(
+        len(rows), len(rows[0]), MARGIN, CONTENT_TOP, CONTENT_WIDTH, Inches(3.9)
+    ).table
+    for index, width in enumerate([*widths, Emu(CONTENT_WIDTH - sum(widths))]):
+        table.columns[index].width = width
+    return table
+
+
+def add_cards(slide: Slide, points: list[Point], height: Length = CARD_HEIGHT) -> None:
+    """Lay out points as equal grey cards in one row, each with an orange top rule."""
+    gap = Inches(0.25)
+    padding = Inches(0.25)
     count = len(points)
     width = Emu(int((CONTENT_WIDTH - gap * (count - 1)) / count))
     for index, point in enumerate(points):
         left = Emu(MARGIN + index * (width + gap))
-        add_box(slide, left, top, width, Inches(0.06), INK)
+        add_box(slide, left, CONTENT_TOP, width, height, SURFACE_ALT)
+        add_box(slide, left, CONTENT_TOP, width, Inches(0.06), ACCENT)
+        text_left = Emu(left + padding)
+        text_width = Emu(width - 2 * padding)
         add_text(
             slide,
-            left,
-            Emu(top + Inches(0.2)),
-            width,
-            Inches(0.9),
+            text_left,
+            Emu(CONTENT_TOP + Inches(0.3)),
+            text_width,
+            Inches(0.6),
             point.title,
-            16,
+            HEADING,
             bold=True,
         )
         add_text(
             slide,
-            left,
-            Emu(top + Inches(1.15)),
-            width,
-            Emu(height - Inches(1.15)),
+            text_left,
+            Emu(CONTENT_TOP + Inches(1.05)),
+            text_width,
+            Emu(height - Inches(1.25)),
             point.body,
-            13,
-            color=MUTED,
-        )
-
-
-def add_list(
-    slide: Slide, points: list[Point], left: Length, top: Length, width: Length
-) -> None:
-    """Stack points down a column: bold heading, muted sentence beneath."""
-    for index, point in enumerate(points):
-        y = Emu(top + index * Inches(0.95))
-        add_box(slide, left, Emu(y + Inches(0.12)), Inches(0.12), Inches(0.12), ACCENT)
-        add_text(
-            slide,
-            Emu(left + Inches(0.3)),
-            y,
-            Emu(width - Inches(0.3)),
-            Inches(0.4),
-            point.title,
-            16,
-            bold=True,
-        )
-        add_text(
-            slide,
-            Emu(left + Inches(0.3)),
-            Emu(y + Inches(0.38)),
-            Emu(width - Inches(0.3)),
-            Inches(0.55),
-            point.body,
-            12,
+            BODY,
             color=MUTED,
         )
 
 
 def title_slide(deck: Deck) -> None:
     """Slide 1: the promise in one line."""
-    slide = deck.slides.add_slide(deck.slide_layouts[6])
-    add_box(slide, Emu(0), Emu(0), Inches(0.35), HEIGHT, ACCENT)
-    slide.shapes.add_picture(str(LOGO), Inches(1.2), Inches(1.4), height=Inches(0.8))
-    add_text(
-        slide,
-        Inches(1.2),
-        Inches(2.9),
-        Inches(11.5),
-        Inches(1.4),
-        "Freight paid as it moves",
-        44,
-        bold=True,
-    )
-    add_text(
-        slide,
-        Inches(1.2),
-        Inches(4.2),
-        Inches(10),
-        Inches(1),
-        "Escrow-backed shipping payments for shippers, forwarders and carriers",
-        22,
-        color=MUTED,
-    )
-    add_text(
-        slide,
-        Inches(1.2),
-        Inches(6.3),
-        Inches(10),
-        Inches(0.5),
-        "Pilot programme",
-        14,
-        bold=True,
-        color=ACCENT_TEXT,
-    )
-    slide.notes_slide.notes_text_frame.text = (
+    slide = add_frame(
+        deck,
         "GajuFreight agrees the price, locks the money and pays it out as the "
         "goods move, with proof at every step. Nobody has to trust anybody's "
-        "spreadsheet, including ours."
+        "spreadsheet, including ours.",
     )
+    slide.shapes.add_picture(str(LOGO), MARGIN, Inches(1.4), height=Inches(0.8))
+    # "Program", not "programme": the name the project owner chose for the pilot.
+    lines = [
+        (Inches(2.9), "Freight paid as it moves", 44, True, INK),
+        (
+            Inches(4.0),
+            "Escrow-backed shipping payments for shippers, forwarders and carriers",
+            20,
+            False,
+            MUTED,
+        ),
+        (Inches(6.25), "Pilot Program 2027", HEADING, True, ACCENT_TEXT),
+    ]
+    for top, text, size, bold, color in lines:
+        add_text(
+            slide,
+            MARGIN,
+            top,
+            CONTENT_WIDTH,
+            Inches(1),
+            text,
+            size,
+            bold=bold,
+            color=color,
+        )
 
 
 def problem_slide(deck: Deck) -> None:
@@ -269,7 +293,7 @@ def problem_slide(deck: Deck) -> None:
     slide = new_slide(
         deck,
         "The problem",
-        "Freight payment runs on trust that nobody can check",
+        "Freight payment runs on trust nobody can check",
         "Ask the room which of these they've lived through this quarter. "
         "The common thread: money and proof live in different places, so "
         "someone always carries the risk.",
@@ -298,8 +322,6 @@ def problem_slide(deck: Deck) -> None:
                 "emails, withheld payments and sometimes lawyers.",
             ),
         ],
-        Inches(2.6),
-        Inches(3.6),
     )
 
 
@@ -308,33 +330,38 @@ def solution_slide(deck: Deck) -> None:
     slide = new_slide(
         deck,
         "How it works",
-        "The deal, the money and the proof, in one shared record",
+        "The deal, money and proof in one shared record",
         "Every step is signed by the party taking it, in their own wallet. "
-        "GajuFreight builds the transaction; it never holds keys or money.",
+        "GajuFreight builds the transaction; it never holds keys or money. On step "
+        "1: the request names a standard trade term (an Incoterm, such as FCA), "
+        "which settles who arranges and pays for each part of the journey, and "
+        "who bears the risk if goods are lost or damaged on the way.",
     )
     steps = [
         Point(
-            "1  Agree",
-            "The shipper invites forwarders to quote on a stated Incoterm. Up "
-            "to three counter offers, then the shipper accepts. Terms are fixed.",
+            "1. Agree",
+            "The shipper asks forwarders to quote, stating who pays for each "
+            "part of the journey. Up to three counter-offers, then the shipper "
+            "accepts and the terms are fixed.",
         ),
         Point(
-            "2  Fund and confirm",
+            "2. Fund and confirm",
             "One signature locks the agreed price in escrow. The forwarder "
             "confirms, paying the fee; until then the shipper can cancel.",
         ),
         Point(
-            "3  Move",
-            "Named port agents and carriers scan custody at each milestone. "
-            "Each scan pays that milestone.",
+            "3. Move",
+            "Agreed port agents and carriers confirm each stage, by scanning "
+            "the goods in or recording an event such as customs clearance. "
+            "Each stage confirmed is paid.",
         ),
         Point(
-            "4  Settle",
+            "4. Settle",
             "Proven delivery releases the rest. Missed deadline: the shipper "
             "is refunded. Dispute: verified arbiters decide.",
         ),
     ]
-    add_cards(slide, steps, Inches(2.6), Inches(3.6))
+    add_cards(slide, steps)
 
 
 def screens_slide(deck: Deck) -> None:
@@ -356,7 +383,7 @@ def screens_slide(deck: Deck) -> None:
     ]
     pictures = [
         slide.shapes.add_picture(
-            str(HERE / f"screen-{name}.png"), MARGIN, Inches(2.05), height=height
+            str(HERE / f"screen-{name}.png"), MARGIN, CONTENT_TOP, height=height
         )
         for name, _ in captions
     ]
@@ -373,20 +400,13 @@ def screens_slide(deck: Deck) -> None:
             picture.width,
             Inches(0.6),
             caption,
-            13,
+            BODY,
             bold=True,
         )
         left += picture.width + gap
-    add_text(
+    add_note(
         slide,
-        Inches(4.3),
-        Inches(6.85),
-        Inches(7.6),
-        Inches(0.35),
         "Design previews. The app is being built; companies and prices are made up.",
-        11,
-        color=MUTED,
-        align=PP_ALIGN.RIGHT,
     )
 
 
@@ -410,13 +430,7 @@ def example_slide(deck: Deck) -> None:
         ("Scanned in at Rotterdam: 30%", "Port of arrival", "1,500", "1,500"),
         ("Delivered in Tilburg: 50%", "Delivery company", "3,000", "0"),
     ]
-    shape = slide.shapes.add_table(
-        len(rows), 4, MARGIN, Inches(2.3), CONTENT_WIDTH, Inches(3.4)
-    )
-    table = shape.table
-    widths = [Inches(5.4), Inches(2.5), Inches(2.2)]
-    for index, width in enumerate([*widths, Emu(CONTENT_WIDTH - sum(widths))]):
-        table.columns[index].width = width
+    table = add_table(slide, rows, [Inches(5.4), Inches(2.5), Inches(2.2)])
     for r, row in enumerate(rows):
         for c, value in enumerate(row):
             fill = INK if r == 0 else ACCENT_SURFACE if c == 2 else SURFACE
@@ -424,21 +438,15 @@ def example_slide(deck: Deck) -> None:
                 table.cell(r, c),
                 value,
                 fill,
-                size=14,
+                size=TABLE,
                 bold=r == 0 or c == 2,
                 color=SURFACE if r == 0 else MUTED if c == 1 else INK,
                 align=PP_ALIGN.RIGHT if c >= 2 else PP_ALIGN.LEFT,
             )
-    add_text(
+    add_note(
         slide,
-        MARGIN,
-        Inches(5.95),
-        CONTENT_WIDTH,
-        Inches(0.6),
         "Amounts in Gaju. The shipper pays the agreed price; the fee comes from "
         "the forwarder.",
-        13,
-        color=MUTED,
     )
 
 
@@ -447,7 +455,7 @@ def comparison_slide(deck: Deck) -> None:
     slide = new_slide(
         deck,
         "Why switch",
-        "Traditional freight payment and GajuFreight, side by side",
+        "Traditional freight payment, or GajuFreight",
         "This is the slide to leave up during questions. Each GajuFreight cell "
         "is enforced by the contract, not by a promise in a terms page.",
     )
@@ -456,11 +464,11 @@ def comparison_slide(deck: Deck) -> None:
         (
             "Agreeing a price",
             "Emails, PDFs and phone calls",
-            "Quotes and counters recorded; accepted terms can't change",
+            "Quotes recorded; accepted terms can't change",
         ),
         (
             "Payment security",
-            "Prepay and hope, or extend credit and chase",
+            "Prepay and hope, or bill and chase",
             "Funds locked in escrow before anything moves",
         ),
         (
@@ -471,17 +479,17 @@ def comparison_slide(deck: Deck) -> None:
         (
             "Proof of delivery",
             "Paper signatures and emailed photos",
-            "Scan, photos and a delivery code, sealed with a fingerprint",
+            "Scan, photos and a delivery code, tamper-evident",
         ),
         (
             "Disputes",
             "Withheld payments, email chains, lawyers",
-            "Verified arbiters, paid whichever way they rule; fallback agreed",
+            "Verified arbiters, paid whichever way they rule",
         ),
         (
             "Extra charges (storage, waiting, duties)",
             "Separate invoices, chased for weeks",
-            "Proposed with evidence, paid straight through on acceptance",
+            "Proposed with evidence, paid on acceptance",
         ),
         (
             "Who you're dealing with",
@@ -494,13 +502,7 @@ def comparison_slide(deck: Deck) -> None:
             "Every party works from the same live record",
         ),
     ]
-    shape = slide.shapes.add_table(
-        len(rows), 3, MARGIN, Inches(2.3), CONTENT_WIDTH, Inches(4.2)
-    )
-    table = shape.table
-    table.columns[0].width = Inches(2.6)
-    table.columns[1].width = Inches(4.3)
-    table.columns[2].width = Emu(int(CONTENT_WIDTH - Inches(6.9)))
+    table = add_table(slide, rows, [Inches(2.8), Inches(4.0)])
     for r, row in enumerate(rows):
         for c, value in enumerate(row):
             is_header = r == 0
@@ -508,7 +510,7 @@ def comparison_slide(deck: Deck) -> None:
                 table.cell(r, c),
                 value,
                 INK if is_header else ACCENT_SURFACE if c == 2 else SURFACE,
-                size=13 if is_header else 12,
+                size=TABLE,
                 bold=is_header or c == 0,
                 color=SURFACE if is_header else INK if c != 1 else MUTED,
             )
@@ -523,7 +525,7 @@ def shippers_slide(deck: Deck) -> None:
         "The shipper pays exactly the agreed price: the forwarder pays the "
         "platform fee when it confirms the booking, and refunds carry no fee.",
     )
-    add_list(
+    add_cards(
         slide,
         [
             Point(
@@ -532,24 +534,21 @@ def shippers_slide(deck: Deck) -> None:
                 "GajuFreight can't touch them.",
             ),
             Point(
-                "Pay only as milestones are proven",
-                "Each payment follows a custody scan by an attestor you agreed "
-                "to, with evidence kept on file.",
+                "Pay only for proven stages",
+                "Each payment follows a signed confirmation from someone you "
+                "agreed to, with evidence kept on file.",
             ),
             Point(
-                "Refunds the contract guarantees",
+                "Refunds are built in",
                 "If the deadline passes without delivery, the unpaid balance "
                 "comes back to you. No chasing.",
             ),
             Point(
                 "Comparable quotes, exact price",
-                "Invited forwarders quote on the same consignment; you pay "
+                "Forwarders all quote for the same goods and route; you pay "
                 "exactly the price you accepted.",
             ),
         ],
-        MARGIN,
-        Inches(2.4),
-        Inches(11.9),
     )
 
 
@@ -562,33 +561,30 @@ def forwarders_slide(deck: Deck) -> None:
         "You pay GajuFreight's fee once, when you confirm the booking, and "
         "your payouts carry no fee: see Pricing.",
     )
-    add_list(
+    add_cards(
         slide,
         [
             Point(
-                "Know the money is there before you move",
+                "See the money before you move",
                 "The shipper funds the escrow when they book, so you see the "
                 "money before you confirm and never carry the credit risk.",
             ),
             Point(
                 "Paid at every milestone",
-                "Each attested scan-in, or a customs or on-board event, pays "
-                "its milestone straight to you, improving cash flow.",
+                "Each scan-in, customs clearance or loading on board that's a "
+                "milestone pays straight to you, improving cash flow.",
             ),
             Point(
-                "Subcontract legs on the same terms",
+                "Pay your carriers the same way",
                 "Book each carrier through GajuFreight too: they're paid at "
                 "handover, from an escrow you fund.",
             ),
             Point(
                 "A dispute can't freeze everything",
                 "Milestones already paid stay paid. Only the unpaid balance "
-                "goes to the panel.",
+                "goes to the arbiters.",
             ),
         ],
-        MARGIN,
-        Inches(2.4),
-        Inches(11.9),
     )
 
 
@@ -617,8 +613,8 @@ def trust_slide(deck: Deck) -> None:
             ),
             Point(
                 "Named witnesses per shipment",
-                "Only the attestors agreed for this shipment can record "
-                "custody, and no one attests their own payment.",
+                "Only the parties agreed for this shipment can "
+                "confirm a stage, and no one confirms their own payment.",
             ),
             Point(
                 "Tamper-evident evidence",
@@ -627,12 +623,10 @@ def trust_slide(deck: Deck) -> None:
             ),
             Point(
                 "No single party can block payment",
-                "Delivery codes, challenge windows, deadlines and a panel "
-                "fallback mean money always has a way out.",
+                "Delivery codes, time limits and a fallback agreed in advance "
+                "mean the money always has a way out.",
             ),
         ],
-        Inches(2.6),
-        Inches(3.6),
     )
 
 
@@ -646,49 +640,27 @@ def privacy_slide(deck: Deck) -> None:
         "them later. A competitor reading the ledger could see lanes, volumes "
         "and prices, but never who the parties are or what the documents say.",
     )
-    half = Emu(int((CONTENT_WIDTH - Inches(0.4)) / 2))
-    columns = [
-        (
-            MARGIN,
-            SURFACE_ALT,
-            "Public on the ledger",
-            "Agreed price and milestone schedule\n"
-            "Route, as port codes (for example CNSHA → NLRTM)\n"
-            "Cargo sizes, weights and deliver-by date\n"
-            "Platform fees paid\n"
-            "Which addresses are verified businesses (no names)",
-        ),
-        (
-            Emu(MARGIN + half + Inches(0.4)),
-            ACCENT_SURFACE,
-            "Private to those involved",
-            "Company names, contacts and addresses\n"
-            "The consignee\n"
-            "Documents, photos and delivery evidence\n"
-            "Leg prices, shown only to the forwarder and that carrier",
-        ),
-    ]
-    for left, fill, heading, body in columns:
-        add_box(slide, left, Inches(2.4), half, Inches(3.9), fill)
-        add_text(
-            slide,
-            Emu(left + Inches(0.35)),
-            Inches(2.65),
-            Emu(half - Inches(0.7)),
-            Inches(0.5),
-            heading,
-            18,
-            bold=True,
-        )
-        add_text(
-            slide,
-            Emu(left + Inches(0.35)),
-            Inches(3.35),
-            Emu(half - Inches(0.7)),
-            Inches(2.8),
-            body,
-            14,
-        )
+    add_cards(
+        slide,
+        [
+            Point(
+                "Public on the ledger",
+                "Agreed price and milestone schedule\n"
+                "Route, as port codes (for example CNSHA → NLRTM)\n"
+                "Cargo sizes, weights and deliver-by date\n"
+                "What each carrier is paid (our app shows it only to that "
+                "carrier and the forwarder)\n"
+                "Platform fees paid\n"
+                "Which addresses are verified businesses (no names)",
+            ),
+            Point(
+                "Private to those involved",
+                "Company names, contacts and addresses\n"
+                "Who receives the goods\n"
+                "Documents, photos and delivery evidence",
+            ),
+        ],
+    )
 
 
 def cost_slide(deck: Deck) -> None:
@@ -726,8 +698,6 @@ def cost_slide(deck: Deck) -> None:
                 "fraction of a Gaju for a whole shipment.",
             ),
         ],
-        Inches(2.6),
-        Inches(3.4),
     )
 
 
@@ -748,32 +718,32 @@ def pilot_slide(deck: Deck) -> None:
         [
             Point(
                 "Now: testnet",
-                "The contracts are live, and a test shipment has run from quote "
-                "to final payment. The app is being built. No real money.",
+                "The contracts are live on a public test network, and a test "
+                "shipment has run from quote to final payment. The app is "
+                "being built. No real money.",
             ),
             Point(
-                "Next: mainnet pilot",
-                "Real payments with a cap on shipment value, after an external "
+                "Next: real payments",
+                "A pilot with a cap on shipment value, after an external "
                 "audit of the contracts.",
             ),
             Point(
                 "What we need from you",
-                "A lane or two to try on testnet, a GajuDesk or GajuMobile "
-                "wallet, and regular, honest feedback.",
+                "A route or two to try, a GajuDesk or GajuMobile wallet "
+                "to sign with, and regular, honest feedback.",
             ),
         ],
-        Inches(2.4),
-        Inches(2.9),
+        Inches(3.1),
     )
-    add_box(slide, MARGIN, Inches(5.6), CONTENT_WIDTH, Inches(0.9), INK)
+    add_box(slide, MARGIN, Inches(5.5), CONTENT_WIDTH, Inches(0.8), INK)
     add_text(
         slide,
-        Emu(MARGIN + Inches(0.35)),
-        Inches(5.8),
-        Emu(CONTENT_WIDTH - Inches(0.7)),
-        Inches(0.6),
+        Emu(MARGIN + Inches(0.25)),
+        Inches(5.77),
+        Emu(CONTENT_WIDTH - Inches(0.5)),
+        Inches(0.3),
         CONTACT,
-        18,
+        HEADING,
         bold=True,
         color=SURFACE,
     )

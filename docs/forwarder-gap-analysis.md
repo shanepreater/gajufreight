@@ -64,7 +64,7 @@ The most effective strategy is to start where **Gaju and the Gajumaru network pr
 
 #### Phase 3: Advanced Operations & Ecosystem Scale (Full System Replacement)
 
-*Focus: Replace specialized enterprise systems (Customs Brokerage software & IoT cold-chain tools).*
+*Focus: Replace specialised enterprise systems (Customs Brokerage software & IoT cold-chain tools).*
 
 7. **Customs & Regulatory Documentation Hub:** Structured filing workflows for global customs entries.
 8. **IoT Sensor & Exception Engine:** Direct ingestion of IoT telemetry (e.g., temperature/tamper alerts) to trigger automated insurance claims or penalty clauses in smart contracts.
