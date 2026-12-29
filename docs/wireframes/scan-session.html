@@ -3,113 +3,227 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Scan in / out · GajuFreight wireframes</title>
+  <title>Port scan-in · GajuFreight design</title>
   <link rel="icon" href="../brand/logo/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="wireframes.built.css">
 </head>
 <body>
-  <div class="wf-bar"><a href="index.html">← All screens</a><span>Scan in / scan out · attestor or carrier, phone · three moments of one session</span></div>
-  <div class="max-w-[1240px] mx-auto grid">
-
-    <div class="device" aria-label="Moment 1: scanning">
-      <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight">Scan in</span><span class="row"><a class="btn feedback-btn" href="connect-wallet.html#session" aria-label="Signed in as Tama Ngata, Maasvlakte Port Services, until 19:00: switch or sign out">Tama N. ▾</a><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
-      <main class="stack">
-        <div class="row spread"><strong>Rotterdam, Maasvlakte II</strong><button class="btn" type="button">Change</button></div>
-        <div class="row" role="radiogroup" aria-label="Direction">
-          <button class="btn primary" type="button" role="radio" aria-checked="true">Scan in</button>
-          <button class="btn" type="button" role="radio" aria-checked="false">Scan out</button>
-        </div>
-        <div class="viewfinder" role="img" aria-label="Camera viewfinder: point at a package label">Point the camera at a<br><strong>package label</strong><br><small>Beeps and vibrates on each scan</small></div>
-        <p class="counter" aria-live="polite">2 <small>of 3</small></p>
-        <p class="muted">GF-2026-0008 · opened from the first label you scanned</p>
-        <ul class="scan-list" aria-label="Scanned so far">
-          <li><span class="sym" aria-hidden="true">✓</span><span><strong class="mono">GF8-P1</strong> Pallet 1: table lamps</span></li>
-          <li><span class="sym" aria-hidden="true">↺</span><span><strong class="mono">GF8-P1</strong> already scanned, ignored</span></li>
-          <li><span class="sym" aria-hidden="true">⚠</span><span><strong>Foreign label</strong>: belongs to GF-2026-0099. Set it aside. <a href="shipment-detail.html">Open that shipment</a></span></li>
-          <li><span class="sym" aria-hidden="true">⚠</span><span><strong>Unreadable label</strong>: try again, or type the ID</span></li>
-          <li><span class="sym" aria-hidden="true">✓</span><span><strong class="mono">GF8-P3</strong> typed (damaged label)</span></li>
-        </ul>
-        <label for="manual">Type a package ID <span class="hint">For damaged labels; the ID is printed under the QR</span></label>
-        <input id="manual" inputmode="text" autocapitalize="characters" placeholder="GF8-P…">
-        <a class="btn primary block" href="#review">Finish scanning (2 of 3)</a>
-      </main>
-      <footer class="app-foot">
-        <details>
-          <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
-          <dl>
-            <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
-            <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
-            <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
-          </dl>
-        </details>
-      </footer>
-    </div>
-
-    <div class="device" id="review" aria-label="Moment 2: review and sign">
-      <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight">Review</span><span class="row"><a class="btn feedback-btn" href="connect-wallet.html#session" aria-label="Signed in as Tama Ngata, Maasvlakte Port Services, until 19:00: switch or sign out">Tama N. ▾</a><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
-      <main class="stack">
-        <h1>Scan in at Rotterdam</h1>
-        <p class="counter">2 <small>of 3 present</small></p>
-        <div class="card" role="status">
-          <strong>⚠ Missing: GF8-P2</strong> (Pallet 2: kitchenware)
-          <p class="muted">This is recorded with your scan. It won't stop the shipment, and it protects you: the record shows it never reached you.</p>
-        </div>
-        <p>Set aside: 1 foreign label · 1 unreadable label</p>
-        <button class="btn block" type="button">Add photo</button>
-        <label for="seal">Seal number <span class="hint">Optional</span></label>
-        <input id="seal" value="SL-448120">
-        <fieldset>
-          <legend>Confirm: sign with GF8-P2 missing?</legend>
-          <label class="choice"><input type="radio" name="why" checked> Not arrived with this delivery</label>
-          <label class="choice"><input type="radio" name="why"> Set aside (damaged or quarantined)</label>
-          <label class="choice"><input type="radio" name="why"> Here, but the label can't be read or typed</label>
-          <label class="choice"><input type="radio" name="why"> Other</label>
-          <p class="muted">The reason goes into the evidence with your scan. It doesn't block the shipment.</p>
-        </fieldset>
-        <p class="irreversible">Signing records that GF8-P1 and GF8-P3 are in your custody at Rotterdam. It can't be edited later, only followed by a new scan.</p>
-        <a class="btn primary block" href="#done">Sign with GF8-P2 missing (mock)</a>
-        <div class="note">In the app this opens GajuMobile through its deep link, because you can't scan a QR on your own screen (format pending HLD Q8). Here it jumps to the next moment. On a desktop, a signing QR is shown instead.</div>
-      </main>
-      <footer class="app-foot">
-        <details>
-          <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
-          <dl>
-            <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
-            <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
-            <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
-          </dl>
-        </details>
-      </footer>
-    </div>
-
-    <div class="device" id="done" aria-label="Moment 3: signed, possibly offline">
-      <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight">Done</span><span class="row"><a class="btn feedback-btn" href="connect-wallet.html#session" aria-label="Signed in as Tama Ngata, Maasvlakte Port Services, until 19:00: switch or sign out">Tama N. ▾</a><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
-      <main class="stack">
-        <h1>Scan-in signed</h1>
-        <ol class="steps" aria-label="Checkpoint progress">
-          <li>Signed ✓</li><li aria-current="step">Sent <span class="badge pending">Pending</span></li><li>Final</li>
-        </ol>
-        <div class="card fill" role="status" aria-live="polite">
-          <strong>No signal: 1 checkpoint waiting to send</strong>
-          <p>It sends automatically when you're back online. The scan times are already in the evidence.</p>
-        </div>
-        <a class="btn primary block" href="scan-session.html">Scan next</a>
-        <a class="btn block" href="shipment-detail.html">View shipment</a>
-      </main>
-      <footer class="app-foot">
-        <details>
-          <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
-          <dl>
-            <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
-            <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
-            <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
-          </dl>
-        </details>
-      </footer>
-    </div>
+  <div class="wf-bar" data-theme="dark" role="region" aria-label="Design review">
+    <a href="index.html">← All screens</a><span>Demo step 7 of 9 · Port scan-in</span><a href="proof-of-delivery.html">Next: Proof of delivery →</a>
+    <details><summary>Other states (8)</summary><span class="states"><a href="#scan">scanning</a><a href="#review">check and sign</a><a href="#done">done</a><a href="#exceptions">wrong labels</a><a href="#missing">pallet missing</a><a href="#offline">no signal</a><a href="#not-allowed">not allowed</a><a href="#refresh">list out of date</a></span></details>
+    <details><summary>Design notes</summary><p>Built for gloves, glare and hurry: a big running count, one primary button at the bottom, and one signature however many pallets. A missing pallet is recorded with a reason and never blocks the scan.</p><p>With no signal the scan is saved but <strong>not signed</strong>: GajuMobile can't sign offline (ADR 0012), so the app asks once there's signal. Camera scanning and the offline queue come after the first demo.</p></details>
   </div>
-  <main>
-    <div class="note">One signature covers every package scanned at this location, so the cost is the same for 3 pallets or 300. If this account isn't an attestor on the shipment, the app says so <em>before</em> scanning starts ("You can't record custody on GF-2026-0008"); the contract would reject the signature anyway.</div>
-  </main>
+  <div class="wf-head"><h2>Scan in at Rotterdam</h2><p>Maasvlakte Port Services, on a phone</p></div>
+  <div class="phones">
+    <figure id="scan">
+      <figcaption><b>1. Scan</b> · any label opens the right shipment</figcaption>
+      <div class="device">
+        <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight"></span><span class="env">Testnet demo</span><span class="row"><a class="btn feedback-btn" href="connect-wallet.html#session" aria-label="Signed in as Tama Ngata, Maasvlakte Port Services: switch or sign out">Tama N. ▾</a><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+        <main class="stack">
+          <div class="row spread flex-nowrap"><div><h1 class="m-0">Maasvlakte II</h1><small>Rotterdam (NLRTM)</small></div><button class="btn" type="button">Change</button></div>
+          <div class="row flex-nowrap" role="radiogroup" aria-label="Direction"><button class="btn primary grow" type="button" role="radio" aria-checked="true">✓ Scan in</button><button class="btn grow" type="button" role="radio" aria-checked="false">Scan out</button></div>
+          <div class="viewfinder" role="img" aria-label="Camera view: GF12-P3 added"><div class="qr"></div><span><strong>GF12-P3 added</strong></span></div>
+          <p class="counter" aria-live="polite">3 <small>of 3 pallets</small></p>
+          <p class="muted">GF-2026-0012 · from Yantian</p>
+          <ul class="scan-list" aria-label="Packages">
+            <li><span class="icon i-check text-success" aria-hidden="true"></span><span class="grow"><strong class="mono">GF12-P1</strong><br>Table lamps</span></li>
+            <li><span class="icon i-check text-success" aria-hidden="true"></span><span class="grow"><strong class="mono">GF12-P2</strong><br>Kitchenware</span></li>
+            <li><span class="icon i-check text-success" aria-hidden="true"></span><span class="grow"><strong class="mono">GF12-P3</strong><br>Textiles</span></li>
+          </ul>
+          <a class="btn block primary" href="#review">Review 3 pallets</a>
+          <button class="btn block" type="button">Type an ID instead</button>
+        </main>
+        <footer class="app-foot">
+          <details>
+            <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+            <dl>
+              <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+              <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+              <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+            </dl>
+          </details>
+        </footer>
+      </div>
+    </figure>
+    <figure id="review">
+      <figcaption><b>2. Check and sign</b> · one signature for all of them</figcaption>
+      <div class="device">
+        <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight"></span><span class="env">Testnet demo</span><span class="row"><a class="btn feedback-btn" href="connect-wallet.html#session" aria-label="Signed in as Tama Ngata, Maasvlakte Port Services: switch or sign out">Tama N. ▾</a><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+        <main class="stack">
+          <a class="crumb" href="#scan"><span class="icon i-back" aria-hidden="true"></span> Keep scanning</a>
+          <h1>Scan in 3 pallets</h1>
+    <div class="alert success" role="status"><span class="icon i-check" aria-hidden="true"></span><div><strong>All 3 are here</strong><p>Nothing missing, nothing extra.</p></div></div>
+          <dl class="facts">
+            <div><dt>Shipment</dt><dd>GF-2026-0012</dd></div>
+            <div><dt>Where</dt><dd>Maasvlakte II, Rotterdam</dd></div>
+            <div><dt>When</dt><dd>Sat 28 Nov, 07:55</dd></div>
+          </dl>
+          <div><label for="seal">Seal number</label><span class="hint" id="seal-h">Optional</span><input id="seal" value="SL-512077" aria-describedby="seal-h"></div>
+          <button class="btn block" type="button"><span class="icon i-camera" aria-hidden="true"></span> Add a photo</button>
+          <p class="irreversible">Signing says these pallets are in your custody, and releases 900 木 to Tasman. It can't be undone.</p>
+          <a class="btn block primary" href="sign-action.html#scan-in"><span class="icon i-pen" aria-hidden="true"></span> Sign the scan-in</a>
+        </main>
+        <footer class="app-foot">
+          <details>
+            <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+            <dl>
+              <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+              <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+              <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+            </dl>
+          </details>
+        </footer>
+      </div>
+    </figure>
+    <figure id="done">
+      <figcaption><b>3. Done</b> · straight on to the next</figcaption>
+      <div class="device">
+        <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight"></span><span class="env">Testnet demo</span><span class="row"><a class="btn feedback-btn" href="connect-wallet.html#session" aria-label="Signed in as Tama Ngata, Maasvlakte Port Services: switch or sign out">Tama N. ▾</a><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+        <main class="stack">
+          <div class="empty py-6"><span class="tile success"><span class="icon i-check" aria-hidden="true"></span></span><h1 class="m-0">Scan-in signed</h1><p>3 pallets at Rotterdam, 07:55</p></div>
+          <div class="card"><ol class="stages" aria-label="Progress"><li class="done">Signed</li><li class="now" aria-current="step">Seen on the network<small>Usually 5 to 15 minutes</small></li><li class="">Final</li></ol></div>
+          <p class="text-sm muted text-center">You can move on. We'll tell you only if something goes wrong.</p>
+          <a class="btn block primary" href="#scan"><span class="icon i-scan" aria-hidden="true"></span> Scan next</a>
+          <a class="btn block" href="shipment-detail.html#releasing">View shipment</a>
+        </main>
+        <footer class="app-foot">
+          <details>
+            <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+            <dl>
+              <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+              <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+              <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+            </dl>
+          </details>
+        </footer>
+      </div>
+    </figure>
+  </div>
+  <div class="wf-head"><h2>When something's off</h2><p>The same session with a problem</p></div>
+  <div class="phones">
+    <figure id="exceptions">
+      <figcaption><b>Labels that don't count</b> · each says what to do</figcaption>
+      <div class="device">
+        <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight"></span><span class="env">Testnet demo</span><span class="row"><a class="btn feedback-btn" href="connect-wallet.html#session" aria-label="Signed in as Tama Ngata, Maasvlakte Port Services: switch or sign out">Tama N. ▾</a><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+        <main class="stack">
+          <h1>Maasvlakte II</h1>
+          <div class="viewfinder" role="img" aria-label="Camera view: Not on this shipment"><div class="qr"></div><span><strong>Not on this shipment</strong></span></div>
+          <p class="counter" aria-live="polite">2 <small>of 3 pallets</small></p>
+          <p class="muted">GF-2026-0008 · from Yantian</p>
+          <ul class="scan-list" aria-label="Packages">
+            <li><span class="icon i-check text-success" aria-hidden="true"></span><span class="grow"><strong class="mono">GF8-P1</strong><br>Table lamps</span></li>
+            <li><span class="icon i-check text-success" aria-hidden="true"></span><span class="grow"><strong class="mono">GF8-P3</strong><br>Textiles · typed in, label damaged</span></li>
+            <li><span class="icon i-alert text-warning" aria-hidden="true"></span><span class="grow"><strong class="mono">GF99-P4</strong><br>From GF-2026-0099. Set it aside</span><a class="btn" href="shipment-detail.html">Open</a></li>
+            <li><span class="icon i-alert text-warning" aria-hidden="true"></span><span class="grow"><strong class="mono">GF8-P9</strong><br>Not on this shipment's list. Set it aside</span></li>
+            <li><span class="icon i-copy" aria-hidden="true"></span><span class="grow"><strong class="mono">GF8-P1</strong><br>Already scanned, so not counted twice</span></li>
+          </ul>
+          <div><label for="manual">Type a package ID</label><span class="hint" id="manual-h">Printed under the code</span><input id="manual" value="" aria-describedby="manual-h"></div>
+          <a class="btn block primary" href="#missing">Review 2 of 3</a>
+        </main>
+        <footer class="app-foot">
+          <details>
+            <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+            <dl>
+              <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+              <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+              <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+            </dl>
+          </details>
+        </footer>
+      </div>
+    </figure>
+    <figure id="missing">
+      <figcaption><b>A pallet is missing</b> · recorded, never blocked</figcaption>
+      <div class="device">
+        <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight"></span><span class="env">Testnet demo</span><span class="row"><a class="btn feedback-btn" href="connect-wallet.html#session" aria-label="Signed in as Tama Ngata, Maasvlakte Port Services: switch or sign out">Tama N. ▾</a><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+        <main class="stack">
+          <a class="crumb" href="#exceptions"><span class="icon i-back" aria-hidden="true"></span> Keep scanning</a>
+          <h1>Scan in 2 of 3</h1>
+    <div class="alert warn" role="status"><span class="icon i-alert" aria-hidden="true"></span><div><strong>GF8-P2 is missing</strong><p>Kitchenware. The record will show it never reached you.</p></div></div>
+          <fieldset class="card"><legend>Where is it?</legend>
+          <label class="choice"><input type="radio" name="why" checked> It didn't arrive</label>
+          <label class="choice"><input type="radio" name="why"> Set aside, damaged or held</label>
+          <label class="choice"><input type="radio" name="why"> Here, but the label won't read</label>
+          <label class="choice"><input type="radio" name="why"> Something else</label></fieldset>
+          <button class="btn block" type="button"><span class="icon i-camera" aria-hidden="true"></span> Add a photo</button>
+          <p class="irreversible">Signing says GF8-P1 and GF8-P3 are in your custody, and releases 1,500 木 to Tasman. It can't be undone.</p>
+          <a class="btn block primary" href="sign-action.html#scan-in-missing"><span class="icon i-pen" aria-hidden="true"></span> Sign with 1 missing</a>
+        </main>
+        <footer class="app-foot">
+          <details>
+            <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+            <dl>
+              <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+              <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+              <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+            </dl>
+          </details>
+        </footer>
+      </div>
+    </figure>
+    <figure id="offline">
+      <figcaption><b>No signal</b> · sign when it's back</figcaption>
+      <div class="device">
+        <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight"></span><span class="env">Testnet demo</span><span class="row"><a class="btn feedback-btn" href="connect-wallet.html#session" aria-label="Signed in as Tama Ngata, Maasvlakte Port Services: switch or sign out">Tama N. ▾</a><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+        <main class="stack">
+          <div class="empty py-6"><span class="tile warn"><span class="icon i-offline" aria-hidden="true"></span></span><h1 class="m-0">Saved on this phone</h1><p>No signal, so this scan-in isn't signed yet. We'll ask you to sign as soon as you're back online.</p></div>
+          <div class="card"><h2>Waiting to be signed <span class="muted">(1)</span></h2><p class="m-0"><strong>GF-2026-0012</strong><br>3 pallets · scanned 07:55</p></div>
+          <a class="btn block primary" href="#scan"><span class="icon i-scan" aria-hidden="true"></span> Scan next</a>
+        </main>
+        <footer class="app-foot">
+          <details>
+            <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+            <dl>
+              <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+              <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+              <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+            </dl>
+          </details>
+        </footer>
+      </div>
+    </figure>
+    <figure id="not-allowed">
+      <figcaption><b>Not on this shipment</b> · told before scanning starts</figcaption>
+      <div class="device">
+        <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight"></span><span class="env">Testnet demo</span><span class="row"><a class="btn feedback-btn" href="connect-wallet.html#session" aria-label="Signed in as Tama Ngata, Maasvlakte Port Services: switch or sign out">Tama N. ▾</a><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+        <main class="stack">
+          <div class="empty py-6"><span class="tile error"><span class="icon i-lock" aria-hidden="true"></span></span><h1 class="m-0">You can't record this one</h1><p>Your account isn't listed as a company that confirms GF-2026-0012. A colleague who is can scan it, or the shipper can add you.</p></div>
+          <button class="btn primary block" type="button">Ask the shipper to add me</button>
+          <a class="btn block" href="#scan">Scan something else</a>
+        </main>
+        <footer class="app-foot">
+          <details>
+            <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+            <dl>
+              <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+              <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+              <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+            </dl>
+          </details>
+        </footer>
+      </div>
+    </figure>
+    <figure id="refresh">
+      <figcaption><b>Out-of-date list</b> · caught before signing</figcaption>
+      <div class="device">
+        <header class="app-head"><span class="brand"><img class="mark on-light" src="../brand/logo/logo-mark.svg" alt="GajuFreight"><img class="mark on-dark" src="../brand/logo/logo-mark-dark.svg" alt="GajuFreight"></span><span class="env">Testnet demo</span><span class="row"><a class="btn feedback-btn" href="connect-wallet.html#session" aria-label="Signed in as Tama Ngata, Maasvlakte Port Services: switch or sign out">Tama N. ▾</a><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+        <main class="stack">
+          <h1>Refresh before you sign</h1>
+    <div class="alert warn" role="status"><span class="icon i-alert" aria-hidden="true"></span><div><strong>The package list has changed</strong><p>The list on this phone doesn't match the booking, so a signature now would be wrong. Your scans are kept.</p></div></div>
+          <button class="btn primary block" type="button">Refresh the list</button>
+        </main>
+        <footer class="app-foot">
+          <details>
+            <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+            <dl>
+              <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+              <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+              <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+            </dl>
+          </details>
+        </footer>
+      </div>
+    </figure>
+  </div>
 </body>
 </html>

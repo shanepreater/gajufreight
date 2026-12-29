@@ -3,116 +3,59 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Negotiation · GajuFreight wireframes</title>
+  <title>Quotes · GajuFreight design</title>
   <link rel="icon" href="../brand/logo/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="wireframes.built.css">
 </head>
 <body>
-  <div class="wf-bar"><a href="index.html">← All screens</a><span>Negotiation · shipper view (the forwarder sees the same thread from their side) · round 2</span></div>
-  <header class="app-head"><a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="row"><span class="who">Aroha Home Goods</span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
+  <div class="wf-bar" data-theme="dark" role="region" aria-label="Design review">
+    <a href="index.html">← All screens</a><span>Demo step 3 of 9 · Quotes</span><a href="book-shipment.html">Next: Book and fund →</a>
+    <details><summary>Other states (16)</summary><span class="states"><a href="#fwd-view">forwarder: new request</a><a href="#sent">forwarder: quote sent</a><a href="#quotes">shipper: compare</a><a href="#waiting">no quotes yet</a><a href="#counter">counter</a><a href="#answering">waiting for an answer</a><a href="#final-offer">final quote</a><a href="#changed">terms changed</a><a href="#expired">expired, one declined</a><a href="#all-declined">all declined</a><a href="#withdraw">withdraw</a><a href="#withdrawn">withdrawn</a><a href="#fwd-counter">forwarder: countered</a><a href="#fwd-decline">forwarder: decline</a><a href="#fwd-late">forwarder: date too late</a><a href="#fwd-lost">forwarder: not chosen</a></span></details>
+    <details><summary>Design notes</summary><p>Quotes sit side by side with the same rows in the same order, so price, payment schedule and date compare at a glance. Only the shipper sees <em>Accept</em>; only the forwarder can quote. The recommended path for the demo is Tasman's 3,000 木.</p><p>An expired quote can only be refreshed by a counter: the contract won't let a forwarder quote twice in a row. So <em>Ask for a fresh quote</em> says that it uses one.</p></details>
+  </div>
+  <div class="state" id="fwd-view" role="group" aria-label="Forwarder: new request">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html">My shipments</a><a href="legs-board.html">Legs</a></nav>
+    <span class="row"><span class="who">Tasman Freight Forwarding <small>· Forwarder</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
   <main class="stack">
-    <h1>Quotes for GF-2026-0009</h1>
-    <p class="muted">3 units of 120 × 100 × 150 cm, 450 kg each · Yantian (CNYTN) → Tilburg (NLTLB) · FCA · deliver by 5 Nov 2026 · 3 forwarders invited, 1 declined</p>
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Quote for Aroha Home Goods</h1><span class="badge pending">New request</span></div><p class="muted">GF-2026-0012 · 3 pallets, 1,350 kg · Yantian → Tilburg · FCA · by Mon 7 Dec 2026</p></div></div>
+      <div class="grid lg:grid-cols-[1.6fr_1fr] items-start">
+        <form class="stack" aria-label="Your quote">
+        <section class="card"><h2>Your price</h2>
+          <div class="grid sm:grid-cols-3 items-end"><div><label for="q-price">Price, 木</label><input id="q-price" value="3,000"></div><div><label for="q-by">Delivered by</label><span class="hint" id="q-by-h">Aroha needs it by 7 Dec</span><input id="q-by" value="Sat 5 Dec 2026" aria-describedby="q-by-h"></div><div><label for="q-valid">Quote valid until</label><input id="q-valid" value="Sat 31 Oct, 15:42"></div></div>
+          <p class="text-sm muted">You'll receive the full price. If you win, you stake 30 木 (GajuFreight's 1% fee) to confirm.</p></section>
+        <section class="card"><h2>When you're paid <button class="help" type="button" popovertarget="h-ms" aria-label="Help: payment milestones"></button></h2>
+          <div class="table-wrap"><table class="table-rows"><thead><tr><th scope="col">When</th><th scope="col">Confirmed by</th><th scope="col">Share, %</th><th scope="col">Amount</th></tr></thead><tbody>
+            <tr><td data-label="When"><div class="sm:min-w-56"><div><label for="m1"><span class="sr-only">When</span></label><select id="m1"><option selected>Scanned in at Yantian</option></select></div></div></td><td data-label="Confirmed by"><div class="py-3">Yantian Terminal Services</div></td><td data-label="Share"><div><div><label for="s1"><span class="sr-only">Share, %</span></label><input id="s1" value="20"></div></div></td><td data-label="Amount"><div class="py-3 amount font-bold">600 木</div></td></tr>
+            <tr><td data-label="When"><div class="sm:min-w-56"><div><label for="m2"><span class="sr-only">When</span></label><select id="m2"><option selected>Scanned in at Rotterdam</option></select></div></div></td><td data-label="Confirmed by"><div class="py-3">Maasvlakte Port Services</div></td><td data-label="Share"><div><div><label for="s2"><span class="sr-only">Share, %</span></label><input id="s2" value="30"></div></div></td><td data-label="Amount"><div class="py-3 amount font-bold">900 木</div></td></tr>
+            <tr><td data-label="When"><div>On delivery</div></td><td data-label="Confirmed by"><div>Brabant Road Haulage</div></td><td data-label="Share"><div>50, the rest</div></td><td data-label="Amount"><div class="amount font-bold">1,500 木</div></td></tr>
+          </tbody></table></div>
+          <div class="row spread mt-3"><button class="btn" type="button">Add a payment</button><span><span class="muted">Adds up to</span> <strong class="amount">3,000 木</strong></span></div>
+        </section>
+        <div class="help-pop" id="h-ms" popover><h3>Payment milestones</h3><p>Each payment is released when an independent company confirms it: a scan at a place, or an event such as customs clearance.</p><p>You can't confirm your own payments. What isn't paid along the way is paid on delivery.</p><button class="btn" type="button" popovertarget="h-ms" popovertargetaction="hide">Close</button></div>
 
-    <section aria-labelledby="compare">
-      <h2 id="compare">Compare</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th scope="col">Forwarder</th><th scope="col">Total</th><th scope="col">Before delivery</th><th scope="col">On delivery</th><th scope="col">Deadline</th><th scope="col">Attestors</th><th scope="col">Counters used</th><th scope="col">Valid</th></tr></thead>
-          <tbody>
-            <tr><td><a href="#tasman">Tasman Freight Forwarding</a></td><td><strong>3,050 木</strong></td><td>20% at Yantian</td><td>80%</td><td>3 Nov 2026 <small>(block #23,761)</small></td><td>Yantian terminal, Rotterdam port, customs, final-mile agent</td><td>1 of 3</td><td><span class="badge pending">1 d 20 h left</span></td></tr>
-            <tr><td>Nordhaven Logistics</td><td>2,950 木</td><td>30% at Rotterdam</td><td>70%</td><td>5 Nov 2026 <small>(block #25,201)</small></td><td>Rotterdam port, final-mile agent</td><td>0 of 3</td><td><span class="badge warn">Expired 6 h ago</span></td></tr>
-            <tr><td>Kiwa Global Logistics</td><td colspan="6"><span class="badge">Declined</span> "No space on Yantian sailings this month"</td><td>—</td></tr>
-          </tbody>
-        </table>
+        <section class="card"><h2>Who confirms along the way</h2>
+          <p class="text-sm muted">Ports, customs and the final delivery company. Never you.</p>
+          <ul class="scan-list" aria-label="Who confirms"><li><span class="icon i-shield" aria-hidden="true"></span><span class="grow"><strong>Yantian Terminal Services</strong><br><small>Port, Yantian</small></span><button class="btn" type="button" aria-label="Remove Yantian Terminal Services">Remove</button></li><li><span class="icon i-shield" aria-hidden="true"></span><span class="grow"><strong>Maasvlakte Port Services</strong><br><small>Port, Rotterdam</small></span><button class="btn" type="button" aria-label="Remove Maasvlakte Port Services">Remove</button></li><li><span class="icon i-shield" aria-hidden="true"></span><span class="grow"><strong>Delta Customs Brokers</strong><br><small>Customs, Rotterdam</small></span><button class="btn" type="button" aria-label="Remove Delta Customs Brokers">Remove</button></li><li><span class="icon i-shield" aria-hidden="true"></span><span class="grow"><strong>Brabant Road Haulage</strong><br><small>Final delivery, Tilburg</small></span><button class="btn" type="button" aria-label="Remove Brabant Road Haulage">Remove</button></li></ul>
+          <button class="btn mt-3" type="button">Add a company</button>
+          <div><label for="q-arb">Arbiters</label><span class="hint" id="q-arb-h">You can swap one for another verified arbiter</span><select id="q-arb" aria-describedby="q-arb-h"><option selected>Keep Aroha's panel</option><option>Replace Independent Cargo Assessor with Nordic Shipping Arbitration</option></select></div></section>
+        <section class="card stack"><p class="irreversible">Your quote is public on the Gajumaru chain as soon as you send it. Prices you later agree with carriers are public too, so someone reading the chain could work out your margin.</p>
+          <div class="row"><a class="btn primary" href="sign-action.html#quote">Send quote: 3,000 木</a><a class="btn" href="#fwd-decline">Decline</a></div></section>
+        </form>
+        <section class="card lg:sticky lg:top-4"><h2>Aroha's request</h2>
+          <dl class="facts">
+            <div><dt>Load</dt><dd>3 pallets, 120 × 100 × 150 cm, 450 kg each</dd></div>
+            <div><dt>Goods</dt><dd>Table lamps, kitchenware, textiles</dd></div>
+            <div><dt>From</dt><dd>Yantian, Shenzhen (CNYTN), FCA</dd></div>
+            <div><dt>To</dt><dd>Lindqvist DC, Kraaivenstraat 21, 5048 AB Tilburg</dd></div>
+            <div><dt>Needed by</dt><dd>Mon 7 Dec 2026 <small>block 1,223,100</small></dd></div>
+            <div><dt>Disputes</dt><dd>2 of 3 arbiters within 3 days, else 50% to you <small>Freight Arbitration Desk, Marine Surveyors Guild, Independent Cargo Assessor</small></dd></div>
+          </dl>
+        </section>
       </div>
-      <p class="muted"><strong>Your dispute terms</strong>, which every agreement includes: Freight Arbitration Desk, Marine Surveyors Guild and Independent Cargo Assessor, 2 of 3 within 3 days, else 50% to the forwarder; 1-day challenge window. Want a different attestor or schedule? Ask in a counter note: the forwarder sets those.</p>
-    </section>
-
-    <section aria-labelledby="tasman" class="stack">
-      <div class="row spread"><h2 id="tasman">Thread with Tasman Freight Forwarding</h2><span class="badge pending">Counter 1 of 3 used · 2 left</span></div>
-      <ol class="timeline">
-        <li><s>Tasman quoted <strong>3,200 木</strong> · 20% at Yantian, rest on delivery · deadline 3 Nov · attestors: Yantian terminal, Rotterdam port, final-mile agent</s><br><small>1 Oct 10:12 · replaced</small></li>
-        <li><s>You countered: target <strong>3,000 木</strong> · "Nordhaven was at 2,950. Please add Delta Customs Brokers as an attestor."</s><br><small>1 Oct 15:40 · answered</small></li>
-        <li><strong>Latest · Tasman revised to 3,050 木</strong> · 20% at Yantian (610 木), rest on delivery (2,440 木) · deadline 3 Nov · attestors now include Delta Customs Brokers<br><small>2 Oct 09:05 · valid until 4 Oct 09:05 (block #2,881)</small></li>
-      </ol>
-
-      <div class="grid">
-        <div class="card stack">
-          <h3>Accept 3,050 木</h3>
-          <p>Fixes the price and schedule, and closes the other forwarders' threads. You'll then create the shipment escrow from exactly these terms and fund it.</p>
-          <p class="muted">The total is what you pay. GajuFreight's 1% fee is paid by the forwarder when it confirms the booking, so their offers already allow for it.</p>
-          <p class="muted">Network fee shown before signing. <button class="help" type="button" popovertarget="h-fee" aria-label="Help: why each step has a fee"></button></p>
-          <div class="help-pop" id="h-fee" popover><h3>Why each step has a fee</h3><p>Every offer, counter and acceptance is recorded on the Gajumaru chain, so the other side can trust exactly what was agreed. Recording costs a small network fee, paid by whoever signs.</p><p>Your wallet shows the exact fee before you sign. Nothing is paid to the forwarder until the shipment is created and funded.</p><button class="btn" type="button" popovertarget="h-fee" popovertargetaction="hide">Close</button></div>
-          <a class="btn primary" href="sign-action.html#accept-quote">Accept Tasman's quote</a>
-        </div>
-        <div class="card stack">
-          <h3>Counter</h3>
-          <label for="price">Your target price</label><input id="price" value="3,000 木">
-          <label for="note">Note to Tasman <span class="hint">Optional. Only its fingerprint goes on-chain</span></label><textarea id="note" rows="2">Could you do 3,000? And please add Delta Customs Brokers as an attestor at Rotterdam.</textarea>
-          <p class="muted">Tasman owns the legs and schedule, so they answer with a revised quote, or decline. This would be <strong>counter 2 of 3</strong>. <button class="help" type="button" popovertarget="h-rounds" aria-label="Help: the counter limit"></button></p>
-          <div class="help-pop" id="h-rounds" popover><h3>The counter limit</h3><p>You can counter each forwarder's quote up to 3 times, a limit set by the platform. Their answer to your 3rd counter is final: you can only accept it or let it lapse.</p><p>This keeps negotiations short and fees low.</p><button class="btn" type="button" popovertarget="h-rounds" popovertargetaction="hide">Close</button></div>
-          <a class="btn" href="sign-action.html#counter">Send counter-offer</a>
-        </div>
-      </div>
-
-      <div class="card stack" role="note" aria-labelledby="final-offer">
-        <h3 id="final-offer">State shown after your 3rd counter: final quote</h3>
-        <p><span class="badge warn">Final quote</span> Tasman's answer to your 3rd counter, <strong>3,020 木</strong> · 20% at Yantian (604 木) · rest on delivery (2,416 木), is the last on this thread (the Admin team's limit). You can <strong>accept it</strong> or <strong>let it lapse</strong>. No more counters (<code>ROUND_LIMIT</code>).</p>
-        <div class="row"><a class="btn primary" href="sign-action.html#accept-final">Accept final quote: 3,020 木</a><button class="btn" type="button">Let it lapse</button></div>
-      </div>
-
-      <div class="card stack" role="note" aria-labelledby="awaiting">
-        <h3 id="awaiting">State shown while Tasman answers your counter</h3>
-        <p><span class="badge pending">Waiting for Tasman</span> You asked for 3,000 木. <em>Accept</em> and <em>Counter</em> come back when Tasman sends a revised quote (<code>NOT_YOUR_TURN</code>), or the thread closes if they decline.</p>
-      </div>
-    </section>
-
-    <section aria-labelledby="fwd-view" class="stack">
-      <h2 id="fwd-view">Forwarder's view of the same thread (Tasman)</h2>
-      <div class="grid">
-        <div class="card stack">
-          <h3>New request · GF-2026-0009</h3>
-          <p>3 units of 120 × 100 × 150 cm, 450 kg each · CNYTN → NLTLB · FCA · by 5 Nov 2026. Goods and delivery address: <em>Homewares; Lindqvist Retail BV, Tilburg</em>.</p>
-          <label for="q-price">Price</label><input id="q-price" value="3,200 木">
-          <label for="q-sched">Milestones</label><input id="q-sched" value="20% when Yantian Terminal Services scans it in · rest on delivery">
-          <p class="hint mt-0">A milestone can be a place (paid on the attestor's scan-in) or an event, for example "customs cleared at Rotterdam", paid when Delta Customs Brokers signs it.</p>
-          <label for="q-deadline">Deadline <span class="hint">5 Nov 2026 at the latest (Aroha's deliver-by)</span></label><input id="q-deadline" value="3 Nov 2026 (block #23,761)">
-          <label for="q-attestors">Attestors <span class="hint">Who scans custody along your route; never you</span></label><input id="q-attestors" value="Yantian Terminal Services, Maasvlakte Port Services, final-mile agent">
-          <p class="muted"><span class="badge final">Set by Aroha</span> Arbiters (all verified): Freight Arbitration Desk, Marine Surveyors Guild, Independent Cargo Assessor · 2 of 3 within 3 days, else 50% to you · 1-day challenge window. They're added to your quote when Aroha accepts it.</p>
-          <label for="q-replace">Replace one arbiter <span class="hint">Optional: swap one for another verified arbiter. Aroha accepts it with your quote. To reject the whole panel, decline with the reason "Arbiter panel"</span></label>
-          <select id="q-replace"><option>Keep Aroha's panel</option><option>Replace Independent Cargo Assessor with Nordic Shipping Arbitration</option></select>
-          <p class="irreversible">Your quote is public on the Gajumaru chain as soon as you send it, whether or not Aroha accepts. The leg prices you later agree with carriers are public too, so a chain reader can work out your margin. The app shows them only to the parties.</p>
-          <a class="btn primary" href="sign-action.html#quote">Send quote</a>
-          <label for="decline-reason">Or decline <span class="hint">Optional reason, shown to Aroha; only its fingerprint goes on-chain</span></label>
-          <select id="decline-reason"><option>No reason given</option><option selected>No capacity on this lane</option><option>Outside our network</option><option>Deadline too tight</option><option>Arbiter panel</option></select>
-          <a class="btn" href="sign-action.html#decline">Decline this request</a>
-        </div>
-        <div class="card stack">
-          <h3>Aroha countered</h3>
-          <p>Target <strong>3,000 木</strong> against your 3,200 木. Note: "Nordhaven was at 2,950". Counter 1 of 3.</p>
-          <a class="btn primary" href="sign-action.html#quote">Revise your quote</a>
-          <a class="btn" href="sign-action.html#decline">Decline</a>
-          <p class="muted">Only Aroha can accept. You can't revise again until they counter.</p>
-        </div>
-      </div>
-    </section>
-
-    <section aria-labelledby="declined-state" class="stack">
-      <div class="card stack" role="note">
-        <h3 id="declined-state">State shown when a forwarder declines</h3>
-        <p><span class="badge">Declined</span> Kiwa Global Logistics declined: "No space on Yantian sailings this month". Its thread is closed (<code>THREAD_CLOSED</code>); the others carry on. If every forwarder declines: <em>Invite others</em> on a new request, or <em>Withdraw request</em>.</p>
-      </div>
-    </section>
-
-    <div class="card" role="alert">
-      <strong>State shown if the offer changes while you accept</strong>
-      <p>"Tasman changed its offer a moment ago, so your acceptance wasn't recorded (<code>TERMS_CHANGED</code>). Here's what changed. Review it before accepting." The old and new terms then appear side by side.</p>
-    </div>
-
-    <div class="row"><button class="btn" type="button">Ask Nordhaven to re-quote</button><button class="btn danger" type="button">Withdraw request (closes all threads)</button></div>
-
-    <div class="note">Every quote, counter, decline and acceptance is on-chain, so each costs a small fee, which is shown before signing. Forwarders quote, revise or decline; only the shipper counters and accepts (ADR 0015). A forwarder never sees an <em>Accept</em> button.</div>
   </main>
   <footer class="app-foot">
     <details>
@@ -124,5 +67,463 @@
       </dl>
     </details>
   </footer>
+  </div>
+  <div class="state" id="sent" role="group" aria-label="Forwarder: quote sent">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html">My shipments</a><a href="legs-board.html">Legs</a></nav>
+    <span class="row"><span class="who">Tasman Freight Forwarding <small>· Forwarder</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Quote for Aroha Home Goods</h1><span class="badge pending">Waiting for Aroha</span></div><p class="muted">GF-2026-0012 · 3 pallets, 1,350 kg · Yantian → Tilburg · FCA · by Mon 7 Dec 2026</p></div></div>
+      <div class="grid lg:grid-cols-[1.6fr_1fr] items-start">
+        <section class="card stack"><h2>Your quote is in</h2><p class="figure">3,000 木</p>
+          <dl class="facts">
+            <div><dt>Paid as it moves</dt><dd><strong class="amount">600 木</strong> scanned in at Yantian<br><strong class="amount">900 木</strong> scanned in at Rotterdam<br><strong class="amount">1,500 木</strong> on delivery</dd></div>
+            <div><dt>Valid until</dt><dd>Sat 31 Oct, 15:42 <small>block 1,205,474</small></dd></div>
+          </dl>
+          <p class="muted">Aroha can accept, counter or let it expire. You can't change it unless they counter, but you can still decline the job.</p><div class="row"><a class="btn" href="#fwd-decline">Decline this job</a></div></section>
+        <section class="card"><h2>Aroha's request</h2>
+          <dl class="facts">
+            <div><dt>Load</dt><dd>3 pallets, 120 × 100 × 150 cm, 450 kg each</dd></div>
+            <div><dt>Goods</dt><dd>Table lamps, kitchenware, textiles</dd></div>
+            <div><dt>From</dt><dd>Yantian, Shenzhen (CNYTN), FCA</dd></div>
+            <div><dt>To</dt><dd>Lindqvist DC, Kraaivenstraat 21, 5048 AB Tilburg</dd></div>
+            <div><dt>Needed by</dt><dd>Mon 7 Dec 2026 <small>block 1,223,100</small></dd></div>
+            <div><dt>Disputes</dt><dd>2 of 3 arbiters within 3 days, else 50% to you <small>Freight Arbitration Desk, Marine Surveyors Guild, Independent Cargo Assessor</small></dd></div>
+          </dl>
+        </section>
+      </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="waiting" role="group" aria-label="No quotes yet">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html" aria-current="page">My shipments</a><a href="request-quotes.html">Request quotes</a></nav>
+    <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Quotes for GF-2026-0012</h1></div><p class="muted">3 pallets, 1,350 kg · Yantian → Tilburg · FCA · by Mon 7 Dec 2026</p></div><div class="row"><a class="btn" href="#withdraw">Withdraw request</a></div></div>
+      <div class="card empty"><span class="tile info"><span class="icon i-clock" aria-hidden="true"></span></span><h2 class="m-0">Waiting for 2 forwarders to reply</h2><p>Tasman Freight Forwarding and Nordhaven Logistics have your request. They can quote or decline.</p></div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="counter" role="group" aria-label="Counter">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html" aria-current="page">My shipments</a><a href="request-quotes.html">Request quotes</a></nav>
+    <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Tasman's quote for GF-2026-0009</h1><span class="badge ">2 counters left</span></div><p class="muted">3 pallets, 1,350 kg · Yantian → Tilburg · FCA · by Mon 30 Nov 2026</p></div></div>
+      <div class="grid lg:grid-cols-[1.4fr_1fr] items-start">
+        <div class="stack"><section class="card stack"><div class="row spread"><h2 class="m-0">Latest quote</h2><span class="badge pending">Expires today, 18:00</span></div><p class="figure">3,050 木</p>
+          <dl class="facts">
+            <div><dt>You pay as it moves</dt><dd><strong class="amount">610 木</strong> scanned in at Yantian<br><strong class="amount">2,440 木</strong> on delivery</dd></div>
+            <div><dt>Delivered by</dt><dd>Sat 28 Nov 2026 <small>block 1,218,780</small></dd></div>
+            <div><dt>Who confirms</dt><dd>Yantian Terminal Services, Maasvlakte Port Services, Delta Customs Brokers, Brabant Road Haulage</dd></div>
+          </dl>
+          <a class="btn primary" href="sign-action.html#accept-0009">Accept 3,050 木</a></section>
+        <section class="card stack"><h2>Or ask for something different</h2>
+          <div><div><label for="price">Your target price, 木</label><input id="price" value="3,000"></div><label for="note">Note to Tasman</label><span class="hint" id="note-h">Optional. Only its fingerprint goes on-chain</span><textarea id="note" rows="2" aria-describedby="note-h">Could you meet 3,000?</textarea></div>
+          <p class="text-sm muted">Tasman replies with a new quote or declines. You can't accept 3,050 木 while you wait.</p><a class="btn" href="sign-action.html#counter">Send counter</a></section></div>
+        <section class="card"><h2>How you got here</h2>
+        <ol class="timeline">
+          <li class="now"><strong>Tasman revised to 3,050 木</strong><span class="when">28 Oct, 09:05 · Delta Customs Brokers added</span></li>
+          <li><strong>You asked for 3,000 木</strong><span class="when">27 Oct, 15:40 · counter 1 of 3</span><p class="m-0">"Please add Delta Customs Brokers at Rotterdam."</p></li>
+          <li><strong>Tasman quoted 3,200 木</strong><span class="when">27 Oct, 10:12</span></li>
+        </ol>
+        </section>
+      </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="answering" role="group" aria-label="Waiting for an answer">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html" aria-current="page">My shipments</a><a href="request-quotes.html">Request quotes</a></nav>
+    <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Tasman's quote for GF-2026-0009</h1><span class="badge pending">Waiting for Tasman</span></div><p class="muted">3 pallets, 1,350 kg · Yantian → Tilburg · FCA · by Mon 30 Nov 2026</p></div></div>
+    <div class="alert info" role="status"><span class="icon i-clock" aria-hidden="true"></span><div><strong>You asked for 3,000 木</strong><p>Tasman can send a new quote or decline. You can accept or counter again once they answer.</p></div><a class="btn" href="#withdraw">Withdraw request</a></div>
+        <section class="card"><h2>How you got here</h2>
+        <ol class="timeline">
+          <li class="now"><strong>You asked for 3,000 木</strong><span class="when">30 Oct, 10:20 · counter 2 of 3</span><p class="m-0">"Could you meet 3,000?"</p></li>
+          <li><strong>Tasman revised to 3,050 木</strong><span class="when">28 Oct, 09:05 · Delta Customs Brokers added</span></li>
+          <li><strong>You asked for 3,000 木</strong><span class="when">27 Oct, 15:40 · counter 1 of 3</span><p class="m-0">"Please add Delta Customs Brokers at Rotterdam."</p></li>
+          <li><strong>Tasman quoted 3,200 木</strong><span class="when">27 Oct, 10:12</span></li>
+        </ol>
+        </section>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="final-offer" role="group" aria-label="Final quote">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html" aria-current="page">My shipments</a><a href="request-quotes.html">Request quotes</a></nav>
+    <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Tasman's quote for GF-2026-0009</h1><span class="badge warn">Final quote</span></div><p class="muted">3 pallets, 1,350 kg · Yantian → Tilburg · FCA · by Mon 30 Nov 2026</p></div></div>
+      <div class="grid lg:grid-cols-[1.4fr_1fr] items-start">
+        <section class="card stack"><div class="row spread"><h2 class="m-0">Tasman's final quote</h2><span class="badge pending">Expires tomorrow, 12:00</span></div><p class="figure">3,020 木</p>
+          <dl class="facts">
+            <div><dt>You pay as it moves</dt><dd><strong class="amount">604 木</strong> scanned in at Yantian<br><strong class="amount">2,416 木</strong> on delivery</dd></div>
+            <div><dt>Delivered by</dt><dd>Sat 28 Nov 2026 <small>block 1,218,780</small></dd></div>
+            <div><dt>Who confirms</dt><dd>Yantian Terminal Services, Maasvlakte Port Services, Delta Customs Brokers, Brabant Road Haulage</dd></div>
+          </dl>
+          <p>You've used all 3 counters, so this is the last quote on this request. Accept it, or let it expire at no cost.</p><div class="row"><a class="btn primary" href="sign-action.html#accept-final">Accept 3,020 木</a><a class="btn" href="my-shipments.html">Let it expire</a></div></section>
+        <section class="card"><h2>How you got here</h2>
+        <ol class="timeline">
+          <li class="now"><strong>Tasman's final quote, 3,020 木</strong><span class="when">30 Oct, 12:00</span></li>
+          <li><strong>You asked for 3,010 木</strong><span class="when">30 Oct, 11:30 · counter 3 of 3</span></li>
+          <li><strong>Tasman revised to 3,030 木</strong><span class="when">30 Oct, 11:05</span></li>
+          <li><strong>You asked for 3,000 木</strong><span class="when">30 Oct, 10:20 · counter 2 of 3</span></li>
+          <li><strong>Tasman revised to 3,050 木</strong><span class="when">28 Oct, 09:05 · Delta Customs Brokers added</span></li>
+          <li><strong>You asked for 3,000 木</strong><span class="when">27 Oct, 15:40 · counter 1 of 3</span><p class="m-0">"Please add Delta Customs Brokers at Rotterdam."</p></li>
+          <li><strong>Tasman quoted 3,200 木</strong><span class="when">27 Oct, 10:12</span></li>
+        </ol>
+        </section>
+      </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="changed" role="group" aria-label="Terms changed">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html" aria-current="page">My shipments</a><a href="request-quotes.html">Request quotes</a></nav>
+    <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Tasman's quote for GF-2026-0009</h1></div><p class="muted">3 pallets, 1,350 kg · Yantian → Tilburg · FCA · by Mon 30 Nov 2026</p></div></div>
+    <div class="alert warn" role="alert"><span class="icon i-alert" aria-hidden="true"></span><div><strong>Tasman's terms changed before you accepted</strong><p>Your acceptance wasn't recorded, and nothing was paid. Check what's different, then decide.</p></div></div>
+      <div class="card">
+      <div class="table-wrap"><table class="table-rows">
+        <thead><tr><th scope="col"></th><th scope="col">What you saw</th><th scope="col">Now</th></tr></thead>
+        <tbody>
+          <tr><td data-label=""><div><strong>Price</strong></div></td><td data-label="What you saw"><div>3,200 木</div></td><td data-label="Now"><div><strong>3,050 木</strong> <span class="badge warn">Changed</span></div></td></tr>
+          <tr><td data-label=""><div><strong>Who confirms</strong></div></td><td data-label="What you saw"><div>Yantian, Maasvlakte, Brabant</div></td><td data-label="Now"><div><strong>Delta Customs Brokers added</strong> <span class="badge warn">Changed</span></div></td></tr>
+          <tr><td data-label=""><div><strong>Delivered by</strong></div></td><td data-label="What you saw"><div>Sat 28 Nov 2026</div></td><td data-label="Now"><div>Sat 28 Nov 2026</div></td></tr>
+          <tr><td data-label=""><div><strong>Payments</strong></div></td><td data-label="What you saw"><div>20% at Yantian, 80% on delivery</div></td><td data-label="Now"><div>20% at Yantian, 80% on delivery</div></td></tr>
+        </tbody>
+      </table></div>
+      <div class="row mt-4"><a class="btn primary" href="sign-action.html#accept-0009">Accept the new terms</a><a class="btn" href="#counter">Back to the quote</a></div></div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="expired" role="group" aria-label="Expired">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html" aria-current="page">My shipments</a><a href="request-quotes.html">Request quotes</a></nav>
+    <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Quotes for GF-2026-0012</h1></div><p class="muted">3 pallets, 1,350 kg · Yantian → Tilburg · FCA · by Mon 7 Dec 2026</p></div><div class="row"><a class="btn" href="#withdraw">Withdraw request</a></div></div>
+      <div class="grid items-start">
+        <section class="card stack" aria-label="Quote from Tasman Freight Forwarding">
+          <div class="row spread"><div><h2 class="m-0">Tasman Freight Forwarding</h2><small>Expired 31 Oct, 15:42</small></div><span class="badge warn">Expired</span></div>
+          <p class="figure"><s>3,000 木</s></p>
+          <dl class="facts">
+            <div><dt>What now</dt><dd>Send a counter with your target price, and Tasman can answer with a fresh quote. It uses 1 of your 3 counters.</dd></div>
+          </dl>
+          <div class="row"><a class="btn primary" href="sign-action.html#counter-0012">Ask for a fresh quote</a></div>
+        </section>
+        <section class="card stack" aria-label="Quote from Nordhaven Logistics">
+          <div class="row spread"><div><h2 class="m-0">Nordhaven Logistics</h2><small>Declined 31 Oct, 09:15</small></div><span class="badge ">✕ Declined</span></div>
+          <p class="figure">No quote</p>
+          <dl class="facts">
+            <div><dt>Their reason</dt><dd>"No space on Yantian sailings this month"</dd></div>
+            <div><dt>What now</dt><dd>They can't quote on this request again. The others carry on</dd></div>
+          </dl>
+          <div class="row"></div>
+        </section>
+      </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="all-declined" role="group" aria-label="All declined">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html" aria-current="page">My shipments</a><a href="request-quotes.html">Request quotes</a></nav>
+    <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Quotes for GF-2026-0012</h1></div><p class="muted">3 pallets, 1,350 kg · Yantian → Tilburg · FCA · by Mon 7 Dec 2026</p></div></div>
+      <div class="card empty"><span class="tile warn"><span class="icon i-cross" aria-hidden="true"></span></span><h2 class="m-0">Every forwarder has declined</h2><p>Tasman: "Deadline too tight". Nordhaven: "Arbiter panel". Start again with a later date, other arbiters or more forwarders. Nothing was paid.</p><div class="row mt-2"><a class="btn primary" href="request-quotes.html">Start a new request</a><a class="btn" href="sign-action.html#withdraw">Withdraw this one</a></div></div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="withdraw" role="group" aria-label="Withdraw">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html" aria-current="page">My shipments</a><a href="request-quotes.html">Request quotes</a></nav>
+    <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Withdraw GF-2026-0012?</h1></div></div></div>
+      <div class="card stack max-w-[640px]"><p>This closes the request for good, and both forwarders are told. No one is owed anything. To go ahead later, you'd send a new request.</p><div class="row"><a class="btn danger" href="sign-action.html#withdraw">Withdraw request</a><a class="btn" href="#quotes">Keep it open</a></div></div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="withdrawn" role="group" aria-label="Withdrawn">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html" aria-current="page">My shipments</a><a href="request-quotes.html">Request quotes</a></nav>
+    <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">GF-2026-0012</h1><span class="badge ">✕ Withdrawn</span></div><p class="muted">3 pallets, 1,350 kg · Yantian → Tilburg · FCA · by Mon 7 Dec 2026</p></div></div>
+      <div class="card empty"><span class="tile"><span class="icon i-cross" aria-hidden="true"></span></span><h2 class="m-0">You withdrew this request on 30 Oct</h2><p>Every quote on it is closed and nothing was paid.</p><a class="btn primary mt-2" href="request-quotes.html">Request new quotes</a></div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="fwd-counter" role="group" aria-label="Forwarder: countered">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html">My shipments</a><a href="legs-board.html">Legs</a></nav>
+    <span class="row"><span class="who">Tasman Freight Forwarding <small>· Forwarder</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Kauri Outdoor countered your quote</h1><span class="badge ">Counter 1 of 3</span></div><p class="muted">GF-2026-0014 · 2 pallets, Ningbo → Rotterdam · by Fri 11 Dec 2026</p></div></div>
+      <div class="grid lg:grid-cols-[1.4fr_1fr] items-start">
+        <section class="card stack"><div class="grid grid-cols-2"><div><small>Your quote</small><p class="figure muted"><s>2,400 木</s></p></div><div><small>Their target</small><p class="figure">2,200 木</p></div></div>
+          <p>"Another forwarder is at 2,250. Can you meet 2,200?"</p><div><label for="r-price">Your new price, 木</label><span class="hint" id="r-price-h">The rest of your quote stays as it was unless you change it</span><input id="r-price" value="2,250" aria-describedby="r-price-h"></div>
+          <div class="row"><a class="btn primary" href="sign-action.html#revise">Send new quote</a><button class="btn" type="button">Change other terms</button><a class="btn" href="#fwd-decline">Decline</a></div></section>
+        <section class="card"><h2>How you got here</h2>
+        <ol class="timeline">
+          <li class="now"><strong>Kauri asked for 2,200 木</strong><span class="when">30 Oct, 08:50 · counter 1 of 3</span></li>
+          <li><strong>You quoted 2,400 木</strong><span class="when">29 Oct, 16:15</span></li>
+        </ol>
+        </section>
+      </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="fwd-decline" role="group" aria-label="Forwarder: decline">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html">My shipments</a><a href="legs-board.html">Legs</a></nav>
+    <span class="row"><span class="who">Tasman Freight Forwarding <small>· Forwarder</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Quote for Aroha Home Goods</h1></div><p class="muted">GF-2026-0012 · 3 pallets, 1,350 kg · Yantian → Tilburg · FCA · by Mon 7 Dec 2026</p></div></div>
+      <div class="card stack max-w-[640px]"><h2>Decline this job?</h2><p>You won't be able to quote on this request again.</p><div><label for="dr">Reason</label><span class="hint" id="dr-h">Aroha sees this. Only its fingerprint goes on-chain</span><select id="dr" aria-describedby="dr-h"><option>No reason given</option><option selected>No capacity on this lane</option><option>Outside our network</option><option>Deadline too tight</option><option>Arbiter panel</option></select></div><div class="row"><a class="btn danger" href="sign-action.html#decline">Decline request</a><a class="btn" href="#fwd-view">Go back</a></div></div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="fwd-late" role="group" aria-label="Forwarder: date too late">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html">My shipments</a><a href="legs-board.html">Legs</a></nav>
+    <span class="row"><span class="who">Tasman Freight Forwarding <small>· Forwarder</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Quote for Aroha Home Goods</h1></div><p class="muted">GF-2026-0012 · 3 pallets, 1,350 kg · Yantian → Tilburg · FCA · by Mon 7 Dec 2026</p></div></div>
+    <div class="alert error" role="alert"><span class="icon i-alert" aria-hidden="true"></span><div><strong>Your delivery date is later than Aroha needs</strong><p>Choose Mon 7 Dec 2026 or earlier (block 1,223,100), or decline if you can't make it.</p></div></div>
+<section class="card max-w-[640px]"><div><label for="q-by2">Delivered by</label><input id="q-by2" value="Wed 9 Dec 2026" aria-describedby="q-by2-e" aria-invalid="true"><p class="field-error" id="q-by2-e"><span class="icon i-alert" aria-hidden="true"></span> The latest is Mon 7 Dec 2026</p></div></section>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state" id="fwd-lost" role="group" aria-label="Forwarder: not chosen">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html">My shipments</a><a href="legs-board.html">Legs</a></nav>
+    <span class="row"><span class="who">Tasman Freight Forwarding <small>· Forwarder</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Quote for Aroha Home Goods</h1><span class="badge ">Closed</span></div><p class="muted">GF-2026-0012 · 3 pallets, 1,350 kg · Yantian → Tilburg · FCA · by Mon 7 Dec 2026</p></div></div>
+      <div class="card empty"><span class="tile"><span class="icon i-file" aria-hidden="true"></span></span><h2 class="m-0">Aroha accepted another quote</h2><p>Your quote is closed and you owe nothing.</p><a class="btn mt-2" href="my-shipments.html#forwarder">Back to my shipments</a></div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
+  <div class="state default" id="quotes" role="group" aria-label="Compare quotes">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html" aria-current="page">My shipments</a><a href="request-quotes.html">Request quotes</a></nav>
+    <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Quotes for GF-2026-0012</h1></div><p class="muted">3 pallets, 1,350 kg · Yantian → Tilburg · FCA · by Mon 7 Dec 2026</p></div><div class="row"><a class="btn" href="#withdraw">Withdraw request</a></div></div>
+      <div class="grid items-start">
+        <section class="card stack" aria-label="Quote from Tasman Freight Forwarding">
+          <div class="row spread"><div><h2 class="m-0">Tasman Freight Forwarding</h2><small>4 shipments with you, all delivered</small></div><span class="badge pending">Expires tomorrow, 15:42</span></div>
+          <p class="figure">3,000 木</p>
+          <dl class="facts">
+            <div><dt>You pay as it moves</dt><dd><strong class="amount">600 木</strong> scanned in at Yantian<br><strong class="amount">900 木</strong> scanned in at Rotterdam<br><strong class="amount">1,500 木</strong> on delivery</dd></div>
+            <div><dt>Delivered by</dt><dd>Sat 5 Dec 2026 <small>2 days before you need it · block 1,222,140</small></dd></div>
+            <div><dt>Who confirms</dt><dd>Yantian Terminal Services, Maasvlakte Port Services, Delta Customs Brokers, Brabant Road Haulage</dd></div>
+            <div><dt>Arbiters</dt><dd>Your panel, unchanged</dd></div>
+          </dl>
+          <div class="row"><a class="btn primary" href="sign-action.html#accept-quote">Accept 3,000 木</a><a class="btn" href="sign-action.html#counter-0012">Counter</a></div>
+        </section>
+        <section class="card stack" aria-label="Quote from Nordhaven Logistics">
+          <div class="row spread"><div><h2 class="m-0">Nordhaven Logistics</h2><small>1 shipment with you, delivered</small></div><span class="badge pending">Expires tomorrow, 17:10</span></div>
+          <p class="figure">3,150 木</p>
+          <dl class="facts">
+            <div><dt>You pay as it moves</dt><dd><strong class="amount">945 木</strong> scanned in at Rotterdam<br><strong class="amount">2,205 木</strong> on delivery</dd></div>
+            <div><dt>Delivered by</dt><dd>Thu 3 Dec 2026 <small>4 days before you need it · block 1,221,180</small></dd></div>
+            <div><dt>Who confirms</dt><dd>Maasvlakte Port Services, Brabant Road Haulage</dd></div>
+            <div><dt>Arbiters</dt><dd>Swaps Independent Cargo Assessor for Nordic Shipping Arbitration <span class="badge ok">Verified arbiter</span></dd></div>
+          </dl>
+          <div class="row"><a class="btn" href="sign-action.html#accept-nordhaven">Accept 3,150 木</a><a class="btn" href="sign-action.html#counter-0012">Counter</a></div>
+        </section>
+      </div>
+      <p class="muted">The price is all you pay. Accepting one quote closes the others. <button class="help" type="button" popovertarget="h-fee" aria-label="Help: what accepting costs"></button></p>
+      <div class="help-pop" id="h-fee" popover><h3>What accepting costs</h3><p>Each quote, counter and acceptance is recorded on the Gajumaru chain, so both sides can rely on it. Whoever signs pays a small network fee, about 0.0002 木.</p><p>GajuFreight's 1% fee is paid by the forwarder, so it's already in the price you see.</p><button class="btn" type="button" popovertarget="h-fee" popovertargetaction="hide">Close</button></div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
 </body>
 </html>

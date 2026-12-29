@@ -1,19 +1,54 @@
-/* GajuFreight wireframes: low-fi layout styled with the brand (docs/brand/brand-guide.md).
+/* GajuFreight design screens, styled with the brand (docs/brand/brand-guide.md).
    Tailwind input (the build adds `@import 'tailwindcss'` first); pages link the built file.
    Build: npm run build:css --prefix scripts/wireframes */
 @import '../brand/brand.css';
 @source './*.html';
 
-/* Reviewer chrome: not part of the product, so it looks different from it. */
 @layer components {
-  main { max-width: 1080px; margin: 0 auto; padding: 1rem; }
-  .wf-bar { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; padding: 0.5rem 1rem; background: var(--gf-surface-alt); border-bottom: 1px dashed var(--gf-line-strong); font-size: var(--text-sm); color: var(--gf-muted); }
-  .wf-bar a { font-weight: 600; color: var(--gf-ink); }
-  .note { border: 2px dashed var(--gf-line-strong); border-radius: var(--radius-md); padding: 0.5rem 0.75rem; margin: 1rem 0; font-size: var(--text-sm); background: var(--gf-surface-alt); color: var(--gf-ink); }
+  main { max-width: 1120px; margin: 0 auto; padding: 1.25rem; }
+
+  /* Sample codes, so the screens look real. Both hold made-up demo data. */
+  .qr { background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 33 33' shape-rendering='crispEdges'%3E%3Cpath fill='%23111827' d='M0 0h7v1h-7zM8 0h3v1h-3zM13 0h4v1h-4zM18 0h1v1h-1zM23 0h2v1h-2zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM10 1h5v1h-5zM16 1h1v1h-1zM18 1h2v1h-2zM21 1h2v1h-2zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h2v1h-2zM14 2h2v1h-2zM17 2h2v1h-2zM20 2h2v1h-2zM24 2h1v1h-1zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM11 3h1v1h-1zM16 3h2v1h-2zM21 3h1v1h-1zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h6v1h-6zM16 4h2v1h-2zM19 4h1v1h-1zM21 4h1v1h-1zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM12 5h2v1h-2zM15 5h1v1h-1zM20 5h3v1h-3zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM17 7h5v1h-5zM24 7h1v1h-1zM0 8h1v1h-1zM4 8h1v1h-1zM6 8h5v1h-5zM12 8h1v1h-1zM15 8h1v1h-1zM17 8h1v1h-1zM20 8h10v1h-10zM32 8h1v1h-1zM1 9h5v1h-5zM7 9h5v1h-5zM14 9h5v1h-5zM22 9h4v1h-4zM27 9h1v1h-1zM30 9h1v1h-1zM2 10h6v1h-6zM13 10h4v1h-4zM18 10h1v1h-1zM23 10h1v1h-1zM25 10h2v1h-2zM28 10h1v1h-1zM31 10h1v1h-1zM3 11h1v1h-1zM7 11h2v1h-2zM10 11h2v1h-2zM13 11h1v1h-1zM15 11h2v1h-2zM20 11h3v1h-3zM25 11h2v1h-2zM28 11h1v1h-1zM31 11h1v1h-1zM0 12h1v1h-1zM2 12h2v1h-2zM5 12h3v1h-3zM9 12h1v1h-1zM13 12h1v1h-1zM16 12h1v1h-1zM19 12h3v1h-3zM23 12h5v1h-5zM32 12h1v1h-1zM1 13h2v1h-2zM4 13h2v1h-2zM10 13h3v1h-3zM14 13h1v1h-1zM17 13h4v1h-4zM22 13h3v1h-3zM27 13h1v1h-1zM30 13h2v1h-2zM1 14h2v1h-2zM4 14h6v1h-6zM15 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM22 14h2v1h-2zM26 14h1v1h-1zM30 14h2v1h-2zM1 15h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM7 15h3v1h-3zM12 15h7v1h-7zM21 15h1v1h-1zM23 15h1v1h-1zM25 15h1v1h-1zM28 15h1v1h-1zM31 15h2v1h-2zM1 16h3v1h-3zM6 16h3v1h-3zM14 16h1v1h-1zM16 16h1v1h-1zM19 16h3v1h-3zM26 16h1v1h-1zM28 16h1v1h-1zM32 16h1v1h-1zM0 17h4v1h-4zM5 17h1v1h-1zM7 17h3v1h-3zM12 17h1v1h-1zM15 17h2v1h-2zM23 17h3v1h-3zM27 17h1v1h-1zM31 17h2v1h-2zM3 18h1v1h-1zM5 18h3v1h-3zM11 18h1v1h-1zM13 18h3v1h-3zM17 18h1v1h-1zM20 18h4v1h-4zM27 18h1v1h-1zM29 18h3v1h-3zM1 19h1v1h-1zM3 19h1v1h-1zM5 19h1v1h-1zM7 19h4v1h-4zM13 19h1v1h-1zM15 19h7v1h-7zM23 19h3v1h-3zM27 19h2v1h-2zM1 20h1v1h-1zM6 20h3v1h-3zM13 20h3v1h-3zM18 20h1v1h-1zM21 20h1v1h-1zM25 20h5v1h-5zM32 20h1v1h-1zM0 21h3v1h-3zM10 21h1v1h-1zM16 21h2v1h-2zM20 21h4v1h-4zM27 21h1v1h-1zM30 21h2v1h-2zM2 22h1v1h-1zM5 22h2v1h-2zM8 22h2v1h-2zM13 22h2v1h-2zM16 22h1v1h-1zM18 22h1v1h-1zM23 22h3v1h-3zM30 22h2v1h-2zM3 23h1v1h-1zM8 23h3v1h-3zM13 23h1v1h-1zM17 23h2v1h-2zM21 23h1v1h-1zM24 23h3v1h-3zM31 23h2v1h-2zM0 24h2v1h-2zM5 24h2v1h-2zM9 24h1v1h-1zM11 24h5v1h-5zM19 24h1v1h-1zM21 24h9v1h-9zM31 24h2v1h-2zM8 25h1v1h-1zM14 25h4v1h-4zM19 25h1v1h-1zM23 25h2v1h-2zM28 25h3v1h-3zM0 26h7v1h-7zM8 26h2v1h-2zM11 26h1v1h-1zM13 26h4v1h-4zM18 26h1v1h-1zM22 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM31 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM11 27h1v1h-1zM13 27h4v1h-4zM20 27h3v1h-3zM24 27h1v1h-1zM28 27h1v1h-1zM32 27h1v1h-1zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM8 28h2v1h-2zM14 28h3v1h-3zM19 28h1v1h-1zM21 28h1v1h-1zM24 28h5v1h-5zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM9 29h1v1h-1zM12 29h1v1h-1zM18 29h2v1h-2zM24 29h1v1h-1zM26 29h3v1h-3zM30 29h1v1h-1zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM9 30h1v1h-1zM11 30h1v1h-1zM14 30h2v1h-2zM20 30h1v1h-1zM22 30h3v1h-3zM26 30h1v1h-1zM28 30h3v1h-3zM0 31h1v1h-1zM6 31h1v1h-1zM9 31h1v1h-1zM11 31h2v1h-2zM15 31h4v1h-4zM20 31h2v1h-2zM23 31h2v1h-2zM27 31h1v1h-1zM0 32h7v1h-7zM8 32h3v1h-3zM17 32h1v1h-1zM21 32h2v1h-2zM24 32h2v1h-2zM27 32h1v1h-1zM32 32h1v1h-1z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .grids-qr .qr { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 29 29' shape-rendering='crispEdges'%3E%3Cpath fill='%23111827' d='M0 0h7v1h-7zM8 0h1v1h-1zM11 0h1v1h-1zM14 0h2v1h-2zM17 0h2v1h-2zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM10 1h1v1h-1zM12 1h1v1h-1zM18 1h2v1h-2zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h5v1h-5zM14 2h2v1h-2zM17 2h1v1h-1zM19 2h2v1h-2zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM10 3h4v1h-4zM15 3h2v1h-2zM18 3h1v1h-1zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM10 4h4v1h-4zM15 4h2v1h-2zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h2v1h-2zM12 5h1v1h-1zM16 5h1v1h-1zM19 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM9 7h1v1h-1zM11 7h1v1h-1zM14 7h1v1h-1zM17 7h1v1h-1zM0 8h2v1h-2zM4 8h3v1h-3zM9 8h1v1h-1zM11 8h1v1h-1zM15 8h1v1h-1zM17 8h2v1h-2zM20 8h1v1h-1zM23 8h1v1h-1zM25 8h4v1h-4zM3 9h2v1h-2zM8 9h1v1h-1zM10 9h6v1h-6zM17 9h2v1h-2zM22 9h1v1h-1zM24 9h1v1h-1zM26 9h1v1h-1zM28 9h1v1h-1zM0 10h1v1h-1zM2 10h1v1h-1zM6 10h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM15 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM24 10h1v1h-1zM28 10h1v1h-1zM1 11h2v1h-2zM4 11h1v1h-1zM7 11h4v1h-4zM12 11h1v1h-1zM14 11h4v1h-4zM20 11h2v1h-2zM24 11h2v1h-2zM28 11h1v1h-1zM2 12h1v1h-1zM4 12h3v1h-3zM12 12h1v1h-1zM14 12h1v1h-1zM16 12h2v1h-2zM19 12h3v1h-3zM28 12h1v1h-1zM2 13h4v1h-4zM8 13h1v1h-1zM11 13h1v1h-1zM13 13h1v1h-1zM15 13h1v1h-1zM18 13h1v1h-1zM22 13h5v1h-5zM28 13h1v1h-1zM0 14h8v1h-8zM10 14h2v1h-2zM15 14h1v1h-1zM17 14h2v1h-2zM22 14h1v1h-1zM25 14h2v1h-2zM28 14h1v1h-1zM1 15h1v1h-1zM5 15h1v1h-1zM8 15h2v1h-2zM14 15h1v1h-1zM17 15h3v1h-3zM24 15h1v1h-1zM27 15h1v1h-1zM0 16h2v1h-2zM3 16h1v1h-1zM5 16h2v1h-2zM9 16h2v1h-2zM15 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM21 16h1v1h-1zM0 17h3v1h-3zM5 17h1v1h-1zM9 17h7v1h-7zM17 17h1v1h-1zM22 17h4v1h-4zM27 17h2v1h-2zM2 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM11 18h1v1h-1zM14 18h2v1h-2zM17 18h1v1h-1zM21 18h2v1h-2zM26 18h1v1h-1zM28 18h1v1h-1zM4 19h1v1h-1zM14 19h2v1h-2zM17 19h1v1h-1zM19 19h2v1h-2zM22 19h1v1h-1zM0 20h3v1h-3zM4 20h1v1h-1zM6 20h2v1h-2zM9 20h2v1h-2zM12 20h1v1h-1zM14 20h1v1h-1zM17 20h1v1h-1zM19 20h7v1h-7zM27 20h1v1h-1zM8 21h1v1h-1zM10 21h2v1h-2zM13 21h1v1h-1zM15 21h2v1h-2zM18 21h3v1h-3zM24 21h1v1h-1zM28 21h1v1h-1zM0 22h7v1h-7zM9 22h1v1h-1zM11 22h1v1h-1zM14 22h4v1h-4zM19 22h2v1h-2zM22 22h1v1h-1zM24 22h3v1h-3zM28 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h2v1h-2zM11 23h1v1h-1zM14 23h2v1h-2zM17 23h4v1h-4zM24 23h1v1h-1zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM8 24h2v1h-2zM15 24h1v1h-1zM17 24h1v1h-1zM19 24h7v1h-7zM27 24h1v1h-1zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM9 25h1v1h-1zM11 25h8v1h-8zM20 25h2v1h-2zM27 25h2v1h-2zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM11 26h2v1h-2zM15 26h5v1h-5zM21 26h1v1h-1zM25 26h4v1h-4zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h4v1h-4zM14 27h8v1h-8zM23 27h1v1h-1zM25 27h1v1h-1zM27 27h2v1h-2zM0 28h7v1h-7zM8 28h1v1h-1zM11 28h1v1h-1zM14 28h1v1h-1zM16 28h2v1h-2zM20 28h1v1h-1zM22 28h4v1h-4zM27 28h1v1h-1z'/%3E%3C/svg%3E"); }
+
+  /* One page can hold several states of a screen: the link's #anchor picks one, and with no
+     anchor the default shows. Keep the default last in its parent. */
+  .state, .action { display: none; }
+  .state:target, .state:has(:target), .state.default, .action:target, .action.default { display: block; }
+  .state:target ~ .default, .state:has(:target) ~ .default, .action:target ~ .default { display: none; }
+
+  /* Reviewer chrome: not part of the product. Always dark, so it can't be mistaken for it. */
+  .wf-bar { display: flex; flex-wrap: wrap; gap: 0 1rem; align-items: center; padding: 0.25rem 1.25rem; border-bottom: 1px solid var(--gf-line); font-size: var(--text-sm); color: var(--gf-muted); }
+  .wf-bar a, .wf-bar summary { display: inline-flex; align-items: center; min-height: 2rem; font-weight: 600; color: var(--gf-ink); cursor: pointer; }
+  .wf-bar details .states { padding-bottom: 0.25rem; }
+  .wf-bar .states { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+  .wf-bar details[open] { flex-basis: 100%; max-width: 70rem; }
+  .note { border: 2px dashed var(--gf-line-strong); border-radius: var(--radius-md); padding: 0.5rem 0.75rem; margin: 1rem 0; font-size: var(--text-sm); background: var(--gf-well); color: var(--gf-ink); }
   .note::before { content: 'UX note · '; font-weight: 800; }
 
-  /* Phone frame for field screens (phone-first) */
-  .device { max-width: 390px; margin: 1rem auto; border: 3px solid var(--gf-ink); border-radius: 28px; overflow: hidden; background: var(--gf-surface); }
-  .device main { padding: 0.75rem; }
-  .device .app-head { border-radius: 24px 24px 0 0; }
+  .journey { list-style: none; counter-reset: step; margin: 0; padding: 0; }
+  .journey li { display: grid; grid-template-columns: 2.5rem 1fr 1.4fr; gap: 0.25rem 1rem; align-items: center; padding: 0.75rem 0; border-top: 1px solid var(--gf-line); counter-increment: step; }
+  .journey li::before { content: counter(step); display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--gf-accent); color: var(--gf-on-accent); font-weight: 700; }
+
+  /* Phone frames for field screens. On a real phone the frame goes, and the page is the screen. */
+  .phones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 374px)); gap: 1.5rem; justify-content: center; align-items: start; max-width: 1280px; margin: 0 auto; padding: 1.25rem; }
+  .wf-head { max-width: 1280px; margin: 0 auto; padding: 1.25rem 1.25rem 0; }
+  .wf-head p { margin: 0; color: var(--gf-muted); }
+  .phones figure { margin: 0; }
+  .phones figcaption { padding: 0 0.5rem 0.5rem; font-size: var(--text-sm); color: var(--gf-muted); }
+  .phones figcaption b { color: var(--gf-ink); }
+  .device { max-width: 390px; margin: 0 auto; border: 8px solid #111827; border-radius: 36px; overflow: hidden; background: var(--gf-canvas); outline: 1px solid var(--gf-line-strong); }
+  .device main { padding: 1rem; }
+  .device .app-head { padding: 0.5rem 0.75rem; gap: 0.375rem; }
+  .phones .app-head, .phones .app-head .row { flex-wrap: nowrap; gap: 0.375rem; }
+  .device .app-foot { margin-top: 1rem; padding: 0 1rem; }
+  .device .feedback-btn { padding: 0.25rem 0.375rem; }
+  @media (max-width: 640px) {
+    main { padding: 1rem; }
+    .journey li { grid-template-columns: 2.5rem 1fr; }
+    .journey p { grid-column: 2; }
+    .phones { padding: 0; }
+    .phones figcaption { padding: 1rem 1rem 0.5rem; }
+    .device { max-width: none; border: 0; border-radius: 0; outline: 0; }
+  }
 }

@@ -3,125 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Request quotes · GajuFreight wireframes</title>
+  <title>Request quotes · GajuFreight design</title>
   <link rel="icon" href="../brand/logo/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="wireframes.built.css">
 </head>
 <body>
-  <div class="wf-bar"><a href="index.html">← All screens</a><span>Request quotes · shipper, desktop · round 2</span></div>
-  <header class="app-head"><a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="row"><span class="who">Aroha Home Goods</span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span></header>
-  <main class="max-w-[820px] stack">
-    <h1>Request quotes</h1>
-    <p class="muted">Describe the job once and choose who to ask. Nothing is paid yet.</p>
-
-    <form class="stack" aria-label="Request quotes">
-      <fieldset>
-        <legend>The consignment</legend>
-        <p class="muted mt-0">Forwarders price exactly this, so they decide the legs and the cost.</p>
-        <div class="table-wrap">
-          <table>
-            <caption>Units <span class="hint">· up to 20 lines</span></caption>
-            <thead><tr><th scope="col">How many</th><th scope="col">Length (cm)</th><th scope="col">Width (cm)</th><th scope="col">Height (cm)</th><th scope="col">Weight each (kg)</th><th scope="col"><span class="sr-only">Remove</span></th></tr></thead>
-            <tbody>
-              <tr><td><input aria-label="Line 1: how many" value="3"></td><td><input aria-label="Line 1: length in cm" value="120"></td><td><input aria-label="Line 1: width in cm" value="100"></td><td><input aria-label="Line 1: height in cm" value="150"></td><td><input aria-label="Line 1: weight each in kg" value="450"></td><td><button class="btn" type="button" aria-label="Remove line 1">Remove</button></td></tr>
-            </tbody>
-          </table>
-        </div>
-        <button class="btn" type="button">Add a line</button>
-        <p class="hint">3 units · 1,350 kg in total · 5.4 m³</p>
-        <div class="grid">
-          <div><label for="from">From <span class="hint">UN/LOCODE, for example NLRTM</span></label><input id="from" value="Yantian, Shenzhen (CNYTN)"></div>
-          <div><label for="to">To <span class="hint">UN/LOCODE, for example NLRTM</span></label><input id="to" value="Tilburg (NLTLB)"></div>
-        </div>
-        <label for="incoterm">Incoterm <span class="hint">Who bears cost and risk where; forwarders quote against it</span></label>
-        <select id="incoterm"><option>FCA: you hand over at origin</option><option>FOB</option><option>CIF</option><option>DAP</option><option>DDP</option><option>EXW</option><option>CPT</option><option>CIP</option><option>DPU</option><option>FAS</option><option>CFR</option></select>
-        <label for="by">Deliver by <span class="hint">Optional. Every quote's deadline must be on or before it</span></label>
-        <input id="by" value="5 Nov 2026 (block #25,201)">
-        <label for="goods">Goods <span class="hint">Shown to invited forwarders only</span></label>
-        <input id="goods" value="Homewares: lamps, kitchenware, textiles">
-        <label for="dest">Delivery address <span class="hint">Shown to invited forwarders only</span></label>
-        <input id="dest" value="Lindqvist Retail BV, Distributieweg 12, Tilburg">
-        <p class="irreversible">Anyone can read the units, sizes, weights, the two place codes, the Incoterm and the deliver-by date on the Gajumaru chain. The goods, the delivery address and the consignee stay private: only a fingerprint of them goes on-chain, with the package list (the manifest).</p>
-      </fieldset>
-
-      <fieldset>
-        <legend>Dispute terms <span class="hint">you set these; every agreement includes them</span></legend>
-        <p class="muted mt-0">If anyone disputes the shipment, these arbiters decide how the unpaid amount is split. Forwarders set the price, schedule, deadline and attestors; you choose who settles disputes over your money.</p>
-        <h3>Arbiter panel · 3 of up to 7 <button class="help" type="button" popovertarget="h-panel" aria-label="Help: how the arbiter panel works"></button></h3>
-        <p class="hint mt-0">Only businesses GajuFreight has verified as arbiters can be added. Not you, and not the forwarder you pick or the consignee. The forwarder can swap one, or decline.</p>
-        <ul class="scan-list">
-          <li><span class="sym">✓</span><span><strong>Freight Arbitration Desk</strong> <span class="badge ok">Verified arbiter</span> · <span class="mono">ak_2Fd…9xQ</span></span> <button class="btn ml-auto shrink-0" type="button" aria-label="Remove Freight Arbitration Desk">Remove</button></li>
-          <li><span class="sym">✓</span><span><strong>Marine Surveyors Guild</strong> <span class="badge ok">Verified arbiter</span> · <span class="mono">ak_7Lm…c3R</span></span> <button class="btn ml-auto shrink-0" type="button" aria-label="Remove Marine Surveyors Guild">Remove</button></li>
-          <li><span class="sym">✓</span><span><strong>Independent Cargo Assessor</strong> <span class="badge ok">Verified arbiter</span> · <span class="mono">ak_Qw4…T8e</span></span> <button class="btn ml-auto shrink-0" type="button" aria-label="Remove Independent Cargo Assessor">Remove</button></li>
-        </ul>
-        <label for="find-arbiter">Add a verified arbiter</label>
-        <input id="find-arbiter" type="search" value="" aria-describedby="find-arbiter-hint">
-        <p class="hint" id="find-arbiter-hint">Search the arbiter directory by name. Only currently verified arbiters are listed, so the panel can't fail verification when you sign.</p>
-        <ul class="scan-list">
-          <li><span class="sym">+</span><span><strong>Nordic Shipping Arbitration</strong> <span class="badge ok">Verified arbiter</span><br><small>Ocean and road · 41 rulings · voted in 40</small></span> <button class="btn ml-auto shrink-0" type="button" aria-label="Add Nordic Shipping Arbitration to the panel">Add</button></li>
-        </ul>
-        <div class="help-pop" id="h-panel" popover><h3>How the arbiter panel works</h3><p>Arbiters are paid a share of a 2% fee (at least 1 木) whichever way they vote, so they gain nothing by taking sides. Whoever raises a dispute stakes the same amount as a deposit, returned if they win at least half. The split applies as soon as enough arbiters agree. If they can't agree within the decision window, the fallback share goes to the forwarder and the rest comes back to you, so a stuck panel can never freeze the money.</p><p>Forwarders see your panel before quoting. One that objects can decline, so pick arbiters both sides can trust.</p><button class="btn" type="button" popovertarget="h-panel" popovertargetaction="hide">Close</button></div>
-        <div class="grid">
-          <div><label for="quorum">Must agree</label><select id="quorum"><option>1 of 3</option><option selected>2 of 3</option><option>3 of 3</option></select></div>
-          <div><label for="window">Time to decide</label><select id="window"><option>1 day</option><option selected>3 days</option><option>7 days</option></select></div>
-          <div><label for="fallback">If they can't agree <span class="hint">Forwarder's share</span></label><select id="fallback"><option>0%</option><option>25%</option><option selected>50%</option><option>75%</option><option>100%</option></select></div>
-          <div><label for="challenge">Challenge window <button class="help" type="button" popovertarget="h-challenge" aria-label="Help: the challenge window"></button></label><select id="challenge"><option>12 hours</option><option selected>1 day</option><option>2 days</option></select></div>
-        </div>
-        <div class="help-pop" id="h-challenge" popover><h3>The challenge window</h3><p>If an attestor confirms delivery without the consignee's delivery code, the final payment waits this long so you can dispute it, or the delivery agent can flag the consignee's problem for you to raise. With the code, it's paid at once (ADR 0006).</p><button class="btn" type="button" popovertarget="h-challenge" popovertargetaction="hide">Close</button></div>
-        <p class="hint">Defaults: 2 of 3 arbiters within 3 days, else 50%, and a 1-day challenge window. These terms, including the arbiters' accounts, are public on-chain as soon as you send the request.</p>
-      </fieldset>
-
-      <fieldset class="stack">
-        <legend>Invite forwarders</legend>
-        <h3 class="mt-0">Your shortlist · 2 of up to 5 <button class="help" type="button" popovertarget="h-shortlist" aria-label="Help: who sees this request"></button></h3>
-        <ul class="scan-list">
-          <li><span class="sym">✓</span><span><strong>Tasman Freight Forwarding</strong> <span class="badge ok">Verified</span> · 4 shipments with you, all delivered</span> <button class="btn ml-auto shrink-0" type="button" aria-label="Remove Tasman Freight Forwarding">Remove</button></li>
-          <li><span class="sym">✓</span><span><strong>Nordhaven Logistics</strong> <span class="badge ok">Verified</span> · 1 shipment with you, delivered</span> <button class="btn ml-auto shrink-0" type="button" aria-label="Remove Nordhaven Logistics">Remove</button></li>
-        </ul>
-        <div class="help-pop" id="h-shortlist" popover><h3>Who sees this request</h3><p>Only the forwarders you invite can see the job or quote on it. Each one is its own negotiation thread.</p><p>Up to 5 keeps the comparison manageable. Forwarders quote, or decline if they can't take it. You can counter each quote up to 3 times. Every quote, counter and acceptance costs a small network fee for whoever signs it.</p><button class="btn" type="button" popovertarget="h-shortlist" popovertargetaction="hide">Close</button></div>
-
-        <h3>Find more</h3>
-        <label for="find">Search verified forwarders</label>
-        <input id="find" type="search" value="" aria-describedby="find-hint">
-        <p class="hint" id="find-hint">By name, or filter below. Your job's lane and size are already applied.</p>
-        <div class="grid">
-          <div><label for="f-lane">Lane</label><select id="f-lane"><option>CN (Yantian) → NL</option><option>Any</option></select></div>
-          <div><label for="f-mode">Mode</label><select id="f-mode"><option>Ocean + road</option><option>Ocean</option><option>Air</option><option>Any</option></select></div>
-          <div><label for="f-cert">Certification</label><select id="f-cert"><option>Any</option><option>AEO</option><option>FIATA</option></select></div>
-          <div><label for="f-cap">Capacity</label><select id="f-cap"><option>Can take 3 pallets</option><option>Any</option></select></div>
-          <div><label for="f-sort">Sort by</label><select id="f-sort"><option>On-time record</option><option>Your history</option><option>Fewest disputes</option></select></div>
-        </div>
-        <p><strong>38 verified forwarders</strong> match. Favourites and recent ones are first.</p>
-        <ul class="scan-list">
-          <li><span class="sym">+</span><span><strong>Kiwa Global Logistics</strong> <span class="badge ok">Verified</span><br><small>CN → NL, DE, BE · ocean, road · AEO · FIATA<br>97% on time · 1 dispute in 212 · no history with you</small></span> <button class="btn ml-auto shrink-0" type="button" aria-label="Add Kiwa Global Logistics to the shortlist">Add</button></li>
-          <li><span class="sym">+</span><span><strong>Pacific Rim Cargo</strong> <span class="badge ok">Verified</span><br><small>CN → NL · ocean · AEO<br>94% on time · 0 disputes in 58 · no history with you</small></span> <button class="btn ml-auto shrink-0" type="button" aria-label="Add Pacific Rim Cargo to the shortlist">Add</button></li>
-          <li><span class="sym">+</span><span><strong>Harbourline Forwarding</strong> <span class="badge ok">Verified</span><br><small>Asia → EU · ocean, air · FIATA<br>91% on time · 3 disputes in 140 · no history with you</small></span> <button class="btn ml-auto shrink-0" type="button" aria-label="Add Harbourline Forwarding to the shortlist">Add</button></li>
-          <li><span class="sym">+</span><span><strong>Brightwater Freight</strong> <span class="badge ok">Verified</span><br><small>CN, VN → NL · ocean, road · AEO<br>96% on time · 0 disputes in 31 · no history with you</small></span> <button class="btn ml-auto shrink-0" type="button" aria-label="Add Brightwater Freight to the shortlist">Add</button></li>
-        </ul>
-        <button class="btn" type="button">Show 34 more</button>
-        <details>
-          <summary>Invite a forwarder who isn't listed</summary>
-          <label for="inv-addr">Their account address or invite link</label>
-          <input id="inv-addr" value="ak_8Qm…5Ty">
-          <p class="hint">They'll show as <span class="badge warn">Unverified</span> until the GajuFreight team has checked their company.</p>
-          <button class="btn" type="button">Add to shortlist</button>
-        </details>
-      </fieldset>
-
-      <fieldset>
-        <legend>What you'd like (optional)</legend>
-        <label for="pref">Preferred payment schedule <span class="hint">A hint for forwarders: they set the schedule in their quote</span></label>
-        <select id="pref"><option>No preference</option><option selected>Up to 20% at pickup, rest on delivery</option><option>All on delivery</option></select>
-      </fieldset>
-
-      <div class="card fill">
-        <p><strong>Sign request.</strong> Network fee: shown in your wallet before you sign (the typical amount is still to be confirmed with QPQ).</p>
-        <p class="muted">GajuFreight's fee for this job is fixed now, for the whole negotiation: 1% (at least 1 木), paid by the forwarder when it confirms the booking. Your price is what you pay.</p>
-        <a class="btn primary" href="sign-action.html#request">Send to 2 forwarders</a>
+  <div class="wf-bar" data-theme="dark" role="region" aria-label="Design review">
+    <a href="index.html">← All screens</a><span>Demo step 2 of 9 · Request quotes</span><a href="negotiation.html">Next: Quotes →</a>
+    <details><summary>Other states (2)</summary><span class="states"><a href="#new">new request</a><a href="#invalid">needs fixing</a></span></details>
+    <details><summary>Design notes</summary><p>Four short sections, each marked with who can see it, and a running summary that says nothing is paid yet. The arbiter panel and the forwarder search (round 4 item 10) keep every option, folded behind good defaults.</p><p>For the first demo one invited forwarder is enough.</p></details>
+  </div>
+  <div class="state" id="invalid" role="group" aria-label="Needs fixing">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html">My shipments</a><a href="request-quotes.html" aria-current="page">Request quotes</a></nav>
+    <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Request quotes</h1></div><p class="muted">Describe the job once. Forwarders reply with a price, a payment schedule and a delivery date.</p></div></div>
+    <div class="alert error" role="alert"><span class="icon i-alert" aria-hidden="true"></span><div><strong>Two things to fix before you can send this</strong><p>The weight of each pallet, and the destination.</p></div></div>
+      <div class="grid lg:grid-cols-[1fr_320px] items-start"><form class="stack" aria-label="Request quotes">
+        <section class="card" aria-labelledby="bs1"><div class="row spread"><h2 class="m-0" id="bs1">1. The load</h2><span class="badge ">◉ Public on-chain</span></div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 items-end"><div><label for="bu0">How many</label><input id="bu0" value="3"></div><div><label for="bu1">Length, cm</label><input id="bu1" value="120"></div><div><label for="bu2">Width, cm</label><input id="bu2" value="100"></div><div><label for="bu3">Height, cm</label><input id="bu3" value="150"></div><div><label for="bu4">Weight, kg</label><input id="bu4" value="" aria-describedby="bu4-e" aria-invalid="true"><p class="field-error" id="bu4-e"><span class="icon i-alert" aria-hidden="true"></span> Enter a weight above 0</p></div></div>
+          <div class="row spread mt-3"><button class="btn" type="button">Add another size</button><span class="text-sm muted">—</span></div>
+          <div class="grid mt-2"><div><label for="bfrom">From</label><input id="bfrom" value="Yantian, Shenzhen (CNYTN)"></div><div><label for="bto">To</label><input id="bto" value="Tilburg (NLTX)" aria-describedby="bto-e" aria-invalid="true"><p class="field-error" id="bto-e"><span class="icon i-alert" aria-hidden="true"></span> Choose a place from the list, such as Tilburg (NLTLB)</p></div><div><label for="bby">Deliver by</label><input id="bby" value="Mon 7 Dec 2026"></div><div><label for="binco">Incoterm</label><select id="binco"><option selected>FCA: you hand over at origin</option><option>FOB</option><option>CIF</option><option>DAP</option><option>DDP</option><option>EXW</option><option>CPT</option><option>CIP</option><option>DPU</option><option>FAS</option><option>CFR</option></select></div></div>
+        </section>
+      </form>
       </div>
-    </form>
-
-    <div class="note">Asking several forwarders on one request keeps the comparison fair: every quote answers the same consignment, and each one is its own thread. Forwarders own the price because they know which legs the shipment needs and what each costs (ADR 0015). Review item 10: with hundreds of forwarders, the picker is a search over the verified directory (ADR 0009), pre-filtered by the job's lane, with your favourites and history first and a short shortlist. The record comes from the read model of past shipments, not from the forwarders themselves.</div>
   </main>
   <footer class="app-foot">
     <details>
@@ -133,5 +42,82 @@
       </dl>
     </details>
   </footer>
+  </div>
+  <div class="state default" id="new" role="group" aria-label="New request">
+  <header class="app-head">
+    <a class="brand" href="index.html"><img class="on-light" src="../brand/logo/logo-horizontal.svg" alt="GajuFreight"><img class="on-dark" src="../brand/logo/logo-horizontal-dark.svg" alt="GajuFreight"></a><span class="env">Testnet demo</span>
+    <nav class="app-nav" aria-label="Main"><a href="my-shipments.html">My shipments</a><a href="request-quotes.html" aria-current="page">Request quotes</a></nav>
+    <span class="row"><span class="who">Aroha Home Goods <small>· Shipper</small></span><a class="btn feedback-btn" href="feedback.html">Feedback</a></span>
+  </header>
+  <main class="stack">
+    <a class="crumb" href="my-shipments.html"><span class="icon i-back" aria-hidden="true"></span> My shipments</a>
+    <div class="page-head"><div><div class="row"><h1 class="m-0">Request quotes</h1></div><p class="muted">Describe the job once. Forwarders reply with a price, a payment schedule and a delivery date.</p></div></div>
+      <div class="grid lg:grid-cols-[1fr_320px] items-start"><form class="stack" aria-label="Request quotes">
+        <section class="card" aria-labelledby="s1"><div class="row spread"><h2 class="m-0" id="s1">1. The load</h2><span class="badge ">◉ Public on-chain</span></div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 items-end"><div><label for="u0">How many</label><input id="u0" value="3"></div><div><label for="u1">Length, cm</label><input id="u1" value="120"></div><div><label for="u2">Width, cm</label><input id="u2" value="100"></div><div><label for="u3">Height, cm</label><input id="u3" value="150"></div><div><label for="u4">Weight, kg</label><input id="u4" value="450"></div></div>
+          <div class="row spread mt-3"><button class="btn" type="button">Add another size</button><span class="text-sm muted">3 pallets · 1,350 kg · 5.4 m³</span></div>
+          <div class="grid mt-2"><div><label for="from">From</label><input id="from" value="Yantian, Shenzhen (CNYTN)"></div><div><label for="to">To</label><input id="to" value="Tilburg (NLTLB)"></div><div><label for="by">Deliver by</label><input id="by" value="Mon 7 Dec 2026"></div><div><label for="inco">Incoterm</label><select id="inco"><option selected>FCA: you hand over at origin</option><option>FOB</option><option>CIF</option><option>DAP</option><option>DDP</option><option>EXW</option><option>CPT</option><option>CIP</option><option>DPU</option><option>FAS</option><option>CFR</option></select></div></div>
+        </section>
+        <section class="card" aria-labelledby="s2"><div class="row spread"><h2 class="m-0" id="s2">2. What's inside</h2><span class="badge ">◐ Only forwarders you invite</span></div>
+          <div class="grid sm:grid-cols-3"><div><label for="p1">Pallet 1</label><input id="p1" value="Table lamps"></div><div><label for="p2">Pallet 2</label><input id="p2" value="Kitchenware"></div><div><label for="p3">Pallet 3</label><input id="p3" value="Textiles"></div></div>
+          <div class="grid"><div><label for="cons">Deliver to</label><input id="cons" value="Lindqvist Retail BV"></div><div><label for="addr">Address</label><input id="addr" value="Lindqvist DC, Kraaivenstraat 21, 5048 AB Tilburg"></div></div>
+        </section>
+        <section class="card" aria-labelledby="s3"><div class="row spread"><h2 class="m-0" id="s3">3. Who to ask <button class="help" type="button" popovertarget="h-short" aria-label="Help: who sees this request"></button></h2><span class="text-sm muted">2 of up to 5 chosen</span></div>
+          <ul class="scan-list" aria-label="Chosen forwarders">
+            <li><span class="icon i-check" aria-hidden="true"></span><span class="grow"><strong>Tasman Freight Forwarding</strong> <span class="badge ok">Verified</span><br><small>4 shipments with you, all delivered</small></span><button class="btn" type="button" aria-label="Remove Tasman Freight Forwarding">Remove</button></li>
+            <li><span class="icon i-check" aria-hidden="true"></span><span class="grow"><strong>Nordhaven Logistics</strong> <span class="badge ok">Verified</span><br><small>1 shipment with you, delivered</small></span><button class="btn" type="button" aria-label="Remove Nordhaven Logistics">Remove</button></li>
+          </ul>
+          <details class="mt-3"><summary class="min-h-target font-semibold cursor-pointer">Find more: 38 verified forwarders cover this route</summary>
+            <div><label for="find">Search by name</label><input id="find" value="" type="search"></div>
+            <div class="grid grid-cols-2 sm:grid-cols-4"><div><label for="f-mode">Mode</label><select id="f-mode"><option selected>Ocean + road</option><option>Ocean</option><option>Air</option><option>Any</option></select></div><div><label for="f-cert">Certification</label><select id="f-cert"><option selected>Any</option><option>AEO</option><option>FIATA</option></select></div><div><label for="f-cap">Capacity</label><select id="f-cap"><option selected>3 pallets</option><option>Any</option></select></div><div><label for="f-sort">Sort by</label><select id="f-sort"><option selected>On-time record</option><option>Your history</option><option>Fewest disputes</option></select></div></div>
+            <ul class="scan-list" aria-label="Matching forwarders">
+            <li><span class="icon i-truck" aria-hidden="true"></span><span class="grow"><strong>Kiwa Global Logistics</strong> <span class="badge ok">Verified</span><br><small>97% on time · 1 dispute in 212 · AEO, FIATA</small></span><button class="btn" type="button" aria-label="Add Kiwa Global Logistics">Add</button></li>
+            <li><span class="icon i-truck" aria-hidden="true"></span><span class="grow"><strong>Brightwater Freight</strong> <span class="badge ok">Verified</span><br><small>96% on time · 0 disputes in 31 · AEO</small></span><button class="btn" type="button" aria-label="Add Brightwater Freight">Add</button></li>
+            <li><span class="icon i-truck" aria-hidden="true"></span><span class="grow"><strong>Pacific Rim Cargo</strong> <span class="badge ok">Verified</span><br><small>94% on time · 0 disputes in 58 · AEO</small></span><button class="btn" type="button" aria-label="Add Pacific Rim Cargo">Add</button></li>
+            </ul>
+            <div class="row mt-3"><button class="btn" type="button">Show 35 more</button></div>
+            <div><label for="inv">Or invite one who isn&#39;t listed</label><span class="hint" id="inv-h">Their account address or invite link. They show as Unverified until we've checked them</span><input id="inv" value="" aria-describedby="inv-h"></div>
+          </details>
+        </section>
+        <div class="help-pop" id="h-short" popover><h3>Who sees this request</h3><p>Only the forwarders you invite can quote, and each one sees only its own quote in GajuFreight.</p><p>They can quote or decline. You can counter each quote up to 3 times.</p><button class="btn" type="button" popovertarget="h-short" popovertargetaction="hide">Close</button></div>
+        <section class="card" aria-labelledby="s4"><div class="row spread"><h2 class="m-0" id="s4">4. If something goes wrong <button class="help" type="button" popovertarget="h-panel" aria-label="Help: how the arbiter panel works"></button></h2><span class="badge ">◉ Public on-chain</span></div>
+          <p>Three independent arbiters settle any dispute. If <strong>2 of 3</strong> agree within <strong>3 days</strong>, their split applies. If not, the forwarder gets <strong>50%</strong> of what's still held and you get the rest.</p>
+          <details><summary class="min-h-target font-semibold cursor-pointer">Change the arbiters or these terms</summary>
+          <ul class="scan-list" aria-label="Arbiter panel">
+            <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Freight Arbitration Desk</strong> <span class="badge ok">Verified arbiter</span><br><span class="mono text-sm">ak_2Fd…9xQ</span></span><button class="btn" type="button" aria-label="Remove Freight Arbitration Desk">Remove</button></li>
+            <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Marine Surveyors Guild</strong> <span class="badge ok">Verified arbiter</span><br><span class="mono text-sm">ak_7Lm…c3R</span></span><button class="btn" type="button" aria-label="Remove Marine Surveyors Guild">Remove</button></li>
+            <li><span class="icon i-scales" aria-hidden="true"></span><span class="grow"><strong>Independent Cargo Assessor</strong> <span class="badge ok">Verified arbiter</span><br><span class="mono text-sm">ak_Qw4…T8e</span></span><button class="btn" type="button" aria-label="Remove Independent Cargo Assessor">Remove</button></li>
+          </ul>
+          <div><label for="f-arb">Add a verified arbiter</label><span class="hint" id="f-arb-h">Only current, verified arbiters are listed</span><input id="f-arb" value="" type="search" aria-describedby="f-arb-h"></div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 items-end"><div><label for="quorum">Must agree</label><select id="quorum"><option>1 of 3</option><option selected>2 of 3</option><option>3 of 3</option></select></div><div><label for="window">Time to decide</label><select id="window"><option>1 day</option><option selected>3 days</option><option>7 days</option></select></div><div><label for="fb">Forwarder&#39;s share if they can&#39;t</label><select id="fb"><option>0%</option><option>25%</option><option selected>50%</option><option>75%</option><option>100%</option></select></div><div><label for="chal">Time to challenge a delivery</label><select id="chal"><option>12 hours</option><option selected>1 day</option><option>2 days</option></select></div></div>
+          </details>
+        </section>
+        <div class="help-pop" id="h-panel" popover><h3>How the arbiter panel works</h3><p>Arbiters share a fee of 2% of the disputed amount (at least 1 木), whichever way they vote, so they gain nothing by taking sides. Whoever raises a dispute puts down a deposit of the same size, returned if they win at least half.</p><p>Forwarders see your panel before quoting. They can swap one arbiter for another verified one, or decline.</p><button class="btn" type="button" popovertarget="h-panel" popovertargetaction="hide">Close</button></div>
+      </form>
+      <aside class="card lg:sticky lg:top-4" aria-label="Your request">
+        <h2>Your request</h2>
+        <dl class="facts">
+          <div><dt>Load</dt><dd>3 pallets, 1,350 kg</dd></div>
+          <div><dt>Route</dt><dd>Yantian → Tilburg</dd></div>
+          <div><dt>Deliver by</dt><dd>Mon 7 Dec 2026</dd></div>
+          <div><dt>Asking</dt><dd>2 forwarders</dd></div>
+          <div><dt>You pay now</dt><dd><strong>Nothing</strong> <small>Only the network fee, about 0.0002 木</small></dd></div>
+        </dl>
+        <p class="text-sm muted">Sending this makes the load, route, dates and dispute terms public on the Gajumaru chain. The goods and address stay private: only a fingerprint goes on-chain.</p>
+        <a class="btn primary block" href="sign-action.html#request">Send to 2 forwarders</a>
+      </aside>
+      </div>
+  </main>
+  <footer class="app-foot">
+    <details>
+      <summary>GajuFreight 0.5.0 · Testnet · <span class="badge ok">Synced</span></summary>
+      <dl>
+        <dt>Version</dt><dd>0.5.0 (build 2026.10.03-4f1c2ab)</dd>
+        <dt>Network</dt><dd>Gajumaru testnet · block 1,204,880, 3 s ago</dd>
+        <dt>Support ref</dt><dd><code>SR-7F3A-21C9</code> · quote it if you contact us</dd>
+      </dl>
+    </details>
+  </footer>
+  </div>
 </body>
 </html>
