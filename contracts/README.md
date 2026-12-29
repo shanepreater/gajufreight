@@ -10,7 +10,7 @@ GajuFreight's Sophia contracts and their toolchain ([ADR 0014](../docs/adr/0014-
 | `tools/build-toolchain.sh` | Builds Sophia 9.0.0 and Hakuzaru 0.9.1 from pinned public sources (what CI uses) |
 | `tools/check-toolchain.escript` | Checks that a Hakuzaru build signs exactly what the zx packages do (CI runs it) |
 | `tools/deploy.escript` | Deploys the contracts to testnet, or finishes a deployment that stopped ([runbook](../docs/runbooks/deploy-contracts.md)). Its steps are in `deployment.erl`, tested offline by `tools/test.sh`; `chain_tx.erl` is the chain code it shares with the replay, and `platform_ops.erl` what it shares with the next script |
-| `tools/setup-demo.escript` | Verifies the demo's fictional arbiters on testnet, so the platform can take bookings |
+| `tools/setup-demo.escript` | Verifies the demo's fictional arbiters on testnet, so the platform can take bookings. Its steps are in `demo_arbiters.erl`, tested offline by `tools/test.sh` |
 | `deployments/` | What is deployed on each network: addresses, transactions, votes, compiler and hashes. Written by the deploy script |
 | `tools/build.escript` | Compiles the contracts for a network into `build/<network>/` (bytecode, ACI, manifest), and writes the catalogue |
 | `test/` | The trace format the contract replay uses: demo tests recorded, then replayed on a chain ([#70](https://github.com/shanepreater/gajufreight/issues/70)) |

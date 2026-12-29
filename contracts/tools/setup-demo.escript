@@ -26,7 +26,7 @@ main(Args) ->
     %% Beside the keys, so a new worktree given only --keys doesn't make a second set of arbiters.
     Beside = filename:join(filename:dirname(maps:get(keys, Given)), "testnet-arbiters.json"),
     Opts = maps:merge(#{arbiters => Beside}, Given),
-    [load(M) || M <- [chain_tx, platform_ops, faucet]],
+    [load(M) || M <- [chain_tx, platform_ops, faucet, demo_arbiters]],
     ok = chain_tx:load_libs(maps:get(libs, Opts)),
     try setup(Opts)
     catch throw:{fail, Why} -> abort("~ts", [Why])
@@ -65,55 +65,36 @@ verifier(Verifier = {Address, _}, Approver, Network, Platform) ->
             IsSet(Now()) orelse abort("the vote was mined, but the verifier isn't set", [])
     end.
 
-%% `matches` is true only while the account is verified as exactly this company.
 verified(Arbiter = #{address := Address, name := Name}, Verifier, Network, Platform) ->
-    IsVerified = fun() ->
-                     platform_ops:view(Platform, "matches", [Address | proof(Arbiter)]) =:= {ok, true}
-                         andalso platform_ops:view(Platform, "is_arbiter", [Address]) =:= {ok, true}
-                 end,
-    case IsVerified() of
-        true -> io:format("arbiter: ~ts is already verified~n", [Name]);
-        false ->
-            io:format("arbiter: verifying ~ts, ~s~n", [Name, Address]),
-            {ok, Height} = chain_tx:ask(fun hz:top_height/0),
-            _ = platform_ops:send(Verifier, Network, Platform, "verify",
-                                  [Address, literal(commitment(Arbiter)), integer_to_list(Height + ?VERIFIED_FOR),
-                                   "[Arbiter]"]),
-            IsVerified() orelse abort("~ts was verified, but the platform doesn't recognise its details", [Name])
+    Chain = #{view => fun(Fun, Args) -> platform_ops:view(Platform, Fun, Args) end,
+              height => fun() -> {ok, Height} = chain_tx:ask(fun hz:top_height/0), Height end,
+              verify => fun(Args) ->
+                            io:format("arbiter: verifying ~ts, ~s~n", [Name, Address]),
+                            platform_ops:send(Verifier, Network, Platform, "verify", Args)
+                        end},
+    case demo_arbiters:ensure(Arbiter, ?VERIFIED_FOR, Chain) of
+        already -> io:format("arbiter: ~ts is already verified~n", [Name]);
+        verified -> ok
     end.
 
 %% ---- the arbiters -----------------------------------------------------------------
 
-%% Fictional companies, named as in the designs. The keys let them vote in a dispute later.
 arbiters(File) ->
     filelib:is_regular(File) orelse begin
-        Hex = fun() -> binary:encode_hex(crypto:strong_rand_bytes(32), lowercase) end,
-        platform_ops:write_json(File, [#{<<"name">> => Name, <<"country">> => Country, <<"number">> => Number,
-                                         <<"seed_hex">> => Hex(), <<"salt_hex">> => Hex()}
-                                       || {Name, Country, Number} <-
-                                              [{<<"Freight Arbitration Desk">>, <<"NL">>, <<"DEMO-0001">>},
-                                               {<<"Marine Surveyors Guild">>, <<"GB">>, <<"DEMO-0002">>},
-                                               {<<"Independent Cargo Assessor">>, <<"SG">>, <<"DEMO-0003">>}]], 8#600),
+        platform_ops:write_json(File, demo_arbiters:new(fun() -> crypto:strong_rand_bytes(32) end), 8#600),
         io:format("created throwaway arbiters in ~s~n", [File])
     end,
-    try
-        [#{name => Name, country => Country, number => Number, salt => binary:decode_hex(Salt),
-           address => element(1, chain_tx:keypair(binary:decode_hex(Seed)))}
-         || #{<<"name">> := Name, <<"country">> := Country, <<"number">> := Number,
-              <<"seed_hex">> := Seed, <<"salt_hex">> := Salt} <- platform_ops:read_json(File)]
-    catch
-        _:_ -> abort("~s isn't an arbiter key file", [File])
+    Contents = try platform_ops:read_json(File) catch _:_ -> unreadable end,
+    case demo_arbiters:parse(Contents) of
+        {ok, Arbiters} -> [A#{address => element(1, chain_tx:keypair(Seed)), commitment => commitment(A)}
+                           || A = #{seed := Seed} <- Arbiters];
+        error -> abort("~s must hold three complete arbiters", [File])
     end.
 
 %% blake2b of the FATE tuple, as the contract hashes it (ADR 0019).
 commitment(#{name := Name, country := Country, number := Number, salt := Salt}) ->
     {ok, Hash} = eblake2:blake2b(32, gmb_fate_encoding:serialize({tuple, {Name, Country, Number, {bytes, Salt}}})),
     Hash.
-
-proof(#{name := Name, country := Country, number := Number, salt := Salt}) ->
-    ["\"" ++ binary_to_list(V) ++ "\"" || V <- [Name, Country, Number]] ++ [literal(Salt)].
-
-literal(Bytes) -> "#" ++ binary_to_list(binary:encode_hex(Bytes, lowercase)).
 
 public_key(Address) ->
     {account_pubkey, Key} = gmser_api_encoder:decode(list_to_binary(Address)),
