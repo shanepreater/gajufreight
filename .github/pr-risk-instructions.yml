@@ -1,14 +1,16 @@
 # What the PR Risk Index may merge by itself (decision log #45). Read from main, so a PR can't
 # loosen its own rules, and a change to this file scores as critical.
 #
-# Only Markdown under docs/ can merge itself, and not the files listed above it in min_tier: those
-# tell people and agents what to build or run. New docs are low unless listed, so add any that give
-# instructions. Everything else waits for the project owner.
+# An allowlist: only the docs marked "low" under min_tier can merge themselves. They're background
+# reading. A doc that tells people or agents what to build or run stays off the list, and so does
+# every new file until it's added here.
 version: 1
 mode: enforce
 
 signals:
-  size:
+  size: # with one file, up to about 90 changed lines is low
+    low_lines: 20
+    high_lines: 200
     deletion_weight: 1 # removing a doc's content matters as much as adding to it
   critical_files:
     default: 40
@@ -23,23 +25,13 @@ signals:
       "docs/adr/**": 40
       "docs/**": 5
       "README.md": 5
-    min_tier: # first match wins, so the exceptions come before the docs they're part of
-      "docs/adr/**": medium # decisions are the project owner's
-      "docs/decision-log.md": medium # its entries are the record of what's approved
-      "docs/threat-model.md": medium
-      "docs/contract-interface.md": medium
-      "docs/brand/**": medium # designs are approved by eye
-      "docs/wireframes/**": medium
-      "docs/ux/**": medium
-      "docs/hld.md": medium # what agents build from, and what's confirmed
-      "docs/implementation-blueprint.md": medium
-      "docs/dev-approach.md": medium
-      "docs/m1-build-plan.md": medium # an approved plan: its tasks need no further go-ahead
-      "docs/qpq-q-and-a.md": medium
-      "docs/deployment-plan.md": medium # commands people run
-      "docs/scripted-contract-deployment.md": medium
-      "docs/runbooks/**": medium
-      "docs/**/*.md": low
+    min_tier: # first match wins
+      "docs/README.md": low
+      "docs/cost-model.md": low
+      "docs/design-audit.md": low
+      "docs/forwarder-gap-analysis.md": low
+      "docs/sources.md": low
+      "docs/youtube-references.md": low
       ".github/**": high
       "contracts/**": high
       "services/**": high
