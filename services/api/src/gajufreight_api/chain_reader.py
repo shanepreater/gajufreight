@@ -6,12 +6,13 @@ is read again on each pass, so a transaction the chain drops isn't there next ti
 """
 
 import logging
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from itertools import pairwise
 
 from gajufreight_chain.models import Event, Generation, MinedTransaction
-from gajufreight_chain.node import NodeClient
+from gajufreight_chain.node import NodeClient, NodeError
 from gajufreight_chain.tx_builder import (
     DecodedCall,
     DecodedEvent,
@@ -24,6 +25,9 @@ logger = logging.getLogger(__name__)
 PARALLEL_READS = 8  # about 100 heights a second from the public node
 CATCH_UP_STEP = 400  # heights read in one go
 CALL_TYPES = {"ContractCallTx", "ContractCreateTx"}  # the ones that can log events
+# Transactions that carry another one inside. Nobody uses them with our contracts yet,
+# so what's inside isn't read: a warning says so.
+WRAPPER_TYPES = {"PayingForTx", "GAMetaTx"}
 # Platform events whose first field is a new contract of ours, and which one it is.
 CREATED = {"QuoteCreated": "quote-request", "EscrowBooked": "shipment-escrow"}
 
@@ -71,9 +75,15 @@ class ChainReader:
         """Follow ``platform``, created at ``start_height``."""
         self._node = node
         self._tx_builder = tx_builder
-        self._contracts = {platform: "platform"}  # ours so far, by address
+        self._platform = platform
+        self._start_height = start_height
+        self._start_again()
+
+    def _start_again(self) -> None:
+        self._contracts = {self._platform: "platform"}  # ours so far, by address
         self._final: list[ChainEvent] = []
-        self._next = start_height  # the first height not read as final
+        self._next = self._start_height  # the first height not read as final
+        self._last_final: str | None = None  # the block ``_next`` must be built on
         self._recent: dict[str, list[ChainEvent]] = {}  # by microblock, since final
 
     def read(self, publish: Callable[[Reading], None]) -> bool:
@@ -85,16 +95,28 @@ class ChainReader:
         # The network's depth rule (is_final): this deep, a block can't be dropped.
         last_final = top - self._node.network.final_depth
         end = min(self._next + CATCH_UP_STEP - 1, last_final)
-        self._final += [
-            e for _, events in self._blocks(self._next, end) for e in events
-        ]
-        self._next = max(self._next, end + 1)
-        if end < last_final:
+        # Read to the top only once caught up, and in one go, so it's all from one fork.
+        caught_up = end >= last_final
+        generations = self._generations(self._next, top if caught_up else end)
+        if generations and self._last_final not in {
+            None,
+            generations[0].key_block.prev_hash,
+        }:
+            logger.warning("the chain dropped a final block: starting again")
+            self._start_again()
+            return True
+        final = [g for g in generations if g.key_block.height <= last_final]
+        recent = generations[len(final) :]
+        self._final += [e for es in self._events_by_block(final).values() for e in es]
+        if final:
+            self._next = final[-1].key_block.height + 1
+            self._last_final = final[-1].last_block
+        if not caught_up:
             self._publish(publish, [], top, end)
             return True
-        self._recent = dict(self._blocks(self._next, top))
-        recent = [event for events in self._recent.values() for event in events]
-        self._publish(publish, recent, top, top)
+        self._recent = self._events_by_block(recent)
+        events = [event for es in self._recent.values() for event in es]
+        self._publish(publish, events, top, top)
         return False
 
     def _publish(
@@ -106,21 +128,38 @@ class ChainReader:
     ) -> None:
         publish(Reading([*self._final, *recent], len(self._final), top, read_to))
 
-    def _blocks(self, start: int, end: int) -> Iterator[tuple[str, list[ChainEvent]]]:
-        """Yield each microblock from ``start`` to ``end`` with its events, in order."""
-        for generation in self._generations(start, end):
-            for micro_block in generation.micro_blocks:
-                events = self._recent.get(micro_block)
-                if events is None:
-                    events = self._micro_block(micro_block)
-                yield micro_block, events
-
     def _generations(self, start: int, end: int) -> list[Generation]:
+        """Read a run of generations, making sure they belong to one chain.
+
+        They are read in parallel, so a reorganisation part-way could otherwise mix two
+        forks, losing some events and counting others twice.
+        """
         with ThreadPoolExecutor(PARALLEL_READS) as pool:
-            return list(pool.map(self._node.generation, range(start, end + 1)))
+            found = list(pool.map(self._node.generation, range(start, end + 1)))
+        for below, above in pairwise(found):
+            if above.key_block.prev_hash != below.last_block:
+                path = f"/generations/height/{above.key_block.height}"
+                raise NodeError(
+                    path, 0, "the chain reorganised while it was being read"
+                )
+        return found
+
+    def _events_by_block(
+        self, generations: list[Generation]
+    ) -> dict[str, list[ChainEvent]]:
+        """Return each microblock's events, in order, reading only new microblocks."""
+        events = {}
+        for generation in generations:
+            for block in generation.micro_blocks:
+                known = self._recent.get(block)
+                events[block] = self._micro_block(block) if known is None else known
+        return events
 
     def _micro_block(self, micro_block: str) -> list[ChainEvent]:
         mined = self._node.micro_block_transactions(micro_block).transactions
+        for wrapped in (m for m in mined if m.tx.get("type") in WRAPPER_TYPES):
+            kind = wrapped.tx["type"]
+            logger.warning("what's inside %s %s isn't read", kind, wrapped.hash)
         calls = [m for m in mined if m.tx.get("type") in CALL_TYPES]
         if not calls:
             return []

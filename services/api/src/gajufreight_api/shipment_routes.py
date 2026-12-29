@@ -24,6 +24,11 @@ class ShipmentStore:
 
     def publish(self, reading: Reading) -> None:
         """Replace what is served. One assignment, so readers never see half of it."""
+        if self._latest is not None:
+            before, shipments = self._latest
+            if (before.events, before.final) == (reading.events, reading.final):
+                self._latest = (reading, shipments)
+                return
         self._latest = (reading, shipments_from(reading.events, reading.final))
 
     def latest(self) -> tuple[Reading, list[Shipment]]:

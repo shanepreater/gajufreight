@@ -47,6 +47,19 @@ def test_lists_and_details(client: TestClient, store: ShipmentStore) -> None:
     assert shipment["timeline"][-1]["event"] == "MilestonePaid"
 
 
+def test_an_unchanged_chain_is_not_worked_out_again(
+    store: ShipmentStore,
+) -> None:
+    store.publish(Reading(MOVING, final=0, height=9, read_to=9))
+    _, before = store.latest()
+    store.publish(Reading([*MOVING], final=0, height=10, read_to=10))
+    reading, after = store.latest()
+    assert reading.height == 10
+    assert after is before
+    store.publish(Reading([*MOVING], final=1, height=11, read_to=11))
+    assert store.latest()[1] is not before
+
+
 def test_an_unknown_shipment_is_404(client: TestClient, store: ShipmentStore) -> None:
     store.publish(Reading([], 0, height=9, read_to=9))
     assert client.get("/shipments").json()["shipments"] == []

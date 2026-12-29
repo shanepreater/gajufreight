@@ -63,13 +63,15 @@ def requested(parent: str | None = None) -> ChainEvent:
     return event("ct_p", "QuoteCreated", "ak_q", SHIPPER, call=call)
 
 
-def quoted(by: str = FORWARDER, price: int = PRICE) -> ChainEvent:
+def quoted(
+    by: str = FORWARDER, price: int = PRICE, replace: list[str] | None = None
+) -> ChainEvent:
     terms = {
         "price": price,
         "schedule": [["CNYTN", 20], ["NLRTM", 30]],
         "deadline": 9,
         "attestors": [PORT],
-        "replace": None,
+        "replace": replace,
     }
     call = DecodedCall(function="quote", args={"t": terms, "valid_until": 5})
     return event("ct_q", "Quoted", by, "#aa", 1, call=call)
@@ -167,6 +169,34 @@ def test_each_forwarder_has_its_own_offer() -> None:
     assert answered.offers[0].terms.price == 950
 
 
+def test_an_arbiter_swap_is_shown_and_takes_effect_once_agreed() -> None:
+    offered = [requested(), quoted(replace=["ak_a", "ak_new"])]
+    shipment = one(offered)
+    assert shipment.offers[0].terms is not None
+    assert shipment.offers[0].terms.replace == ("ak_a", "ak_new")
+    assert shipment.dispute.panel == ["ak_a"]
+    agreed = one([*offered, event("ct_q", "Accepted", FORWARDER, "#aa")])
+    assert agreed.dispute.panel == ["ak_new"]
+
+
+def test_declining_answers_the_counter() -> None:
+    countered = [requested(), quoted(), event("ct_q", "Countered", FORWARDER, 900)]
+    [offer, _] = one([*countered, event("ct_q", "Declined", FORWARDER)]).offers
+    assert (offer.declined, offer.countered_price) == (True, None)
+
+
+def test_a_flag_that_lapses_returns_to_where_it_was() -> None:
+    flagged = [
+        *MOVING,
+        escrow("Flagged", PORT, "#ee"),
+        escrow("StatusChanged", "DisputeFlagged"),
+    ]
+    assert one(flagged).status == "DisputeFlagged"
+    lapsed = [*flagged, escrow("DisputeLapsed"), escrow("StatusChanged", "InTransit")]
+    assert one(lapsed).status == "InTransit"
+    assert money(lapsed) == money(MOVING)
+
+
 def test_a_paid_milestone_does_not_change_the_offer_it_came_from() -> None:
     shipment = one(MOVING)
     assert shipment.agreed is not None
@@ -210,6 +240,16 @@ ENDINGS = {
             escrow("BondReleased", 45, 45),
         ],
         {"paid": 575, "refunded": 375, "arbiters": 50, "fee": 10},
+    ),
+    "split by the fallback, with no votes": (
+        [
+            *DISPUTED,
+            escrow("StatusChanged", "Resolved"),
+            escrow("Settled", 800, 0),
+            escrow("DepositForfeited", FORWARDER, 50),
+            escrow("BondReleased", 90, 0),
+        ],
+        {"paid": 1000, "fee": 10},
     ),
 }
 

@@ -20,7 +20,13 @@ Make = Callable[..., NodeClient]
 
 
 def gen(height: int, key_block: str, micro: list[str]) -> Generation:
-    block = KeyBlock(hash=key_block, height=height, prev_key_hash="kh_prev", time=0)
+    block = KeyBlock(
+        hash=key_block,
+        height=height,
+        prev_hash="kh_prev",
+        prev_key_hash="kh_prev",
+        time=0,
+    )
     return Generation(key_block=block, micro_blocks=micro)
 
 

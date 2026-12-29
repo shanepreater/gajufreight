@@ -46,6 +46,8 @@ Read from the chain, never stored: `chain_reader` follows the Platform and every
 - **`money`** counts what has happened; **`settled_money`** counts only what is final (3 key blocks deep on testnet). Show something as paid only from `settled_money`. In both, `price` = `paid` + `refunded` + `arbiters` + `held`.
 - Amounts are puck, as decimal strings: they're too large for JavaScript numbers.
 - Before the forwarder confirms, `fee` is 0: the events don't carry it yet.
-- Anyone can call the contracts with odd data. A call that can't be decoded leaves its details out (`null`) and never stops the reader.
+- Anyone can call the contracts with odd data. A call that can't be decoded never stops the reader: an offer's `terms` are then `null`, and a request whose own call can't be read isn't listed.
+- A call wrapped in another transaction (`PayingForTx`, `GAMetaTx`) isn't read yet; the log warns about each one. Our own signing never makes them.
+- `offers[].terms.replace` is an arbiter the forwarder wants swapped, `[outgoing, newcomer]`. Show it before the shipper accepts: accepting agrees to it.
 
 Errors: `NOT_READ_YET` (503) before the first pass, `UNKNOWN_SHIPMENT` (404).

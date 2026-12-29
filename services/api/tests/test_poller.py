@@ -3,6 +3,7 @@ import threading
 
 import pytest
 
+from gajufreight_api import poller
 from gajufreight_api.poller import Poller
 from gajufreight_chain.node import NodeError
 
@@ -46,3 +47,19 @@ def test_a_step_with_more_to_do_is_followed_at_once_and_can_be_stopped() -> None
 
     with Poller("test-busy", step, 60):
         assert several.wait(5)
+
+
+def test_stopping_does_not_wait_for_a_stuck_step(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(poller, "STOP_SECONDS", 0.01)
+    started, release = threading.Event(), threading.Event()
+
+    def stuck() -> None:
+        started.set()
+        release.wait(5)
+
+    with Poller("test-stuck", stuck, 60):
+        assert started.wait(5)
+    assert "test-stuck" in {thread.name for thread in threading.enumerate()}
+    release.set()

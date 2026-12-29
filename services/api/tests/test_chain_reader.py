@@ -16,7 +16,7 @@ from gajufreight_api import chain_reader
 from gajufreight_api.chain_reader import ChainReader, Reading
 from gajufreight_api.shipments import Shipment, shipments_from
 from gajufreight_chain.networks import TESTNET
-from gajufreight_chain.node import NodeClient
+from gajufreight_chain.node import NodeClient, NodeError
 from gajufreight_chain.tx_builder import TxBuilderClient, TxBuilderError
 
 PLATFORM = "ct_ffTSGbokg8H6PmX6hTqsp1ESUPDcxGVMcYWZx5SfkibKMW6MP"
@@ -38,7 +38,13 @@ class Replay:
     def __call__(self, request: httpx2.Request) -> httpx2.Response:
         key = request.url.path.removeprefix("/v3")
         if key == "/key-blocks/current":
-            block = {"hash": "kh_", "height": self.top, "prev_key_hash": "", "time": 0}
+            block = {
+                "hash": "kh_",
+                "height": self.top,
+                "prev_hash": "",
+                "prev_key_hash": "",
+                "time": 0,
+            }
             return httpx2.Response(200, json=block)
         if request.method == "POST":
             body = json.dumps(json.loads(request.content), sort_keys=True)
@@ -167,6 +173,47 @@ def test_a_dropped_microblock_takes_its_events_with_it(replay: Replay) -> None:
     assert after.status == "InTransit"
     assert after.money is not None
     assert after.money.held == after.money.price // 2
+
+
+def test_a_pass_that_mixes_two_forks_is_thrown_away(replay: Replay) -> None:
+    """The chain can reorganise while its heights are being read, in parallel."""
+    expected = read(replay.reader())[-1]
+    replay.top = MINED + 1
+    generation = replay.answers[f"/generations/height/{MINED}"][1]
+    blocks = list(generation["micro_blocks"])
+    reader = replay.reader()
+    for stale in (blocks[:-1], [], [*blocks, "mh_other_fork"]):
+        generation["micro_blocks"] = stale
+        with pytest.raises(NodeError, match="reorganised"):
+            read(reader)
+    generation["micro_blocks"] = blocks
+    assert read(reader)[-1].events == expected.events
+
+
+def test_a_fork_deeper_than_final_starts_again(
+    replay: Replay, caplog: pytest.LogCaptureFixture
+) -> None:
+    replay.top = MINED + 3
+    reader = replay.reader()
+    assert the_shipment(read(reader)[-1]).status == "Released"
+
+    # The same heights, on a fork where the shipment never happened.
+    key_block = replay.answers[f"/generations/height/{MINED}"][1]["key_block"]
+    replay.answers[f"/generations/height/{MINED}"][1]["micro_blocks"] = []
+    after = replay.answers[f"/generations/height/{MINED + 1}"][1]["key_block"]
+    after["prev_hash"] = key_block["hash"]
+    assert read(reader)[-1].events == []
+    assert "starting again" in caplog.text
+
+
+@pytest.mark.parametrize("wrapper", ["PayingForTx", "GAMetaTx"])
+def test_a_wrapped_call_is_reported(
+    replay: Replay, wrapper: str, caplog: pytest.LogCaptureFixture
+) -> None:
+    block = next(k for k in replay.answers if k.endswith("/transactions"))
+    replay.answers[block][1]["transactions"][0]["tx"] = {"type": wrapper}
+    read(replay.reader())
+    assert f"what's inside {wrapper}" in caplog.text
 
 
 def test_catching_up_reports_progress(

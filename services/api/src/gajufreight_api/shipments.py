@@ -75,6 +75,7 @@ class Terms(BaseModel):
     schedule: list[Milestone]
     deadline: int  # key-block height
     attestors: list[str]
+    replace: tuple[str, str] | None  # an arbiter swapped: outgoing, newcomer
 
 
 class Offer(BaseModel):
@@ -175,12 +176,14 @@ def shipments_from(events: Sequence[ChainEvent], final: int) -> list[Shipment]:
     """Return every shipment, newest first; the first ``final`` events are settled."""
     settled = {s.id: s.money for s in project(events[:final])}
     shipments = project(events)
+    by_address = {s.id: s for s in shipments}
+    by_address |= {s.escrow: s for s in shipments if s.escrow is not None}
     for index, event in enumerate(events):
-        entry = _timeline_entry(event, final=index < final)
-        for shipment in shipments:
-            if _concerns(event, shipment):
-                shipment.timeline.append(entry)
-                shipment.final = shipment.final and entry.final
+        shipment = by_address.get(_subject(event))
+        if shipment is not None:
+            entry = _timeline_entry(event, final=index < final)
+            shipment.timeline.append(entry)
+            shipment.final = shipment.final and entry.final
     for shipment in shipments:
         shipment.settled_money = settled.get(shipment.id)
     return shipments[::-1]
@@ -207,11 +210,11 @@ def project(events: Iterable[ChainEvent]) -> list[Shipment]:
     return list(shipments.values())
 
 
-def _concerns(event: ChainEvent, shipment: Shipment) -> bool:
-    if event.contract_name != "platform":
-        return event.contract in {shipment.id, shipment.escrow}
-    first = contract_address(event.fields[0]) if event.name in EVENT_FIELDS else None
-    return first in {shipment.id, shipment.escrow} - {None}
+def _subject(event: ChainEvent) -> str:
+    """Return the quote or escrow an event is about."""
+    if event.contract_name == "platform" and event.name in EVENT_FIELDS:
+        return contract_address(event.fields[0])
+    return event.contract
 
 
 def _timeline_entry(event: ChainEvent, final: bool) -> TimelineEntry:
@@ -273,11 +276,18 @@ def _apply_to_quote(shipment: Shipment, event: ChainEvent) -> None:
             offer.countered_price = cast("int", event.fields[1])
         case "Declined":
             offer.declined = True
+            offer.countered_price = None
         case "Accepted":
             shipment.status = "Agreed"
             shipment.forwarder = offer.forwarder
             # A copy: paying a milestone mustn't change the offer it came from.
             shipment.agreed = offer.terms and offer.terms.model_copy(deep=True)
+            if shipment.agreed is not None and shipment.agreed.replace is not None:
+                outgoing, newcomer = shipment.agreed.replace
+                panel = shipment.dispute.panel
+                shipment.dispute.panel = [
+                    newcomer if arbiter == outgoing else arbiter for arbiter in panel
+                ]
 
 
 def _terms(terms: object) -> Terms:

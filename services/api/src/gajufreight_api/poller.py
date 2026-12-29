@@ -10,6 +10,8 @@ from gajufreight_chain.http import ServiceError
 
 logger = logging.getLogger(__name__)
 
+STOP_SECONDS = 5.0  # a container is killed after 10
+
 
 class Poller:
     """Repeats ``step`` until closed. A failed step is logged and tried again.
@@ -38,9 +40,12 @@ class Poller:
         exc: BaseException | None,
         traceback: TracebackType | None,
     ) -> None:
-        """Stop, waiting for a step in progress to finish."""
+        """Stop, giving a step in progress a few seconds to finish.
+
+        No step holds anything a restart can't read from the chain again.
+        """
         self._stop.set()
-        self._thread.join()
+        self._thread.join(STOP_SECONDS)
 
     def _run(self) -> None:
         while not self._stop.is_set():

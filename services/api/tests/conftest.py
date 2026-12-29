@@ -40,7 +40,13 @@ class FakeNode(NodeClient):
         self.outcome = "ok"
 
     def current_key_block(self) -> KeyBlock:
-        return KeyBlock(hash="kh_1", height=self.height, prev_key_hash="kh_0", time=0)
+        return KeyBlock(
+            hash="kh_1",
+            height=self.height,
+            prev_hash="kh_0",
+            prev_key_hash="kh_0",
+            time=0,
+        )
 
     def status(self) -> Status:
         return Status(
