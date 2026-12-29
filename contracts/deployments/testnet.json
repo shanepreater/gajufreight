@@ -1,0 +1,56 @@
+{
+  "admins": [
+    "ak_Q51URDz2GGqfbHaoRhuEycRQxFjkiXuTRxqKWwy2aMDJs1Vi8",
+    "ak_jP77nvvVHSygH6wZUAsx5KfTBtqfwXJxi2StyngRhW8Zi6J2t",
+    "ak_R7wjocAsbKPGro63NDksAvXNtHnKuQWNzvHZ4BLU5sdkuBfst"
+  ],
+  "contracts": {
+    "platform": {
+      "address": "ct_ffTSGbokg8H6PmX6hTqsp1ESUPDcxGVMcYWZx5SfkibKMW6MP",
+      "bytecode_sha256": "9190edb65b099746dd0092a54298e24af1d2f1845757cf514772f0471b6c1964",
+      "compiler": "sophia 9.0.0",
+      "height": 524718,
+      "source_sha256": "a6f6fa25ab474050b266056c62d5599f370c229e6fe12771e76cee1bec666d70",
+      "tx": "th_4uP9xN5MrZQfs8437aGM33vzJtY19APbwiwTbwkXLKMeA6Ggw"
+    },
+    "quote-request": {
+      "address": "ct_2c23JZEVL3P7pe5QiQcKoQWq3voWTyK5WVi6jPkCsnx3oCEoJm",
+      "bytecode_sha256": "8d85ccf6a97e9a97d5a21e679b025d471696b8a808c315887874fd0111530da3",
+      "compiler": "sophia 9.0.0",
+      "height": 524718,
+      "platform": "ct_ffTSGbokg8H6PmX6hTqsp1ESUPDcxGVMcYWZx5SfkibKMW6MP",
+      "source_sha256": "86b4b010b38b7950f72a182e2290694e3990ca577840d392ced8372fe6f02608",
+      "tx": "th_LNCXmzLDKLc7zA6LoBG6UxqQZE9ntkkVJteMADvTykMGerGHW"
+    },
+    "shipment-escrow": {
+      "address": "ct_2unc3YzdmRPHV8bsVcZuXY7AMAmNuEc3wbizdDkZo9mwpzgoyM",
+      "bytecode_sha256": "f2efcea9b4bde2dc8045394f7f9b420df5d7f2a510e7ac8acc46b96572633bb6",
+      "compiler": "sophia 9.0.0",
+      "height": 524718,
+      "platform": "ct_ffTSGbokg8H6PmX6hTqsp1ESUPDcxGVMcYWZx5SfkibKMW6MP",
+      "source_sha256": "2e3af1b9632244120e70b4e226b0528fe1a36de2f94070b6a1dec634d23922aa",
+      "tx": "th_2TN2GEkUWQmfmvVNcQ7hLimyxShimyUwyx8fvMhn4wW19fRGGZ"
+    }
+  },
+  "network_id": "groot.testnet",
+  "quorum": 2,
+  "treasury": "ak_qZWgFbU54RG1xUWnXArYfajPhGqVRzrXZRQftXFsRUy8QXsy8",
+  "votes": {
+    "quote-request": {
+      "approve_tx": "th_q7Eqm9sk5iunvSzp1tnc5nZGUCPg9p9TP6DW8cjpFfef7JNXg",
+      "height": 524718,
+      "platform": "ct_ffTSGbokg8H6PmX6hTqsp1ESUPDcxGVMcYWZx5SfkibKMW6MP",
+      "proposal": 0,
+      "propose_tx": "th_2kCcmhmrYHrT8drzLrvAgvEsaNNjUzbF25mMJseB5Z56g3Ew13",
+      "template": "ct_2c23JZEVL3P7pe5QiQcKoQWq3voWTyK5WVi6jPkCsnx3oCEoJm"
+    },
+    "shipment-escrow": {
+      "approve_tx": "th_2NbJXdgMqk9fwU5uvy6WUSZaNftuKKEoxWvyxaS9Lfr7VzZEYh",
+      "height": 524718,
+      "platform": "ct_ffTSGbokg8H6PmX6hTqsp1ESUPDcxGVMcYWZx5SfkibKMW6MP",
+      "proposal": 1,
+      "propose_tx": "th_2ihHq7bHKXfEYTKgMWKGFyAcLtQFDr7nknFbdyi9BTyQQ5wngP",
+      "template": "ct_2unc3YzdmRPHV8bsVcZuXY7AMAmNuEc3wbizdDkZo9mwpzgoyM"
+    }
+  }
+}

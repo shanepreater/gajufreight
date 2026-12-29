@@ -76,15 +76,16 @@ balance(Address) ->
         Failed -> throw({fail, io_lib:format("balance of ~s: ~p", [Address, Failed])})
     end.
 
-%% Waits until a transaction is in a microblock: a few seconds when the miner is up.
+%% Waits until a transaction is in a microblock: a few seconds when the miner is up, but testnet
+%% has gone 17 minutes without one.
 mined(Hash) ->
     Found = retry(fun() ->
                       case hz:tx(Hash) of
                           {ok, #{"block_height" := H}} when H > 0 -> {done, ok};
                           _ -> {again, missing}
                       end
-                  end, 180, 2000),
-    Found =:= ok orelse throw({fail, io_lib:format("~s not mined after 6 minutes", [Hash])}),
+                  end, 600, 2000),
+    Found =:= ok orelse throw({fail, io_lib:format("~s not mined after 20 minutes", [Hash])}),
     ok.
 
 %% A transaction's {Height, CallInfo} by its hash, waiting for it if it's still pending, or
@@ -140,9 +141,12 @@ reason(RV) ->
         _:_ -> binary_to_list(Bin)
     end.
 
+%% A successful call's result; a create returns nothing.
 fate_value(RV) ->
-    {ok, Bin} = gmser_api_encoder:safe_decode(contract_bytearray, list_to_binary(RV)),
-    gmb_fate_encoding:deserialize(Bin).
+    case gmser_api_encoder:safe_decode(contract_bytearray, list_to_binary(RV)) of
+        {ok, <<>>} -> none;
+        {ok, Bin} -> gmb_fate_encoding:deserialize(Bin)
+    end.
 
 %% The same public key in account form, as a contract's address in an `address` position.
 account_form(ContractAddress) ->

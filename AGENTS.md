@@ -86,3 +86,4 @@ Every change keeps these, and tests cover them:
 | Brand CSS / checks | `npm run build:css --prefix scripts/wireframes` · `npm run check --prefix scripts/wireframes` |
 | Demo / tests | `node scripts/demo/run-demo.js` (`--list`, `-s <id>`, `-i`) · `npm run test:coverage --prefix scripts/demo` |
 | Contracts build / check | `escript contracts/tools/build.escript` · `--check` (catalogue current) |
+| Contracts deploy / its tests | `escript contracts/tools/deploy.escript` ([runbook](docs/runbooks/deploy-contracts.md)) · `contracts/tools/test.sh` |

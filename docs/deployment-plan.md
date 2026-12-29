@@ -81,7 +81,7 @@ Everything is code: modular OpenTofu, one module per capability behind a provide
 
 ## 3. Contracts
 
-In the [ADR 0011](adr/0011-agreed-booking-terms.md) order, by the deployment script ([scripted contract deployment](scripted-contract-deployment.md); C11 [#71](https://github.com/shanepreater/gajufreight/issues/71)):
+In the [ADR 0011](adr/0011-agreed-booking-terms.md) order, by the deployment script ([runbook](runbooks/deploy-contracts.md); [how scripted deployment works](scripted-contract-deployment.md); C11 [#71](https://github.com/shanepreater/gajufreight/issues/71)):
 
 1. Deploy `Platform` with the admin set and quorum.
 2. Build the templates with that address substituted for `PLATFORM_ADDRESS` (`contracts/tools/build.escript --network <net>`), recording compiler commit and hashes in the manifest.
@@ -89,7 +89,7 @@ In the [ADR 0011](adr/0011-agreed-booking-terms.md) order, by the deployment scr
 4. The admins vote `SetQuoteTemplate` and `SetEscrowTemplate`; on mainnet, also the pilot cap (`max_price`) and fee settings.
 5. Commit the deployment manifest (addresses, compiler commit, source and bytecode hashes) to the repo.
 
-**Testnet** signs with the deployer key (a SOPS secret on testnet's app VM), paid from the faucet. **Mainnet** builds each transaction unsigned and the admins sign over GRIDS, so no mainnet key is ever in automation. Live escrows are never upgraded: a fix ships as a new template, voted in.
+**Testnet** signs with throwaway admin keys paid from the faucet: in `gaju-private/` on a developer's machine for now ([decision log](decision-log.md) #51), and as a SOPS secret once testnet has its app VM. **Mainnet** builds each transaction unsigned and the admins sign over GRIDS, so no mainnet key is ever in automation. Live escrows are never upgraded: a fix ships as a new template, voted in.
 
 ## 4. Releasing services
 
