@@ -28,7 +28,7 @@ These were compared from their documentation, not by building with each.
 4. **The browser's `Intl` formats every number, date and list.** Amounts are passed to it as exact decimal text, never as a float. Deadlines show the time zone.
 5. **The API and contracts send codes and data, not sentences.** The app turns them into words. Emails use the recipient's saved language.
 6. **What people type isn't translated:** company names, goods descriptions and the agreed on-chain terms show as written.
-7. **Money and signing words are checked by a fluent speaker** who knows freight, before a language goes live.
+7. **A native speaker checks every language, money and signing words first.** For Japanese, that's someone at QPQ, on the running site after the testnet launch. Until then the Japanese is marked as a draft, and mainnet waits for the check.
 8. **Japanese uses the device's own font.** Montserrat has no Japanese characters, and a full Japanese font is a large download. Set `lang`, or shared characters can appear in their Chinese forms.
 
 ## Checks
