@@ -2,47 +2,56 @@
 
 | | |
 | :--- | :--- |
-| **Status** | Rough estimates (2026-10-10), for planning. Check each provider's calculator before committing to spend |
-| **Last reviewed** | 2026-10-11 |
+| **Status** | Rough estimates (repriced 2026-12-29), for planning. Check each provider's calculator before committing to spend |
+| **Last reviewed** | 2026-12-29 |
 | **Related** | [Deployment plan](deployment-plan.md) · [HLD §8](hld.md#8-system-architecture) · [ADR 0016](adr/0016-hosting-and-environments.md) · [ADR 0017](adr/0017-observability.md) · [Spike round 2](spikes/phase-0-testnet.md#round-2-2026-10-06) (measured fees) |
 
-What each piece of the initial system costs, why it's there, and how it grows. Prices are list prices in euros excluding VAT, from the sources at the end; **£ figures use €1 ≈ £0.85** and are rounded. Hetzner raised prices in April 2026 and its cheapest CX servers have had limited availability, so the tables price the dependable CPX line and show CX where it's cheaper.
+What each piece of the initial system costs, why it's there, and how it grows. Prices are list prices in euros excluding VAT, from the sources at the end; **£ figures use €1 ≈ £0.85** and are rounded. **Hetzner raised prices sharply in June 2026:** the CPX22 went from about €6.50 to between €16.99 and €19.49 a month depending on the source, and its cheaper CX and CAX servers are reported sold out. §1 uses the higher figure. The provider is compared again before testnet is built ([decision log](decision-log.md) #47).
 
 ## 1. Monthly hosting, per piece
+
+### Demo
+
+| Option | What it's for | €/month |
+| :--- | :--- | --: |
+| **A laptop** | Presenting and recording; the default | 0 |
+| **One small server** ([#202](https://github.com/shanepreater/gajufreight/issues/202)) | A link for invited people, only while it's needed. The whole stack, database included, on 4 vCPU and 8 GB | from about 7 (OVHcloud VPS-2) or 14.50 including VAT (netcup VPS 1000, 12 months) |
+
+The OVHcloud figure is a "from" price: check the contract length and location before ordering.
 
 ### Testnet
 
 | Piece | What it's for | Size and why | €/month |
 | :--- | :--- | :--- | --: |
-| App VM | Caddy (TLS, dashboard files), API and relay, tx-builder | CPX22: 2 vCPU, 4 GB, plus an IPv4 address; light load (CX23 €4.49 where available) | 6.99 |
-| Chain VM | Our Groot node and the indexer | CPX22, plus a 50 GB volume for the chain data (to confirm once our node syncs) | 9.49 |
-| Key VM | OpenBao: evidence keys and erasure | CPX22; tiny load, but its own boundary (CX23 €4.49 where available) | 6.99 |
-| Database | Neon PostgreSQL, `read` and `app` schemas | Free tier: 0.5 GB and 100 compute-hours, enough for testnet | 0.00 |
+| App VM | Caddy (TLS, dashboard files), API and relay, tx-builder | CPX22: 2 vCPU, 4 GB, plus an IPv4 address; light load | 19.99 |
+| Chain VM | Our Groot node and the indexer | CPX22, plus a 50 GB volume for the chain data (to confirm once our node syncs) | 22.49 |
+| Key VM | OpenBao: evidence keys and erasure | CPX22; tiny load, but its own boundary | 19.99 |
+| Database | Neon PostgreSQL, `read` and `app` schemas | Launch plan. The free tier's 100 compute-hours aren't enough: an indexer that never idles uses about 180 a month, even at the smallest size | 18.00 |
 | Evidence store | Primary bucket, versioned, object lock | Hetzner Object Storage base price, includes 1 TB stored and 1 TB egress | 6.49 |
 | Backup store | Half of one shared backup project (evidence copies, OpenBao snapshots, `app` dumps) | One locked project serves both networks | 3.25 |
 | Domain and DNS | Domain shared by both networks; Hetzner DNS free | About €12 a year | 0.50 |
 | Observability | Grafana Cloud | Free tier (10k metric series, 50 GB logs and traces, 14 days) | 0.00 |
 | Email | Delivery codes and reminders (B12) | A free tier (about 300 emails a day) covers testnet | 0.00 |
 | CI and code hosting | GitHub, Actions | Within the free plan's minutes | 0.00 |
-| **Total** | | | **€33.71 ≈ £29** (≈ £24 with CX where available) |
+| **Total** | | | **€90.71 ≈ £77** |
 
 ### Mainnet
 
 | Piece | What it's for | Size and why | €/month |
 | :--- | :--- | :--- | --: |
-| App VM | As testnet | CPX22; scales out behind a load balancer when needed (§4) | 6.99 |
-| Chain VM | Node and indexer | CPX32: 4 vCPU, 8 GB, plus a 100 GB volume; mainnet's chain is larger and the indexer busier | 16.49 |
-| Key VM | OpenBao | CPX22 | 6.99 |
-| Database | Neon | Launch plan, usage-based; typical spend about $15 | 14.00 |
+| App VM | As testnet | CPX22; scales out behind a load balancer when needed (§4) | 19.99 |
+| Chain VM | Node and indexer | CPX32: 4 vCPU, 8 GB, plus a 100 GB volume; mainnet's chain is larger and the indexer busier | 40.99 |
+| Key VM | OpenBao | CPX22 | 19.99 |
+| Database | Neon | Launch plan, usage-based; about 180 compute-hours at $0.106 | 18.00 |
 | Evidence store | Primary bucket | Base price; a pilot stays well inside 1 TB | 6.49 |
 | Backup store | The other half of the shared backup project | | 3.24 |
 | Domain and DNS | Other half of the domain | | 0.50 |
 | Observability | Grafana Cloud free tier | | 0.00 |
 | Email | Free tier at pilot volumes | Paid plans from about €15 a month at 10k emails | 0.00 |
 | CI and code hosting | GitHub | | 0.00 |
-| **Total** | | | **€54.70 ≈ £46** |
+| **Total** | | | **€109.20 ≈ £93** |
 
-**Both networks: about €88 a month (≈ £75), or about £900 a year.** Hetzner VMs aren't backed up by Hetzner; they're rebuilt from code instead, so there's no backup surcharge.
+**Both networks: about €200 a month (≈ £170), or about £2,040 a year.** Other European providers sell 8 GB servers for well under this, which is why the provider is compared again first. Hetzner VMs aren't backed up by Hetzner; they're rebuilt from code instead, so there's no backup surcharge.
 
 ## 2. Chain costs
 
@@ -79,6 +88,8 @@ At the expected price, chain fees for a whole shipment are about half a penny, n
 
 ## 4. Growth scenarios (mainnet, per month)
 
+**These figures predate the June 2026 price rise** and are kept to show what triggers each step. Reprice them with the provider comparison.
+
 | Piece | Pilot (up to ~500 shipments) | 10× (~5,000 shipments) | 100× (~50,000 shipments) | What triggers the step |
 | :--- | --: | --: | --: | :--- |
 | App VMs | 1× CPX22: 6.99 | 2× CPX32 behind a load balancer: about 29 | 4× larger servers behind a load balancer: about 86 | Sustained CPU above 60% or p95 latency over target |
@@ -96,8 +107,9 @@ Notes on scaling:
 - **People before servers:** at 10× a second responder is needed (the mainnet gate requires one anyway); at 100× an on-call rota and part-time operations cost far more than the hosting.
 - **Migration stays cheap:** the portability guardrails ([ADR 0016](adr/0016-hosting-and-environments.md)) keep a move to a managed container platform at about one to two weeks of work if operations, not cost, become the constraint.
 
-## Sources (checked 2026-10-09 and 2026-10-10)
+## Sources (checked 2026-10-09 and 2026-10-10; prices in §1 checked 2026-12-29)
 
+- Prices on 2026-12-29: [Hetzner](https://www.hetzner.com/cloud/regular-performance), [Hetzner price tracker](https://trackvps.com/hetzner-cloud-pricing), [Hetzner availability](https://www.bitdoze.com/hetzner-cloud-cost-optimized-plans/), [OVHcloud](https://www.ovhcloud.com/en-ie/vps/), [netcup](https://www.netcup.com/en/server/vps), [Neon](https://neon.com/pricing)
 - Hetzner Cloud 2026 prices and availability: [Hetzner price increase 2026](https://findstack.com/resources/hetzner-price-increase-2026), [Hetzner cost-optimised plans](https://www.bitdoze.com/md/hetzner-cloud-cost-optimized-plans.md)
 - Hetzner Object Storage: [cheap object storage in Europe](https://sliplane.io/blog/cheap-object-storage-providers-europe)
 - Neon: [regions](https://neon.com/docs/introduction/regions), [pricing summary](https://www.srvrlss.io/provider/neon/)

@@ -13,6 +13,10 @@ You own `apps/dashboard` and the TypeScript in `packages/`. Read [docs/hld.md](.
 - **Chain is truth, API is a cache.** Show where data came from: *pending* (in a microblock, ~3 s) vs *final* (two keyblocks, ~3–4 min). Never show a payout as done until it's final.
 - **Contract errors are part of the API.** Map `UPPER_SNAKE` error strings (`ONLY_SHIPPER`, `BAD_STATE`, …) to clear messages in one place.
 
+## Stack
+
+React and Vite, as a static app with no server code ([ADR 0023](../../../docs/adr/0023-ui-framework.md), which lists the libraries). Use the browser's own dialogs and popovers. Never load anything from a CDN.
+
 ## Screens
 
 Build from the approved journeys and wireframes in `docs/ux/` and `docs/wireframes/`, owned by the `ux-designer` skill. Its wireframe rules and accessibility checklist are requirements here, not suggestions.
@@ -20,6 +24,14 @@ Build from the approved journeys and wireframes in `docs/ux/` and `docs/wirefram
 Style with Tailwind v4 on [`docs/brand/brand.css`](../../../docs/brand/brand.css): brand tokens and component classes only, no arbitrary colour values ([brand guide](../../../docs/brand/brand-guide.md)).
 
 Base the UI off of the wireframes in `docs/wireframes/`. Follow the layout, spacing, and component usage as specified there. Then **iterate** using screenshots of the running application to prove it conforms to the wireframes and brand guidelines.
+
+## Languages
+
+English and Japanese from the first screen, French likely ([ADR 0024](../../../docs/adr/0024-languages.md)).
+
+- No text in components, including `aria-label`, `alt` and CSS `content`. Every string is a message, in every launch language.
+- Whole sentences with named placeholders. Never join fragments.
+- Format numbers, dates and lists with `Intl`. Pass amounts as exact decimal text.
 
 ## TypeScript rules
 
@@ -43,3 +55,4 @@ Base the UI off of the wireframes in `docs/wireframes/`. Follow the layout, spac
 - [ ] Amounts are `bigint` end to end.
 - [ ] Exhaustive status handling. New contract errors are mapped.
 - [ ] Accessibility checked. Works at mobile width.
+- [ ] Works in English, Japanese and the stretched test language.

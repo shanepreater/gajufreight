@@ -40,6 +40,7 @@ Write these to `docs/ux/<job>-journey.md` (job + journey + flow in one file) and
 - **Show only what this viewer may see** ([privacy standard](../../../docs/hld.md#68-privacy-standard)): other arbiters' votes only after you've voted; leg prices only to the forwarder and that carrier.
 - Amounts always carry the unit (木). Deadlines show a date *and* a block height. Addresses are shortened, with copy-full.
 - Every contract error has a screen state with a plain message and a next step (messages from `scripts/demo/lib/errors.js`).
+- **Every screen is translated** ([ADR 0024](../../../docs/adr/0024-languages.md)): leave room for text a third longer, let labels wrap, and put no words in images.
 - Field screens are **phone-first**: one-handed, large targets (44 px or more), camera scanning with manual entry, offline queue, and visible sync state.
 
 ## Fit-for-purpose review (each journey, before handing to ui-typescript)

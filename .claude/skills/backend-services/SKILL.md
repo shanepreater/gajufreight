@@ -19,7 +19,7 @@ Follow **PEP 8** (style), **PEP 257** (docstrings) and **PEP 20** (*"Readability
 - **Small units:** functions do one thing (aim for 20 lines or fewer). Use early returns instead of nested `if`s. No clever one-liners. Comprehensions only when they read as plainly as a loop.
 - **Pydantic at every boundary:** request and response models, settings (`pydantic-settings`, from the environment) and webhook payloads. Validate at the edge, and trust typed values inside.
 - **FastAPI structure:** use an app factory (`create_app()`), one `APIRouter` per feature, dependencies through `Depends` (no module-level singletons in handlers), and `async def` only for non-blocking I/O.
-- **Errors:** raise domain exceptions and map them to HTTP responses in one exception handler, using the stable `UPPER_SNAKE` codes the contract uses. Never use a bare `except:`, and never silently swallow errors.
+- **Errors:** raise domain exceptions and map them to HTTP responses in one exception handler, using the stable `UPPER_SNAKE` codes the contract uses. Send codes and data, not sentences: the app translates them ([ADR 0024](../../../docs/adr/0024-languages.md)). Never use a bare `except:`, and never silently swallow errors.
 - **Money:** amounts are `int` in the smallest Gaju unit, end to end. Never `float`, and never `Decimal` for on-chain values.
 - **Logging:** use structured logs (key/value) with a request or correlation id. Never log secrets, keys or raw personal data.
 - **Privacy by role** ([HLD §6.8](../../../docs/hld.md#68-privacy-standard)): filter every response and export by the caller's role. For example, a vote is shown only after the caller has voted, and leg prices only to the forwarder and that carrier. Test the filters.
