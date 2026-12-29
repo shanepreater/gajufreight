@@ -199,7 +199,7 @@ def test_a_request_built_while_another_is_submitted_is_refused(relay: Relay) -> 
 
     def overtaken() -> UnsignedTx:
         relay.answer(waiting.token, answer_to(waiting))
-        return unsigned("tx_2")
+        return unsigned("tx_1")
 
     call = lambda: relay.open(ALICE, "book", overtaken)  # noqa: E731
     assert code(call) == "TRANSACTION_IN_PROGRESS"
@@ -212,7 +212,7 @@ def test_a_request_built_before_another_was_mined_is_refused(
 
     def overtaken() -> UnsignedTx:
         """The earlier one goes all the way while this one, now stale, is built."""
-        stale = unsigned("tx_2")
+        stale = unsigned("tx_1")
         relay.answer(waiting.token, answer_to(waiting))
         node.known[str(waiting.tx_hash)] = 101
         relay.track()
@@ -220,6 +220,92 @@ def test_a_request_built_before_another_was_mined_is_refused(
 
     call = lambda: relay.open(ALICE, "book", overtaken)  # noqa: E731
     assert code(call) == "TRANSACTION_IN_PROGRESS"
+
+
+def included(relay: Relay, node: FakeNode) -> SigningRequest:
+    request = signed(relay)
+    node.known[str(request.tx_hash)] = 101
+    relay.track()
+    assert state(request) is S.INCLUDED
+    return request
+
+
+def drop(relay: Relay, node: FakeNode, request: SigningRequest) -> None:
+    """Lose a mined transaction's block to a fork, and let the relay notice."""
+    node.known[str(request.tx_hash)] = -1
+    relay.track()
+    assert state(request) is S.SUBMITTED
+
+
+def test_a_request_built_while_the_last_one_is_dropped_is_refused(
+    relay: Relay, node: FakeNode
+) -> None:
+    first = included(relay, node)
+
+    def overtaken() -> UnsignedTx:
+        drop(relay, node, first)
+        return unsigned("tx_2")
+
+    call = lambda: relay.open(ALICE, "book", overtaken)  # noqa: E731
+    assert code(call) == "TRANSACTION_IN_PROGRESS"
+
+
+def test_a_nonce_already_signed_for_is_refused_before_we_notice_the_fork(
+    relay: Relay, node: FakeNode
+) -> None:
+    first = included(relay, node)
+    assert code(lambda: opened(relay, tx="tx_1")) == "TRANSACTION_IN_PROGRESS"
+    assert state(first) is S.INCLUDED
+
+
+def test_an_answer_waits_until_a_dropped_transaction_is_mined_again(
+    relay: Relay, node: FakeNode
+) -> None:
+    first = included(relay, node)
+    second = opened(relay, tx="tx_2")
+    drop(relay, node, first)
+    answer = answer_to(second)
+    assert code(lambda: relay.answer(second.token, answer)) == "TRANSACTION_IN_PROGRESS"
+    assert (state(second), len(node.posted)) == (S.WAITING, 1)
+
+    node.known[str(first.tx_hash)] = 102
+    relay.track()
+    relay.answer(second.token, answer)
+    assert state(second) is S.SUBMITTED
+
+
+@pytest.mark.parametrize("use", ["fetch", "answer"])
+def test_a_link_past_its_last_block_is_closed_before_the_next_poll(
+    relay: Relay, node: FakeNode, use: str
+) -> None:
+    request = opened(relay)
+    node.height = 120
+    relay.fetch(request.token)
+    node.height = 121
+    call: Callable[[], object] = (
+        (lambda: relay.fetch(request.token))
+        if use == "fetch"
+        else (lambda: relay.answer(request.token, answer_to(request)))
+    )
+    assert code(call) == "REQUEST_CLOSED"
+    assert (state(request), node.posted) == (S.EXPIRED, [])
+
+
+def test_an_answer_is_not_used_up_when_the_height_is_unknown(
+    relay: Relay, node: FakeNode, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    request = opened(relay)
+
+    def down() -> None:
+        raise NodeError("/key-blocks/current", 0, "down")
+
+    with monkeypatch.context() as patched:
+        patched.setattr(node, "current_key_block", down)
+        with pytest.raises(NodeError):
+            relay.answer(request.token, answer_to(request))
+    assert state(request) is S.WAITING
+    relay.answer(request.token, answer_to(request))
+    assert state(request) is S.SUBMITTED
 
 
 def test_an_unsigned_request_expires_after_its_last_block(
@@ -339,6 +425,23 @@ def test_a_transaction_the_node_keeps_refusing_is_rejected(
     assert len(node.posted) == MAX_REFUSALS
 
 
+@pytest.mark.parametrize("first", [None, NodeError("/transactions", 0, "timed out")])
+def test_one_that_may_have_been_broadcast_is_followed_until_it_expires(
+    relay: Relay, node: FakeNode, first: NodeError | None
+) -> None:
+    node.refusal = first
+    request = signed(relay)  # taken, or perhaps taken: another node may have it
+    node.known.clear()
+    node.refusal = NodeError("/transactions", 400, "Invalid tx")
+    for _ in range(MAX_REFUSALS + 1):
+        relay.track()
+    assert state(request) is S.SUBMITTED
+
+    node.known[str(request.tx_hash)] = 110
+    relay.track()
+    assert state(request) is S.INCLUDED
+
+
 def test_a_finished_request_never_comes_back(
     relay: Relay, node: FakeNode, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -385,3 +488,4 @@ def test_logs_follow_a_request_to_its_transaction_without_its_link(
         request = signed(relay)
     assert f"{request.id} is submitted, tx {request.tx_hash}" in caplog.text
     assert request.token not in caplog.text
+    assert request.token not in repr(request)

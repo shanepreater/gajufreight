@@ -5,6 +5,7 @@ uses user keys (AGENTS.md, hard rule 1). Beyond health, only the testnet demo's
 endpoints exist so far, and only when the demo is switched on.
 """
 
+import logging
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -22,6 +23,8 @@ from gajufreight_api.settings import DemoSettings, demo_settings
 from gajufreight_chain.http import ServiceError
 from gajufreight_chain.node import NodeClient
 from gajufreight_chain.tx_builder import TxBuilderClient
+
+logger = logging.getLogger(__name__)
 
 TRACK_SECONDS = 3.0  # about a microblock
 
@@ -47,8 +50,10 @@ def create_app(demo: DemoSettings | None = None) -> FastAPI:
         return JSONResponse({"code": error.code}, status_code=error.status)
 
     @app.exception_handler(ServiceError)
-    def unavailable(_request: Request, _error: ServiceError) -> JSONResponse:
-        # Which service, and why, is for our logs only.
+    def unavailable(_request: Request, error: ServiceError) -> JSONResponse:
+        # Which service, and why, is for our logs only. Never log the request's own
+        # address: it can hold a wallet's link.
+        logger.warning("chain unavailable: %s", error)
         return JSONResponse({"code": "CHAIN_UNAVAILABLE"}, status_code=503)
 
     if demo is not None:

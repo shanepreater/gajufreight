@@ -113,6 +113,8 @@ altered_or_wrongly_signed_answers_are_refused() ->
     Refused(<<"BAD_SIGNATURE">>, hz:sign_tx(Tx, OtherSecret, "groot.testnet")),
     Refused(<<"BAD_SIGNATURE">>, hz:sign_tx(Tx, Secret, "groot.mainnet")),
     Refused(<<"BAD_SIGNATURE">>, wrap([<<0:512>>], Tx)),
+    %% R isn't a point on the curve, which the library raises on.
+    Refused(<<"BAD_SIGNATURE">>, wrap([<<2:256/little, 0:256>>], Tx)),
     %% The same signature written a second way (S plus the group order) has another hash.
     {ok, Good} = gmser_api_encoder:safe_decode(transaction, hz:sign_tx(Tx, Secret, "groot.testnet")),
     [{signatures, [<<R:32/binary, S:256/little>>]}, _] =

@@ -25,10 +25,9 @@ class DemoSettings:
     def __post_init__(self) -> None:
         """Refuse plain HTTP except on this machine (threat model T5)."""
         url = urlsplit(self.public_url)
-        if url.scheme != "https" and not (
-            url.scheme == "http" and url.hostname in LOCAL_HOSTS
-        ):
-            raise ValueError("PUBLIC_URL must be https, or http on localhost")
+        local = url.scheme == "http" and url.hostname in LOCAL_HOSTS
+        if not url.hostname or not (url.scheme == "https" or local):
+            raise ValueError("PUBLIC_URL must be https://<host>, or http on localhost")
 
 
 def demo_settings(environ: Mapping[str, str]) -> DemoSettings | None:
