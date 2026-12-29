@@ -15,6 +15,7 @@ export const ALLOWED_NAMES = new Set([
   'CLAUDE.md',
   'SKILL.md',
   'LICENSE',
+  'SECURITY.md',
   'CODEOWNERS',
   'Dockerfile',
   'pull_request_template.md',
