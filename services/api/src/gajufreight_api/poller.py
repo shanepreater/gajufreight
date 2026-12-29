@@ -12,9 +12,14 @@ logger = logging.getLogger(__name__)
 
 
 class Poller:
-    """Repeats ``step`` until closed. A failed step is logged and tried again."""
+    """Repeats ``step`` until closed. A failed step is logged and tried again.
 
-    def __init__(self, name: str, step: Callable[[], None], seconds: float) -> None:
+    A step that returns True has more to do, so the next one follows at once.
+    """
+
+    def __init__(
+        self, name: str, step: Callable[[], bool | None], seconds: float
+    ) -> None:
         """Prepare to run ``step`` every ``seconds``; nothing runs until entered."""
         self._name = name
         self._step = step
@@ -40,7 +45,8 @@ class Poller:
     def _run(self) -> None:
         while not self._stop.is_set():
             try:
-                self._step()
+                if self._step():
+                    continue
             except ServiceError as error:
                 logger.warning("%s: %s; trying again", self._name, error)
             except Exception:

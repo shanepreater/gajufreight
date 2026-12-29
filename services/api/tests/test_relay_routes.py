@@ -11,10 +11,9 @@ from fastapi.testclient import TestClient
 from gajufreight_api import relay_routes
 from gajufreight_api.main import create_app
 from gajufreight_api.relay import Relay
-from gajufreight_api.settings import DemoSettings
 from gajufreight_chain.tx_builder import TxBuilderError
 
-from .conftest import ALICE, FakeTxBuilder, unsigned
+from .conftest import ALICE, DEMO, FakeTxBuilder, unsigned
 
 
 @pytest.fixture
@@ -115,21 +114,23 @@ def test_a_tx_builder_that_is_down_is_a_503_and_the_wallet_can_retry(
 
 def test_the_demo_endpoints_exist_only_when_switched_on() -> None:
     assert client_paths(create_app()) == {"/health"}
-    assert client_paths(create_app(DemoSettings())) == {
+    assert client_paths(create_app(DEMO)) == {
         "/health",
         "/grids/{token}",
         "/signing-requests/{request_id}",
+        "/shipments",
+        "/shipments/{shipment_id}",
     }
 
 
-def test_the_demo_starts_and_stops_its_relay() -> None:
+def test_the_demo_starts_and_stops_its_background_work() -> None:
     def running() -> set[str]:
         return {thread.name for thread in threading.enumerate()}
 
-    with TestClient(create_app(DemoSettings())) as client:
+    with TestClient(create_app(DEMO)) as client:
         assert client.get("/grids/nope").json() == {"code": "UNKNOWN_REQUEST"}
-        assert "relay" in running()
-    assert "relay" not in running()
+        assert {"relay", "reader"} <= running()
+    assert not {"relay", "reader"} & running()
 
 
 def client_paths(app: FastAPI) -> set[str]:

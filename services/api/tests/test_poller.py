@@ -31,3 +31,18 @@ def test_leaving_stops_it() -> None:
     with Poller("test-stop", ran.set, 60):
         assert ran.wait(5)
     assert "test-stop" not in {thread.name for thread in threading.enumerate()}
+
+
+def test_a_step_with_more_to_do_is_followed_at_once_and_can_be_stopped() -> None:
+    steps = 0
+    several = threading.Event()
+
+    def step() -> bool:
+        nonlocal steps
+        steps += 1
+        if steps == 3:
+            several.set()
+        return True
+
+    with Poller("test-busy", step, 60):
+        assert several.wait(5)
