@@ -290,7 +290,7 @@ class Bookings:
         )
 
     def scan_in(self, shipment_id: str, body: NewCheckpoint) -> ToSign:
-        """Record the goods arriving at a place, which pays its stage if that is next."""
+        """Record the goods arriving at a place, which pays its stage if it is next."""
         shipment, escrow = self._booked(shipment_id)
         self._check_packages(shipment, body)
         evidence = self._store_evidence(shipment, body)
