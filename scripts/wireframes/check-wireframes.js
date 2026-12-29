@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Loads every wireframe (and the brand colour chart) in a real browser at phone and
-// desktop widths, in light and dark, and checks the ux-designer basics: no horizontal
+// Loads every wireframe, in each of its states (and the brand colour chart), in a real browser
+// at phone and desktop widths, in light and dark, and checks the ux-designer basics: no horizontal
 // page scroll, internal links and anchors resolve, controls and images are labelled,
 // touch targets are at least 44 px, rendered text meets WCAG AA contrast (help pop-ups
 // included), every app header has a Feedback button and an app footer beside it, and
@@ -112,18 +112,30 @@ async function main() {
     for (const width of WIDTHS) {
       const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme });
       for (const file of [...pages, chartPage]) {
-        await page.goto(pathToFileURL(file === chartPage ? chartPage : join(pagesDir, file)).href);
-        await page.evaluate(() => document.fonts.ready);
-        const { problems, links, ids } = await page.evaluate(auditPage, { minTarget: MIN_TARGET, product: file !== chartPage });
-        const name = file === chartPage ? 'colour-chart.html' : file;
-        problems.forEach((p) => failures.push(`${name} @${width}px ${colorScheme}: ${p}`));
-        if (file === chartPage) continue; // its links point at brand docs, not wireframes
-        idsByPage.set(file, new Set(ids));
-        linksByPage.set(file, links);
+        const chart = file === chartPage;
+        const url = pathToFileURL(chart ? chartPage : join(pagesDir, file)).href;
+        const name = chart ? 'colour-chart.html' : file;
         const suffix = colorScheme === 'light' ? '' : `-${colorScheme}`;
-        await page.screenshot({ path: join(shotsDir, `${file.replace('.html', '')}-${width}${suffix}.png`), fullPage: true });
-        const pops = await page.evaluate(auditPage, { minTarget: MIN_TARGET, popovers: true });
-        pops.problems.forEach((p) => failures.push(`${name} @${width}px ${colorScheme} (pop-up): ${p}`));
+        // A page may hold several states, each shown by its #anchor (wireframes.css): check them all.
+        let states = [''];
+        for (let i = 0; i < states.length; i++) {
+          const state = states[i];
+          await page.goto('about:blank'); // so a changed #anchor alone still reloads the page
+          await page.goto(state ? `${url}#${state}` : url);
+          await page.evaluate(() => document.fonts.ready);
+          const { problems, links, ids } = await page.evaluate(auditPage, { minTarget: MIN_TARGET, product: !chart });
+          const where = `${name}${state && `#${state}`} @${width}px ${colorScheme}`;
+          problems.forEach((p) => failures.push(`${where}: ${p}`));
+          if (chart) continue; // its links point at brand docs, not wireframes
+          if (!state) {
+            idsByPage.set(file, new Set(ids));
+            linksByPage.set(file, links);
+            states = states.concat(await page.evaluate(() => [...document.querySelectorAll('.state[id]:not(.default), .action[id]:not(.default)')].map((e) => e.id)));
+          }
+          await page.screenshot({ path: join(shotsDir, `${file.replace('.html', '')}${state && `-${state}`}-${width}${suffix}.png`), fullPage: true });
+          const pops = await page.evaluate(auditPage, { minTarget: MIN_TARGET, popovers: true });
+          pops.problems.forEach((p) => failures.push(`${where} (pop-up): ${p}`));
+        }
       }
       await page.close();
     }
