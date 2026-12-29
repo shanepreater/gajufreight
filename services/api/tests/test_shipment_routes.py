@@ -61,6 +61,11 @@ def test_an_unchanged_chain_is_not_worked_out_again(
 
 
 def test_an_unknown_shipment_is_404(client: TestClient, store: ShipmentStore) -> None:
+    # While catching up, a shipment not found may only be one not read yet.
+    store.publish(Reading([], 0, height=9, read_to=8))
+    response = client.get("/shipments/ct_nope")
+    assert (response.status_code, response.json()) == (503, {"code": "NOT_READ_YET"})
+
     store.publish(Reading([], 0, height=9, read_to=9))
     assert client.get("/shipments").json()["shipments"] == []
     response = client.get("/shipments/ct_nope")

@@ -116,6 +116,7 @@ undecodable_calls_are_errors() ->
     ?assertEqual({error, unknown_function}, Decode(Bytes({tuple, {<<1, 2, 3, 4>>, {tuple, {}}}}))),
     [?assertEqual({error, bad_call_data}, Decode(Data))
      || Data <- [<<"cb_nonsense">>, <<"tx_x">>, Bytes(7), Bytes({tuple, {FunId, {tuple, {}}}}),
+                 Bytes({tuple, {FunId, {tuple, {7}}}}),
                  gmser_api_encoder:encode(contract_bytearray, <<255, 255>>)]],
     ?assertMatch({400, _}, http("POST", "/calls/decode", "{\"contract_name\":\"nope\",\"call_data\":\"cb_x\"}")),
     ?assertMatch({400, _}, http("POST", "/calls/decode", "{}")),

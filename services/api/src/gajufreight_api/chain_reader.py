@@ -212,8 +212,10 @@ class ChainReader:
             zip(entries, self._tx_builder.decode_events(name, raw), strict=True)
         )
         if any(event.event is None for event in decoded.values()):
-            # The tx-builder was built for other contracts than the ones deployed.
-            logger.error("a %s logged an event its interface doesn't have", name)
+            # The tx-builder was built for other contracts than the ones deployed. Wait
+            # for the right one: without this event, a status or payment could be wrong.
+            reason = f"a {name} logged an event its interface doesn't have"
+            raise TxBuilderError("/events/decode", 200, reason)
         return decoded
 
     def _call(self, mined: MinedTransaction) -> DecodedCall | None:
@@ -223,8 +225,8 @@ class ChainReader:
         try:
             return self._tx_builder.decode_call(name, str(mined.tx["call_data"]))
         except TxBuilderError as error:
-            if error.status_code == 0:
-                raise  # unreachable: try this block again
+            if error.status_code != 400:
+                raise  # the tx-builder failed, not the call: try this block again
             # Anyone can call a contract with something absurd. It must not stop the
             # reader, so the event stands without its call's details.
             logger.warning("can't read the call in %s: %s", mined.hash, error)

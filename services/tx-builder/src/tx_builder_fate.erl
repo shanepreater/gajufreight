@@ -76,9 +76,8 @@ decode_call(Name, CallData) ->
         [Fun] ?= [F || F <- maps:keys(Specs), gmb_fate_code:symbol_identifier(list_to_binary(F)) =:= FunId],
         {ok, {ArgDefs, _Returns}} = hz_aaci:get_function_signature(AACI, Fun),
         true ?= length(ArgDefs) =:= length(Args),
-        Named = [{list_to_binary(Arg), json_value(Type, Value)}
-                 || {{Arg, Type}, Value} <- lists:zip(ArgDefs, Args)],
-        {ok, #{function => list_to_binary(Fun), args => maps:from_list(Named)}}
+        {ok, Named} ?= named(ArgDefs, Args),
+        {ok, #{function => list_to_binary(Fun), args => Named}}
     else
         Error = {error, {unknown_contract, _}} -> Error;
         [] -> {error, unknown_function};
@@ -95,6 +94,13 @@ call_parts(CallData) ->
         catch
             error:_ -> error
         end
+    end.
+
+%% The arguments by name. One of the wrong type matches no json_value clause.
+named(ArgDefs, Args) ->
+    try {ok, maps:from_list([{list_to_binary(Arg), json_value(Type, Value)}
+                             || {{Arg, Type}, Value} <- lists:zip(ArgDefs, Args)])}
+    catch error:_ -> error
     end.
 
 %% A FATE value as JSON, by its Sophia type: records as objects, None as null, Some(x) as x.
@@ -117,7 +123,7 @@ json_value(address, {address, Key}) -> gmser_api_encoder:encode(account_pubkey, 
 json_value(contract, {contract, Key}) -> gmser_api_encoder:encode(contract_pubkey, Key);
 json_value({bytes, _}, {bytes, Bytes}) -> <<"#", (binary:encode_hex(Bytes, lowercase))/binary>>;
 json_value(string, Value) -> text(Value);
-json_value(_, Value) when is_integer(Value); is_boolean(Value); is_binary(Value) -> Value.
+json_value(Type, Value) when is_atom(Type), (is_integer(Value) orelse is_boolean(Value)) -> Value.
 
 %% Anyone can log or send a string that isn't text, which JSON can't carry: shown as hex.
 text(Value) ->

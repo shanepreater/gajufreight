@@ -122,7 +122,7 @@ class Dispute(BaseModel):
 class Money(BaseModel):
     """Where the money is: ``price`` = ``paid + refunded + arbiters + held``.
 
-    The bond and the dispute deposit are extra money, staked on top of the price.
+    The bond, the dispute deposit and extra charges are on top of the price.
     """
 
     price: Puck
@@ -133,6 +133,7 @@ class Money(BaseModel):
     fee: Puck = 0  # taken from the forwarder's bond
     bond_held: Puck = 0
     deposit_held: Puck = 0
+    charges: Puck = 0  # accepted extras, paid straight to the forwarder
 
 
 class TimelineEntry(BaseModel):
@@ -312,8 +313,9 @@ def _apply_to_escrow(shipment: Shipment, event: ChainEvent) -> None:
     elif event.name == "CheckpointAdded" and event.fields[1] != 3:
         shipment.status = "InTransit"  # the one change with no StatusChanged of its own
     elif event.name == "MilestonePaid" and shipment.agreed is not None:
-        for milestone in shipment.agreed.schedule:
-            milestone.paid = milestone.paid or milestone.location == event.fields[0]
+        # The contract only ever pays the next one (release_milestone).
+        unpaid = (m for m in shipment.agreed.schedule if not m.paid)
+        next(unpaid).paid = True
     if shipment.money is not None:
         _move_money(shipment.money, event)
 
@@ -345,6 +347,8 @@ def _move_money(money: Money, event: ChainEvent) -> None:
             money.deposit_held = 0
         case "BondReleased":
             money.bond_held = 0
+        case "ChargeAccepted":
+            money.charges += amounts[1]
 
 
 def _pay(money: Money, amount: int) -> None:

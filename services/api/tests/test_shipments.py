@@ -12,6 +12,7 @@ from gajufreight_api.shipments import (
     EVENT_FIELDS,
     Money,
     Shipment,
+    _apply_to_escrow,
     project,
     shipments_from,
 )
@@ -274,6 +275,33 @@ def test_the_price_is_always_accounted_for(name: str) -> None:
 def test_the_bond_and_deposit_are_held_apart_from_the_price() -> None:
     now = money(DISPUTED)
     assert (now.held, now.bond_held, now.deposit_held) == (800, 90, 50)
+
+
+def test_an_accepted_charge_is_paid_on_top_of_the_price() -> None:
+    proposed = [*MOVING, *(escrow("ChargeProposed", n, 2, 70) for n in range(3))]
+    before = money(proposed)
+    after = money(
+        [
+            *proposed,
+            escrow("ChargeAccepted", 0, 70),
+            escrow("ChargeDeclined", 1),
+            escrow("ChargeAccepted", 2, 70),
+        ]
+    )
+    assert (before.charges, after.charges) == (0, 140)
+    assert after == before.model_copy(update={"charges": 140})
+
+
+def test_a_payment_marks_only_the_next_milestone() -> None:
+    # Two different places can read the same here: text "#ff", and a byte shown as hex.
+    shipment = one(CONFIRMED)
+    assert shipment.agreed is not None
+    for milestone in shipment.agreed.schedule:
+        milestone.location = "#ff"
+    _apply_to_escrow(shipment, escrow("MilestonePaid", "#ff", 200))
+    paid = [milestone.paid for milestone in shipment.agreed.schedule]
+    assert paid == [True] + [False] * (len(paid) - 1)
+    assert len(paid) > 1
 
 
 def test_only_final_payments_count_as_settled() -> None:

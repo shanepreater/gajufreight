@@ -6,7 +6,6 @@ booked, confirmed, scanned at two ports and delivered.
 
 import copy
 import json
-import logging
 from pathlib import Path
 
 import httpx2
@@ -244,15 +243,20 @@ def test_a_call_that_cannot_be_decoded_does_not_stop_the_reader(
     assert (shipment.agreed, shipment.money) == (None, None)  # unknown, not guessed
     assert "can't read the call" in caplog.text
 
-    replay.answers[replay.calls_to("new_quote")] = [500, {"error": "internal error"}]
+    replay.answers[replay.calls_to("new_quote")] = [400, {"error": "bad_call_data"}]
     last = read(replay.reader())[-1]
     assert shipments_from(last.events, last.final) == []
 
 
-def test_an_unreachable_tx_builder_is_retried_not_skipped(replay: Replay) -> None:
+@pytest.mark.parametrize(
+    "failure", [[0, None], [500, {"error": "internal error"}], [503, {}], [200, {}]]
+)
+def test_a_failing_tx_builder_is_retried_not_skipped(
+    replay: Replay, failure: list[object]
+) -> None:
     key = replay.calls_to("quote")
     good = replay.answers[key]
-    replay.answers[key] = [0, None]
+    replay.answers[key] = failure
     reader = replay.reader()
     with pytest.raises(TxBuilderError):
         read(reader)
@@ -260,14 +264,16 @@ def test_an_unreachable_tx_builder_is_retried_not_skipped(replay: Replay) -> Non
     assert the_shipment(read(reader)[-1]).money is not None
 
 
-def test_an_event_outside_the_interface_is_reported(
-    replay: Replay, caplog: pytest.LogCaptureFixture
+def test_an_event_outside_the_interface_waits_for_the_right_tx_builder(
+    replay: Replay,
 ) -> None:
     key = next(k for k, (_, a) in replay.answers.items() if '"Quoted"' in json.dumps(a))
     replay.answers[key][1][0]["event"] = None
-    with caplog.at_level(logging.ERROR):
-        read(replay.reader())
-    assert "its interface doesn't have" in caplog.text
+    reader = replay.reader()
+    with pytest.raises(TxBuilderError, match="its interface doesn't have"):
+        read(reader)
+    replay.answers[key][1][0]["event"] = "Quoted"
+    assert the_shipment(read(reader)[-1]).status == "Released"
 
 
 def test_other_peoples_transactions_are_passed_over(replay: Replay) -> None:
