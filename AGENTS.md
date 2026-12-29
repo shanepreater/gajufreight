@@ -70,7 +70,7 @@ Every change keeps these, and tests cover them:
 
 1. Run the checks that cover the change. In the PR, name anything not verified and why; never claim a check passed that didn't run.
 2. In a sensitive area, a fresh agent reviews the PR with `security-consultant`. Critical and high findings are fixed first; only the project owner can decline, defer or downgrade one.
-3. Then a fresh agent reviews the PR with `pragmatic-programmer` in PR mode. Skip it for docs-only PRs. Repeat a review only if later commits change behaviour it covers.
+3. Then a fresh agent reviews the PR with `pragmatic-programmer` in PR mode. Skip it for PRs that only change files in `docs/`. Repeat a review only if later commits change behaviour it covers.
 4. Each review is one PR comment with numbered findings, and each gets a reply: fixed (with the commit), declined (with the reason) or moved to an issue. Take anyone else's comments to the project owner.
 
 ## Commands

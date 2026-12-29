@@ -8,6 +8,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const workflow = readFileSync(new URL('../../../.github/workflows/pr-risk.yml', import.meta.url), 'utf8');
+const config = readFileSync(new URL('../../../.github/pr-risk-instructions.yml', import.meta.url), 'utf8');
+const mayMerge = workflow.match(/MAY_MERGE: >-\n((?: {12}\S+\n)+)/)[1].trim().split(/\s+/);
 const script = workflow
   .slice(workflow.lastIndexOf('run: |\n') + 'run: |\n'.length)
   .replace(/^ {10}/gm, '');
@@ -19,12 +21,14 @@ const s = JSON.parse(readFileSync(file, 'utf8'));
 const args = process.argv.slice(2).join(' ');
 const name = args.includes('enablePullRequest') ? 'enable' : args.includes('disablePullRequest') ? 'disable'
   : args.includes('/files') ? 'files' : args.includes('/rules/') ? 'rules' : 'pr';
-appendFileSync(process.env.CALLS, name + '\\n');
+appendFileSync(process.env.CALLS, name + ' ' + args.replace(/\\s+/g, ' ') + '\\n');
 if (s.fail.includes(name)) { console.error('HTTP 500'); process.exit(1); }
 if (name === 'enable') s.pr.auto_merge = {};
 if (name === 'disable' && !s.disableIgnored) s.pr.auto_merge = null;
 writeFileSync(file, JSON.stringify(s));
-console.log(JSON.stringify(name === 'files' ? (args.includes('--paginate') ? s.pages : s.pages.slice(0, 1)) : name === 'rules' ? s.rules : name === 'pr' ? s.pr : {}));
+const files = args.includes('--paginate') ? s.pages : s.pages.slice(0, 1);
+const replies = { files, rules: s.rules, pr: s.pr };
+console.log(JSON.stringify(replies[name] ?? {}));
 `;
 
 function decide({ files = [{ filename: 'docs/cost-model.md' }], pages = [files], on = false, pr = {}, fail = [],
@@ -42,7 +46,7 @@ function decide({ files = [{ filename: 'docs/cost-model.md' }], pages = [files],
   const run = spawnSync('bash', ['-c', script], {
     encoding: 'utf8',
     env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, STATE, CALLS, REPO: 'o/r', NUMBER: '1', HEAD_SHA: 'abc',
-      SCORED: scored, RESULT: result ?? JSON.stringify({ tier, auto_merge_eligible: eligible }) },
+      MAY_MERGE: mayMerge.join(' '), SCORE_OUTCOME: scored, SCORE_JSON: result ?? JSON.stringify({ tier, auto_merge_eligible: eligible }) },
   });
   return {
     passed: run.status === 0,
@@ -59,16 +63,23 @@ const ON = { passed: true, autoMerge: true };
 const OFF = { passed: true, autoMerge: false };
 
 describe('pr-risk merge decision', () => {
-  test('switches auto-merge on for low-risk docs', () => assert.deepEqual(outcome(), ON));
+  test('switches auto-merge on for low-risk docs', () => {
+    const { passed, autoMerge, calls } = decide();
+    assert.deepEqual({ passed, autoMerge }, ON);
+    const enable = calls.find((call) => call.startsWith('enable'));
+    assert.match(enable, /sha=abc /);
+    assert.match(enable, /expectedHeadOid: \$sha, mergeMethod: MERGE/);
+  });
+  test('allows every listed file', () => assert.deepEqual(outcome({ files: mayMerge.map((filename) => ({ filename })) }), ON));
   test('leaves it on when rescored low', () => {
     const { calls, autoMerge } = decide({ on: true });
     assert.ok(autoMerge);
-    assert.ok(!calls.includes('enable') && !calls.includes('disable'));
+    assert.ok(!calls.some((call) => /^(enable|disable) /.test(call)));
   });
   test('reads every page of changed files', () => {
-    const page = (name) => Array.from({ length: 100 }, (_, i) => ({ filename: `docs/${name}-${i}.md` }));
-    assert.deepEqual(outcome({ pages: [page('a'), page('b')] }), ON);
-    assert.deepEqual(outcome({ pages: [page('a'), [{ filename: 'contracts/x.aes' }]] }), OFF);
+    const listed = [{ filename: 'docs/sources.md' }];
+    assert.deepEqual(outcome({ pages: [listed, listed] }), ON);
+    assert.deepEqual(outcome({ pages: [listed, [{ filename: 'contracts/x.aes' }]] }), OFF);
   });
 
   // Each of these must end with auto-merge off, whether or not it was on before.
@@ -82,10 +93,11 @@ describe('pr-risk merge decision', () => {
     'a draft': { pr: { draft: true } },
     'another target branch': { pr: { base: { ref: 'release' } } },
     'a commit pushed since scoring': { pr: { head: { sha: 'def' } } },
-    'code the scorer called low': { files: [{ filename: 'docs/a.md' }, { filename: 'contracts/x.aes' }] },
-    'a file renamed out of a protected path': { files: [{ filename: 'docs/a.md', previous_filename: 'AGENTS.md' }] },
+    'code the scorer called low': { files: [{ filename: 'docs/sources.md' }, { filename: 'contracts/x.aes' }] },
+    'a file renamed out of a protected path': { files: [{ filename: 'docs/sources.md', previous_filename: 'AGENTS.md' }] },
     'a name that only looks like docs': { files: [{ filename: 'docs/../AGENTS.md' }] },
-    'a name with a line break': { files: [{ filename: 'contracts/x.aes\ndocs/a.md' }] },
+    'a name with a line break': { files: [{ filename: 'contracts/x.aes\ndocs/sources.md' }] },
+    'a doc that is not on the list': { files: [{ filename: 'docs/hld.md' }] },
     'docs that are not Markdown': { files: [{ filename: 'docs/a.html' }] },
     'agent instructions inside docs': { files: [{ filename: 'docs/.claude/a.md' }] },
     'no changed files': { files: [] },
@@ -96,7 +108,9 @@ describe('pr-risk merge decision', () => {
   };
   for (const [name, options] of Object.entries(refused)) {
     test(`refuses ${name}`, () => {
-      assert.deepEqual(outcome(options), OFF);
+      const { passed, autoMerge, output } = decide(options);
+      assert.deepEqual({ passed, autoMerge }, OFF);
+      assert.match(output, /::notice::.+: .+/, 'says why');
       assert.deepEqual(outcome({ ...options, on: true }), OFF);
     });
   }
@@ -114,24 +128,26 @@ describe('pr-risk merge decision', () => {
   test('passes with a notice when auto-merge cannot be switched on', () => {
     const run = decide({ fail: ['enable'] });
     assert.deepEqual([run.passed, run.autoMerge], [true, false]);
-    assert.match(run.output, /merge this by hand/);
+    assert.match(run.output, /by hand/);
   });
 });
 
 describe('pr-risk workflow', () => {
-  const [score, decision] = workflow.slice(workflow.indexOf('\njobs:')).split('\n  pr-risk:\n');
-  test('never checks out code', () => assert.doesNotMatch(workflow, /uses: actions\/checkout/));
+  const [score, decision] = workflow.slice(workflow.indexOf('\njobs:')).split('\n  pr-risk:\n')
+    .map((job) => job.replace(/^\s*#.*$/gm, '').replace(/\s+/g, ' '));
+  test('lists the same docs as the scoring config', () => {
+    assert.deepEqual([...config.matchAll(/"([^"]+)": low$/gm)].map((match) => match[1]), mayMerge);
+  });
+  test('never checks out code', () => assert.doesNotMatch(score + decision, /actions\/checkout/));
   test('only the job without third-party code can write contents', () => {
     assert.match(score, /contents: read/);
-    assert.doesNotMatch(score, /contents: write|^\s+merge-token:/m);
+    assert.doesNotMatch(score, /contents: write|merge-token:/);
     assert.match(decision, /contents: write/);
     assert.doesNotMatch(decision, /uses:/);
   });
-  test('both jobs run only for the owner\'s own branches, and the decision is never skipped for them', () => {
-    for (const job of [score, decision]) {
-      assert.match(job, /head\.repo\.full_name == github\.repository\n\s+&& github\.event\.pull_request\.user\.login == github\.repository_owner/);
-    }
-    assert.match(decision, /if: >-\n\s+always\(\)\n/);
-    assert.doesNotMatch(workflow, /!github\.event\.pull_request\.draft/);
+  test("both jobs run only for the owner's own branches, and the decision is never skipped for them", () => {
+    const owners = 'github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner runs-on';
+    assert.ok(score.includes(`if: >- ${owners}`));
+    assert.ok(decision.includes(`if: >- always() && ${owners}`));
   });
 });

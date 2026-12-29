@@ -6,6 +6,10 @@
 #
 # Two jobs, so no third-party code ever holds a token that can merge: `score` runs the action, and
 # `pr-risk` (the required check) decides. Tested in scripts/ci/test/pr-risk.test.js.
+#
+# If this check breaks, its fix can't pass it: the project owner merges the fix with the ruleset's
+# bypass. When updating the action, compare its requirements.txt with the PyYAML pin below, and its
+# default-config.yml with our config.
 name: PR Risk Index
 
 on:
@@ -31,8 +35,8 @@ concurrency:
 jobs:
   score:
     # The action doesn't check who wrote a PR, and this repo is public. Forks, bots and other
-    # people's PRs are never scored, so they can never merge themselves. Drafts are scored: a skipped
-    # check counts as passed, which would let a push made while in draft go unscored.
+    # people's PRs are never scored, so they can never merge themselves. Drafts are scored too:
+    # pr-risk fails if scoring is skipped.
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository
       && github.event.pull_request.user.login == github.repository_owner
@@ -57,6 +61,7 @@ jobs:
 
       # No merge-token: the action only scores and labels. No comment either, as it would reuse
       # anyone's comment that carries its marker; the score is in the label and the run's summary.
+      # The summary can say auto-merge is on: only the pr-risk job's notice is right.
       - id: risk
         uses: argodevops/argo-pr-risk-index@988788d8d917ebd0a256245714d5492a14b7bd16 # v2.0.0
         with:
@@ -83,8 +88,16 @@ jobs:
           REPO: ${{ github.repository }}
           NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          SCORED: ${{ needs.score.result }}
-          RESULT: ${{ needs.score.outputs.result }}
+          SCORE_OUTCOME: ${{ needs.score.result }}
+          SCORE_JSON: ${{ needs.score.outputs.result }}
+          # The same files as "low" in pr-risk-instructions.yml: change both together.
+          MAY_MERGE: >-
+            docs/README.md
+            docs/cost-model.md
+            docs/design-audit.md
+            docs/forwarder-gap-analysis.md
+            docs/sources.md
+            docs/youtube-references.md
         run: |
           set -euo pipefail
 
@@ -92,41 +105,57 @@ jobs:
           is() { jq -e "$1" <<< "$pr" > /dev/null; }
           switch() { gh api graphql -f id="$(jq -r .node_id <<< "$pr")" "$@" > /dev/null; }
 
-          low_risk_docs() {
-            [ "$SCORED" = success ] || return 1
-            jq -e '.tier == "low" and .auto_merge_eligible == true' <<< "$RESULT" > /dev/null || return 1
-            is '.draft == false and .base.ref == "main"' || return 1
-            jq -e --arg sha "$HEAD_SHA" '.head.sha == $sha' <<< "$pr" > /dev/null || return 1
-            # Doesn't rely on the score: every changed file, and its old name, is Markdown in docs/.
-            local files
+          # Sets `reason` before each check, so the first to fail explains itself. Each needs its own
+          # `|| return 1`: bash ignores `set -e` inside a function called from an `if`.
+          may_merge_itself() {
+            local files rules
+            reason="it couldn't be scored"
+            [ "$SCORE_OUTCOME" = success ] || return 1
+            reason="it isn't scored as low risk (see the score job's summary)"
+            jq -e '.tier == "low" and .auto_merge_eligible == true' <<< "$SCORE_JSON" > /dev/null || return 1
+            reason="it's a draft"
+            is '.draft == false' || return 1
+            reason="its target branch or latest commit changed since it was scored"
+            is '.base.ref == "main" and .head.sha == env.HEAD_SHA' || return 1
+
+            # Doesn't rely on the score: checks every changed file, and its old name if renamed.
+            reason="its changed files couldn't be read"
             files=$(gh api --paginate --slurp "repos/$REPO/pulls/$NUMBER/files?per_page=100") || return 1
+            reason="it changes a file that isn't on the list of docs that may merge themselves"
             jq -e --argjson count "$(jq .changed_files <<< "$pr")" '
               add | length > 0 and length == $count
-              and all(.[]; [.filename, .previous_filename // .filename]
-                | all(test("^docs/([a-z0-9-]+/)*[A-Za-z0-9-]+\\.md$")))' <<< "$files" > /dev/null
-          }
+              and all(.[] | .filename, .previous_filename // .filename;
+                IN(env.MAY_MERGE | splits("\\s+")))' <<< "$files" > /dev/null || return 1
 
-          # Without this rule, auto-merge wouldn't wait for this check after a later push.
-          check_is_required() {
-            local rules
+            # Without this rule, auto-merge wouldn't wait for this check after a later push.
+            reason="main's rules couldn't be read"
             rules=$(gh api "repos/$REPO/rules/branches/main") || return 1
+            reason="pr-risk isn't a required check on main"
             jq -e 'any(.[]; .type == "required_status_checks" and
-              any(.parameters.required_status_checks[]; .context == "pr-risk"))' <<< "$rules" > /dev/null
+              any(.parameters.required_status_checks[]; .context == "pr-risk"))' <<< "$rules" > /dev/null || return 1
           }
 
           read_pr
-          if low_risk_docs && check_is_required; then
-            if is '.auto_merge == null'; then
+          if may_merge_itself; then
+            if ! is '.auto_merge == null'; then
+              echo "::notice::Auto-merge is on: this PR merges itself once every check passes."
+            else
               # shellcheck disable=SC2016 # GraphQL variables, not the shell's
-              switch -f sha="$HEAD_SHA" -f query='mutation($id: ID!, $sha: GitObjectID!) {
-                enablePullRequestAutoMerge(input: {pullRequestId: $id, expectedHeadOid: $sha, mergeMethod: MERGE}) { clientMutationId } }' \
-                || echo "::notice::Couldn't switch on auto-merge, so merge this by hand."
+              if switch -f sha="$HEAD_SHA" -f query='mutation($id: ID!, $sha: GitObjectID!) {
+                enablePullRequestAutoMerge(input: {pullRequestId: $id, expectedHeadOid: $sha, mergeMethod: MERGE}) { clientMutationId } }'
+              then echo "::notice::Auto-merge switched on: this PR merges itself once every check passes."
+              else echo "::notice::This PR is low risk, but auto-merge couldn't be switched on. Merge it by hand."
+              fi
             fi
-          elif ! is '.auto_merge == null'; then
-            # shellcheck disable=SC2016
-            switch -f query='mutation($id: ID!) {
-              disablePullRequestAutoMerge(input: {pullRequestId: $id}) { clientMutationId } }' || true
-            read_pr
-            is '.auto_merge == null' || { echo "::error::Auto-merge is on for a PR that isn't low risk, and couldn't be switched off."; exit 1; }
+          else
+            echo "::notice::This PR waits for the project owner: $reason."
+            if ! is '.auto_merge == null'; then
+              # shellcheck disable=SC2016
+              switch -f query='mutation($id: ID!) {
+                disablePullRequestAutoMerge(input: {pullRequestId: $id}) { clientMutationId } }' || true # the re-read decides
+              read_pr
+              is '.auto_merge == null' || { echo "::error::Auto-merge couldn't be switched off, and must be: $reason."; exit 1; }
+              echo "::notice::Auto-merge switched off."
+            fi
           fi
-          [ "$SCORED" = success ] || { echo "::error::The PR wasn't scored."; exit 1; }
+          [ "$SCORE_OUTCOME" = success ] || { echo "::error::The PR couldn't be scored, so this check fails."; exit 1; }

@@ -1,30 +1,21 @@
 # What the PR Risk Index may merge by itself (decision log #45). Read from main, so a PR can't
-# loosen its own rules, and a change to this file scores as critical.
+# loosen its own rules, and a change to this file is always high risk.
 #
 # An allowlist: only the docs marked "low" under min_tier can merge themselves. They're background
 # reading. A doc that tells people or agents what to build or run stays off the list, and so does
-# every new file until it's added here.
+# every new file until it's added here and to MAY_MERGE in workflows/pr-risk.yml.
 version: 1
 mode: enforce
 
 signals:
-  size: # with one file, up to about 90 changed lines is low
+  # Low is about 90 changed lines in one file, and fewer across several. It counts the author's
+  # other low-risk PRs merged in the last 24 hours too.
+  size:
     low_lines: 20
-    high_lines: 200
+    high_lines: 150
     deletion_weight: 1 # removing a doc's content matters as much as adding to it
+    recent_window_hours: 24
   critical_files:
-    default: 40
-    paths: # first match wins
-      ".github/**": 90
-      "contracts/**": 90
-      "services/**": 80
-      "infra/**": 80
-      "AGENTS.md": 80
-      "CLAUDE.md": 80
-      ".claude/**": 70
-      "docs/adr/**": 40
-      "docs/**": 5
-      "README.md": 5
     min_tier: # first match wins
       "docs/README.md": low
       "docs/cost-model.md": low
@@ -42,11 +33,8 @@ signals:
       "**": medium
 
 # There's one maintainer, who can't approve their own PRs, so no tier asks for approvals: above
-# low, the check passes and the project owner merges by hand.
+# low, the check passes and the project owner merges by hand. Medium and high differ only in label.
 tiers:
-  - { name: low, max: 15, approvals: 0, auto_merge: true, label: "risk:low" }
-  - { name: medium, max: 60, approvals: 0, auto_merge: false, label: "risk:medium" }
-  - { name: high, max: 100, approvals: 0, auto_merge: false, label: "risk:high" }
-
-auto_merge:
-  method: merge
+  - { name: low, max: 15, approvals: 0, auto_merge: true }
+  - { name: medium, max: 60, approvals: 0, auto_merge: false }
+  - { name: high, max: 100, approvals: 0, auto_merge: false }
