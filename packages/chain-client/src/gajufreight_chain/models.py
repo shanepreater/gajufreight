@@ -86,7 +86,7 @@ class TransactionInfo(NodeModel):
 
 
 class MinedTransaction(NodeModel):
-    """A transaction as a microblock lists it."""
+    """A transaction as the node lists it; ``block_height`` is -1 until it is mined."""
 
     hash: str
     block_hash: str

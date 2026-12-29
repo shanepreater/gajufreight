@@ -185,3 +185,25 @@ def test_a_malformed_decoded_event_is_a_tx_builder_error() -> None:
 
     with pytest.raises(TxBuilderError, match="unexpected response shape"):
         answering(handler).decode_events("platform", [])
+
+
+@pytest.mark.parametrize(
+    "verdict",
+    [{"valid": True, "tx_hash": "th_1"}, {"valid": False, "reason": "TX_CHANGED"}],
+)
+def test_checks_a_signed_answer(verdict: dict[str, object]) -> None:
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        assert request.url.path == "/signed/check"
+        assert json.loads(request.content) == {
+            "unsigned": "tx_u",
+            "signed": "tx_s",
+            "signer": "ak_1",
+            "network_id": "groot.testnet",
+        }
+        return httpx2.Response(200, json=verdict)
+
+    with answering(handler) as client:
+        check = client.check_signed(
+            unsigned="tx_u", signed="tx_s", signer="ak_1", network_id="groot.testnet"
+        )
+    assert check.model_dump(exclude_none=True) == verdict
