@@ -4,7 +4,8 @@
 // page scroll, internal links and anchors resolve, controls and images are labelled,
 // touch targets are at least 44 px, rendered text meets WCAG AA contrast (help pop-ups
 // included), every app header has a Feedback button and an app footer beside it, and
-// every help button opens a real pop-up.
+// every help button opens a real pop-up. It then checks that text a third longer still fits
+// on the page, as other languages need (ADR 0024).
 // Local only (no CI minutes). Screenshots go to ./screenshots (git-ignored).
 import { existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -87,6 +88,30 @@ function auditPage({ minTarget, popovers, product }) {
   return { problems, links, ids: [...document.querySelectorAll('[id]')].map((e) => e.id) };
 }
 
+// Runs inside the page: makes every text about a third longer (short labels more, as translations
+// do), then returns any that runs off the page or is cut off.
+function auditLongText() {
+  const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (texts.nextNode()) {
+    const node = texts.currentNode, text = node.data.trim();
+    if (!/[a-z]{2}/i.test(text) || node.parentElement.closest('style, script, svg, code, .mono')) continue;
+    const words = text.split(/\s+/), extra = Math.ceil(text.length * (text.length < 20 ? 0.6 : 0.35));
+    let more = '';
+    for (let i = 0; more.length < extra; i++) more += ` ${words[i % words.length]}`;
+    node.data = node.data.trimEnd() + more.slice(0, extra + 1) + node.data.match(/\s*$/)[0];
+  }
+  const problems = document.documentElement.scrollWidth > window.innerWidth + 1 ? ['the page scrolls sideways'] : [];
+  for (const el of document.querySelectorAll('body *')) {
+    if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) || el.closest('[popover], .visually-hidden, .sr-only')) continue;
+    const box = el.getBoundingClientRect();
+    const heads = el.closest('thead'); // phones hide table headings, except from screen readers
+    if (box.width <= 1 || box.height <= 1 || (heads && getComputedStyle(heads).clipPath !== 'none')) continue;
+    const cut = getComputedStyle(el).overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1;
+    if (box.right > window.innerWidth + 1 || box.left < -1 || cut) problems.push(`"${el.textContent.trim().slice(0, 40)}" doesn't fit`);
+  }
+  return problems.map((p) => `with longer text: ${p}`);
+}
+
 // Runs inside the page: forces a theme the way a host page does (data-theme on <html>,
 // against the opposite system setting) and checks every visible logo matches it.
 function auditForcedTheme(theme) {
@@ -108,38 +133,42 @@ async function main() {
   const idsByPage = new Map();
   const linksByPage = new Map();
 
-  for (const colorScheme of SCHEMES) {
-    for (const width of WIDTHS) {
-      const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme });
-      for (const file of [...pages, chartPage]) {
-        const chart = file === chartPage;
-        const url = pathToFileURL(chart ? chartPage : join(pagesDir, file)).href;
-        const name = chart ? 'colour-chart.html' : file;
-        const suffix = colorScheme === 'light' ? '' : `-${colorScheme}`;
-        // A page may hold several states, each shown by its #anchor (wireframes.css): check them all.
-        let states = [''];
-        for (let i = 0; i < states.length; i++) {
-          const state = states[i];
-          await page.goto('about:blank'); // so a changed #anchor alone still reloads the page
-          await page.goto(state ? `${url}#${state}` : url);
+  // Each theme and width has its own page, so they run at the same time.
+  await Promise.all(SCHEMES.flatMap((colorScheme) => WIDTHS.map(async (width) => {
+    const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme });
+    for (const file of [...pages, chartPage]) {
+      const chart = file === chartPage;
+      const url = pathToFileURL(chart ? chartPage : join(pagesDir, file)).href;
+      const name = chart ? 'colour-chart.html' : file;
+      const suffix = colorScheme === 'light' ? '' : `-${colorScheme}`;
+      // A page may hold several states, each shown by its #anchor (wireframes.css): check them all.
+      let states = [''];
+      for (let i = 0; i < states.length; i++) {
+        const state = states[i];
+        await page.goto('about:blank'); // so a changed #anchor alone still reloads the page
+        await page.goto(state ? `${url}#${state}` : url);
+        await page.evaluate(() => document.fonts.ready);
+        const { problems, links, ids } = await page.evaluate(auditPage, { minTarget: MIN_TARGET, product: !chart });
+        const where = `${name}${state && `#${state}`} @${width}px ${colorScheme}`;
+        problems.forEach((p) => failures.push(`${where}: ${p}`));
+        if (chart) continue; // its links point at brand docs, not wireframes
+        if (!state) {
+          idsByPage.set(file, new Set(ids));
+          linksByPage.set(file, links);
+          states = states.concat(await page.evaluate(() => [...document.querySelectorAll('.state[id]:not(.default), .action[id]:not(.default)')].map((e) => e.id)));
+        }
+        await page.screenshot({ path: join(shotsDir, `${file.replace('.html', '')}${state && `-${state}`}-${width}${suffix}.png`), fullPage: true });
+        const pops = await page.evaluate(auditPage, { minTarget: MIN_TARGET, popovers: true });
+        pops.problems.forEach((p) => failures.push(`${where} (pop-up): ${p}`));
+        if (colorScheme === 'light') {
+          await page.reload(); // the pop-ups are still open
           await page.evaluate(() => document.fonts.ready);
-          const { problems, links, ids } = await page.evaluate(auditPage, { minTarget: MIN_TARGET, product: !chart });
-          const where = `${name}${state && `#${state}`} @${width}px ${colorScheme}`;
-          problems.forEach((p) => failures.push(`${where}: ${p}`));
-          if (chart) continue; // its links point at brand docs, not wireframes
-          if (!state) {
-            idsByPage.set(file, new Set(ids));
-            linksByPage.set(file, links);
-            states = states.concat(await page.evaluate(() => [...document.querySelectorAll('.state[id]:not(.default), .action[id]:not(.default)')].map((e) => e.id)));
-          }
-          await page.screenshot({ path: join(shotsDir, `${file.replace('.html', '')}${state && `-${state}`}-${width}${suffix}.png`), fullPage: true });
-          const pops = await page.evaluate(auditPage, { minTarget: MIN_TARGET, popovers: true });
-          pops.problems.forEach((p) => failures.push(`${where} (pop-up): ${p}`));
+          (await page.evaluate(auditLongText)).forEach((p) => failures.push(`${where}: ${p}`));
         }
       }
-      await page.close();
     }
-  }
+    await page.close();
+  })));
   // A host can force either theme against the system setting; logos must follow it.
   for (const [colorScheme, theme] of [['light', 'dark'], ['dark', 'light']]) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, colorScheme });

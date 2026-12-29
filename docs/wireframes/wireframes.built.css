@@ -1849,6 +1849,10 @@
     .table-rows td:has(> div:empty) {
       display: none;
     }
+    .badge {
+      max-width: 100%;
+      white-space: normal;
+    }
     .table-rows td::before {
       content: attr(data-label);
       color: var(--gf-muted);
