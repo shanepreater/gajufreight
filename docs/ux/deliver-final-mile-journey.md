@@ -38,4 +38,4 @@ When I reach a delivery address, I want to prove I delivered quickly, so I'm pai
 - **Wrong code:** "2 tries left". After 5 tries, entry locks, and the driver delivers without a code.
 - **Not an attestor on this shipment** (joined after booking): blocked before scanning, with who can sign instead.
 - **Package not on board:** recorded as missing, and the delivery still goes ahead. The final payment is held for 24 h.
-- **No signal:** the signature queues and sends later. The scan times are in the evidence.
+- **No signal:** the delivery is saved on the phone, and the app asks for the signature once there's signal. The scan times are in the evidence.
