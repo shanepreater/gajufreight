@@ -351,8 +351,9 @@ def solution_slide(deck: Deck) -> None:
         ),
         Point(
             "3. Move",
-            "Named port agents and carriers scan the goods in at each stage. "
-            "Each scan pays for that stage.",
+            "Agreed port agents and carriers confirm each stage, by scanning "
+            "the goods in or recording an event such as customs clearance. "
+            "Each stage confirmed is paid.",
         ),
         Point(
             "4. Settle",
@@ -463,11 +464,11 @@ def comparison_slide(deck: Deck) -> None:
         (
             "Agreeing a price",
             "Emails, PDFs and phone calls",
-            "Quotes and counters recorded; accepted terms can't change",
+            "Quotes recorded; accepted terms can't change",
         ),
         (
             "Payment security",
-            "Prepay and hope, or extend credit and chase",
+            "Prepay and hope, or bill and chase",
             "Funds locked in escrow before anything moves",
         ),
         (
@@ -478,17 +479,17 @@ def comparison_slide(deck: Deck) -> None:
         (
             "Proof of delivery",
             "Paper signatures and emailed photos",
-            "Scan, photos and a delivery code, sealed with a fingerprint",
+            "Scan, photos and a delivery code, tamper-evident",
         ),
         (
             "Disputes",
             "Withheld payments, email chains, lawyers",
-            "Verified arbiters, paid whichever way they rule; fallback agreed",
+            "Verified arbiters, paid whichever way they rule",
         ),
         (
             "Extra charges (storage, waiting, duties)",
             "Separate invoices, chased for weeks",
-            "Proposed with evidence, paid straight through on acceptance",
+            "Proposed with evidence, paid on acceptance",
         ),
         (
             "Who you're dealing with",
