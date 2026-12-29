@@ -215,7 +215,7 @@
   .btn.danger { border: 2px solid var(--gf-danger); color: var(--gf-danger); }
   .btn.quiet { border-color: transparent; background: none; color: var(--gf-accent-text); text-decoration: underline; text-underline-offset: 2px; }
   .btn.block { display: flex; width: 100%; }
-  .btn:disabled, .btn[aria-disabled='true'] { border-style: dashed; color: var(--gf-muted); border-color: var(--gf-line-strong); cursor: not-allowed; }
+  .btn:disabled, .btn[aria-disabled='true'] { border-style: dashed; background: var(--gf-well); color: var(--gf-muted); border-color: var(--gf-line-strong); cursor: not-allowed; }
 
   /* Radio/checkbox rows: the whole label is the 44 px target. */
   .choice { display: flex; align-items: center; gap: 0.5rem; min-height: var(--spacing-target); font-weight: 400; margin-top: 0; }
@@ -400,6 +400,12 @@
   .sums dt { display: flex; gap: 0.35rem; align-items: center; color: var(--gf-muted); font-size: var(--text-sm); font-weight: 600; }
   .sums dd { margin: 0; font-size: var(--text-2xl); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .sums .op { color: var(--gf-muted); font-size: var(--text-xl); line-height: 1.6; }
+  /* In a narrow card the sum reads down, like a bill. */
+  .sums.list { display: grid; gap: 0.5rem; }
+  .sums.list > div { grid-template-columns: 1fr auto; align-items: baseline; }
+  .sums.list dd { font-size: var(--text-lg); }
+  .sums.list .op { display: none; }
+  .sums.list .total { border-top: 2px solid var(--gf-ink); padding-top: 0.5rem; }
   .payments { display: flex; gap: 0.25rem; list-style: none; margin: 1.25rem 0 0; padding: 0; }
   .payments li { flex: 1 1 0; min-width: 0; font-size: var(--text-sm); }
   .payments li::before { content: ''; display: block; height: 0.75rem; margin-bottom: 0.6rem; border: 1px solid var(--gf-accent); border-radius: var(--radius-sm); background: var(--gf-accent-surface); }
@@ -410,7 +416,7 @@
   .payments .amount { font-weight: 700; }
 
   /* One big amount: what this person pays, stakes or receives. */
-  .figure { margin: 0; font-size: var(--text-2xl); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .figure { margin: 0; font-size: var(--text-2xl); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
   /* A work queue: most urgent first, one action per row. */
   .queue { list-style: none; margin: 0; padding: 0; }

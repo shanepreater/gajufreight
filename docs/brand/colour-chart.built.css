@@ -718,6 +718,7 @@
   }
   .btn:disabled, .btn[aria-disabled='true'] {
     border-style: dashed;
+    background: var(--gf-well);
     color: var(--gf-muted);
     border-color: var(--gf-line-strong);
     cursor: not-allowed;
@@ -1442,6 +1443,24 @@
     font-size: var(--text-xl);
     line-height: 1.6;
   }
+  .sums.list {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .sums.list > div {
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+  }
+  .sums.list dd {
+    font-size: var(--text-lg);
+  }
+  .sums.list .op {
+    display: none;
+  }
+  .sums.list .total {
+    border-top: 2px solid var(--gf-ink);
+    padding-top: 0.5rem;
+  }
   .payments {
     display: flex;
     gap: 0.25rem;
@@ -1488,6 +1507,7 @@
     font-weight: 700;
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
   .queue {
     list-style: none;

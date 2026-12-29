@@ -156,7 +156,7 @@ The components are defined in `brand.css` (`@layer components`), and the dashboa
 | `.page-head`, `.crumb`, `.facts` | Page title with its status and actions; the way back; label and value pairs |
 | `.alert` + `info` / `warn` / `error` / `success` | What happened, then one next step. Always an icon and a bold first line |
 | `.route` | The stops, with the current one in orange. Stops passed are ticked, and stops ahead are dashed |
-| `.sums` + `.payments` | The money: *paid + held = price*, over a bar with one part per payment. Paid is solid, releasing is striped, held is outlined, and each is labelled |
+| `.sums` + `.payments` | The money: *paid + held = price*, over a bar with one part per payment. Paid is solid, releasing is striped, held is outlined, and each is labelled. Add `.list` in a narrow card, so the sum reads down like a bill |
 | `.figure` | The one key amount: what this person pays, stakes or receives |
 | `.queue` | *Needs your action*: most urgent first, one action per row |
 | `.sign-modal` + `.stages` | Signing: what you're agreeing to, beside the wallet request and its three stages |
