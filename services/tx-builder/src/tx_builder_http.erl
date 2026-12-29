@@ -1,6 +1,7 @@
 %%% @doc The tx-builder's HTTP API, an inets httpd callback module. JSON in and out:
 %%%   GET  /health          service and contracts loaded
 %%%   POST /calls           unsigned contract call + fee estimate
+%%%   POST /calls/decode    function and named arguments of a transaction's call data
 %%%   POST /creates         unsigned contract create + fee estimate
 %%%   POST /signed/check   whether a wallet signed exactly what we built
 %%%   POST /hash            FATE blake2b hash of Sophia values
@@ -28,6 +29,8 @@ route("GET", "/health", _) ->
     {200, #{status => <<"ok">>, contracts => tx_builder_contracts:names()}};
 route("POST", "/calls", Body) ->
     reply(with_body(Body, fun(B) -> required(B, [contract, contract_name, function, args, caller], fun tx_builder_calls:call/1) end));
+route("POST", "/calls/decode", Body) ->
+    reply(with_body(Body, fun decode_call/1));
 route("POST", "/creates", Body) ->
     reply(with_body(Body, fun(B) -> required(B, [contract_name, args, caller], fun tx_builder_calls:create/1) end));
 route("POST", "/signed/check", Body) ->
@@ -73,6 +76,13 @@ hash(Body) ->
         {ok, [Parts]} ?= fields(Body, [{parts, <<"parts">>, list}]),
         {ok, Ps} ?= all(fun part/1, Parts),
         tx_builder_fate:hash(Ps)
+    end.
+
+decode_call(Body) ->
+    maybe
+        {ok, [Name, CallData]} ?= fields(Body, [{contract_name, <<"contract_name">>, binary},
+                                               {call_data, <<"call_data">>, binary}]),
+        tx_builder_fate:decode_call(Name, CallData)
     end.
 
 decode_events(Body) ->

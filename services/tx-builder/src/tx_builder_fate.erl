@@ -1,4 +1,4 @@
-%%% @doc FATE hashes and event decoding, so services never re-implement FATE encoding.
+%%% @doc FATE hashes, and event and call decoding, so services never re-implement FATE encoding.
 %%%
 %%% A hash is blake2b-256 of a value's FATE serialisation, exactly what a contract's
 %%% Crypto.blake2b computes (spike E8). Each value is a Sophia literal whose type is an
@@ -6,7 +6,7 @@
 %%% hash blake2b((manifest, consignee)) is formed.
 -module(tx_builder_fate).
 
--export([hash/1, decode_events/2, topic/1]).
+-export([hash/1, decode_events/2, decode_call/2, topic/1]).
 
 %% Parts: [#{contract_name, function, argument, value}].
 hash(Parts) ->
@@ -63,6 +63,65 @@ word(_, Word) -> Word.
 
 payload(Data) ->
     case gmser_api_encoder:safe_decode(contract_bytearray, Data) of
-        {ok, Bytes} -> Bytes;
+        {ok, Bytes} -> text(Bytes);
         _ -> Data
+    end.
+
+%% A call's function and arguments by name, from the call data of its transaction. Events
+%% can't carry records or lists, so a quote's terms are only readable here (ADR 0013).
+decode_call(Name, CallData) ->
+    maybe
+        {ok, #{aaci := AACI = {aaci, _, Specs, _}}} ?= tx_builder_contracts:get(Name),
+        {ok, FunId, Args} ?= call_parts(CallData),
+        [Fun] ?= [F || F <- maps:keys(Specs), gmb_fate_code:symbol_identifier(list_to_binary(F)) =:= FunId],
+        {ok, {ArgDefs, _Returns}} = hz_aaci:get_function_signature(AACI, Fun),
+        true ?= length(ArgDefs) =:= length(Args),
+        Named = [{list_to_binary(Arg), json_value(Type, Value)}
+                 || {{Arg, Type}, Value} <- lists:zip(ArgDefs, Args)],
+        {ok, #{function => list_to_binary(Fun), args => maps:from_list(Named)}}
+    else
+        Error = {error, {unknown_contract, _}} -> Error;
+        [] -> {error, unknown_function};
+        _ -> {error, bad_call_data}
+    end.
+
+%% Call data comes from the chain, where anyone can write anything, and the decoder raises.
+call_parts(CallData) ->
+    maybe
+        {ok, Bytes} ?= gmser_api_encoder:safe_decode(contract_bytearray, CallData),
+        try gmb_fate_encoding:deserialize(Bytes) of
+            {tuple, {FunId, {tuple, Args}}} -> {ok, FunId, tuple_to_list(Args)};
+            _ -> error
+        catch
+            error:_ -> error
+        end
+    end.
+
+%% A FATE value as JSON, by its Sophia type: records as objects, None as null, Some(x) as x.
+json_value({_, _, Type}, Value) -> json_value(Type, Value);
+json_value({record, Members}, {tuple, Values}) ->
+    maps:from_list([{list_to_binary(Name), json_value(Type, Value)}
+                    || {{Name, Type}, Value} <- lists:zip(Members, tuple_to_list(Values))]);
+json_value({tuple, Types}, {tuple, Values}) ->
+    [json_value(Type, Value) || {Type, Value} <- lists:zip(Types, tuple_to_list(Values))];
+json_value({list, [Type]}, Values) -> [json_value(Type, Value) || Value <- Values];
+json_value({variant, Variants}, {variant, _, Tag, Values}) ->
+    case {lists:nth(Tag + 1, Variants), tuple_to_list(Values)} of
+        {{"None", []}, []} -> null;
+        {{"Some", [Type]}, [Value]} -> json_value(Type, Value);
+        {{Name, []}, []} -> list_to_binary(Name);
+        {{Name, Types}, Fields} ->
+            #{list_to_binary(Name) => [json_value(T, V) || {T, V} <- lists:zip(Types, Fields)]}
+    end;
+json_value(address, {address, Key}) -> gmser_api_encoder:encode(account_pubkey, Key);
+json_value(contract, {contract, Key}) -> gmser_api_encoder:encode(contract_pubkey, Key);
+json_value({bytes, _}, {bytes, Bytes}) -> <<"#", (binary:encode_hex(Bytes, lowercase))/binary>>;
+json_value(string, Value) -> text(Value);
+json_value(_, Value) when is_integer(Value); is_boolean(Value); is_binary(Value) -> Value.
+
+%% Anyone can log or send a string that isn't text, which JSON can't carry: shown as hex.
+text(Value) ->
+    case unicode:characters_to_binary(Value) of
+        Value -> Value;
+        _ -> <<"#", (binary:encode_hex(Value, lowercase))/binary>>
     end.

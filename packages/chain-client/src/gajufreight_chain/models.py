@@ -49,6 +49,14 @@ class Generation(NodeModel):
     micro_blocks: list[str]
 
 
+class MicroBlock(NodeModel):
+    """A microblock's header: ``time`` is when it was mined, in Unix milliseconds."""
+
+    hash: str
+    height: int
+    time: int
+
+
 class Account(NodeModel):
     """An account's balance (puck) and the nonce of its last mined transaction."""
 

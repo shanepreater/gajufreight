@@ -21,6 +21,9 @@ tx_builder_test_() ->
       fun hash_reproduces_the_chain/0,
       fun several_parts_hash_as_a_tuple/0,
       fun events_decode_by_topic/0,
+      fun calls_decode_to_named_arguments/0,
+      fun undecodable_calls_are_errors/0,
+      fun strings_that_are_not_text_are_shown_as_hex/0,
       fun a_signature_on_our_transaction_is_accepted/0,
       fun altered_or_wrongly_signed_answers_are_refused/0,
       fun malformed_answers_are_refused_not_crashes/0,
@@ -88,6 +91,38 @@ events_decode_by_topic() ->
     ?assertEqual(<<"#", (binary:copy(<<"0">>, 62))/binary, "ff">>, Evidence),
     ?assertMatch(#{event := null}, Unknown).
 
+%% Encoded by Hakuzaru from Sophia literals, and read back.
+calls_decode_to_named_arguments() ->
+    Hash = "#" ++ lists:duplicate(64, $a),
+    Decoded = fun(Name, Fun, Args) -> tx_builder_fate:decode_call(Name, call_data(Name, Fun, Args)) end,
+    ?assertEqual({ok, #{function => <<"fingerprint">>,
+                        args => #{<<"t">> => #{<<"price">> => 100, <<"location">> => <<"NLRTM">>}}}},
+                 Decoded(<<"probe-escrow">>, "fingerprint", ["{price = 100, location = \"NLRTM\"}"])),
+    Caller = list_to_binary(?CALLER),
+    {ok, #{function := <<"init">>, args := Init}} =
+        Decoded(<<"probe-sized-escrow">>, "init",
+                [?CALLER, ?CALLER, ?CALLER, "[" ++ ?CALLER ++ "]", "[]", "1", "10", "50", Hash,
+                 "[(\"NLRTM\", 60), (\"CNYTN\", 40)]", "1000"]),
+    ?assertEqual(lists:sort([Caller, Caller, Caller, [Caller], [], 1, 10, 50, list_to_binary(Hash),
+                             [[<<"NLRTM">>, 60], [<<"CNYTN">>, 40]], 1000]),
+                 lists:sort(maps:values(Init))).
+
+undecodable_calls_are_errors() ->
+    Bytes = fun(Term) -> gmser_api_encoder:encode(contract_bytearray, gmb_fate_encoding:serialize(Term)) end,
+    Decode = fun(Data) -> tx_builder_fate:decode_call(<<"probe-escrow">>, Data) end,
+    Good = call_data(<<"probe-escrow">>, "fingerprint", ["{price = 1, location = \"X\"}"]),
+    {ok, Raw} = gmser_api_encoder:safe_decode(contract_bytearray, Good),
+    {tuple, {FunId, _}} = gmb_fate_encoding:deserialize(Raw),
+    ?assertEqual({error, unknown_function}, Decode(Bytes({tuple, {<<1, 2, 3, 4>>, {tuple, {}}}}))),
+    [?assertEqual({error, bad_call_data}, Decode(Data))
+     || Data <- [<<"cb_nonsense">>, <<"tx_x">>, Bytes(7), Bytes({tuple, {FunId, {tuple, {}}}}),
+                 gmser_api_encoder:encode(contract_bytearray, <<255, 255>>)]],
+    ?assertMatch({400, _}, http("POST", "/calls/decode", "{\"contract_name\":\"nope\",\"call_data\":\"cb_x\"}")),
+    ?assertMatch({400, _}, http("POST", "/calls/decode", "{}")),
+    Body = json:encode(#{contract_name => <<"probe-escrow">>, call_data => Good}),
+    ?assertMatch({200, #{<<"function">> := <<"fingerprint">>}},
+                 http("POST", "/calls/decode", binary_to_list(iolist_to_binary(Body)))).
+
 %% Answers are signed as a wallet signs them, by Hakuzaru's own hz:sign_tx.
 a_signature_on_our_transaction_is_accepted() ->
     {Signer, Secret} = keypair(1),
@@ -134,6 +169,20 @@ malformed_answers_are_refused_not_crashes() ->
     ?assertMatch({400, _}, check(Tx, Tx, <<"ak_nonsense">>, <<"groot.testnet">>)),
     ?assertMatch({400, #{<<"error">> := <<"{missing,[unsigned,signed,signer,network_id]}">>}},
                  http("POST", "/signed/check", "{}")).
+
+%% One hostile string must not stop everything after it from being read.
+strings_that_are_not_text_are_shown_as_hex() ->
+    Log = [#{<<"address">> => <<"ct_x">>, <<"topics">> => [tx_builder_fate:topic(<<"CheckpointAdded">>), 1, 1, 255],
+             <<"data">> => gmser_api_encoder:encode(contract_bytearray, <<255, 254>>)}],
+    {200, [#{<<"fields">> := Fields}]} =
+        http("POST", "/events/decode",
+             binary_to_list(iolist_to_binary(json:encode(#{contract_name => <<"probe-sized-escrow">>, log => Log})))),
+    ?assertEqual(<<"#fffe">>, lists:last(Fields)),
+    FunId = gmb_fate_code:symbol_identifier(<<"fingerprint">>),
+    Data = gmb_fate_encoding:serialize({tuple, {FunId, {tuple, {{tuple, {1, <<255, 254>>}}}}}}),
+    ?assertEqual({ok, #{function => <<"fingerprint">>,
+                        args => #{<<"t">> => #{<<"price">> => 1, <<"location">> => <<"#fffe">>}}}},
+                 tx_builder_fate:decode_call(<<"probe-escrow">>, gmser_api_encoder:encode(contract_bytearray, Data))).
 
 unknown_names_are_errors() ->
     ?assertEqual({error, {unknown_contract, <<"nope">>}}, tx_builder_contracts:get(<<"nope">>)),
@@ -187,6 +236,13 @@ the_app_restarts_on_the_same_port() ->
     ?assertMatch({ok, _}, application:ensure_all_started(tx_builder)),
     ok = application:stop(tx_builder),
     ok = tx_builder_contracts:load(os:getenv("TX_BUILDER_CONTRACTS")).
+
+call_data(Name, Fun, Args) ->
+    {ok, #{aaci := AACI}} = tx_builder_contracts:get(Name),
+    {ok, {ArgDefs, _}} = hz_aaci:get_function_signature(AACI, Fun),
+    Fates = [element(2, {ok, _} = hz_sophia:parse_literal(Type, Arg)) || {{_, Type}, Arg} <- lists:zip(ArgDefs, Args)],
+    {ok, Data} = gmb_fate_abi:create_calldata(Fun, Fates),
+    gmser_api_encoder:encode(contract_bytearray, Data).
 
 keypair(N) ->
     #{public := Pub, secret := Secret} = ecu_eddsa:sign_seed_keypair(<<N:256>>),
