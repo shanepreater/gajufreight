@@ -4,7 +4,8 @@
 -module(chain_tx).
 
 -export([load_libs/1, connect/1, keypair/1, submit/1, posted/1, retry/3, ask/1, balance/1,
-         mined/1, lookup/1, dry_run/2, tx_hash/1, nonce_ttl/1, reason/1, fate_value/1, account_form/1,
+         mined/1, lookup/1, dry_run/2, tx_hash/1, nonce_ttl/1, nonce_ttl/2,
+         expired/1, answer/1, reason/1, fate_value/1, account_form/1,
          contract_address/1]).
 
 %% The Gajumaru libraries: "zx" for the packages GajuDesk installs, or a build-toolchain.sh build.
@@ -31,7 +32,7 @@ submit(Signed) ->
                {ok, H} -> H;
                {rejected, Why} ->
                    Known = tx_hash(Signed),
-                   case ask(fun() -> hz:tx(Known) end) of
+                   case ask(fun() -> tx(Known) end) of
                        {ok, _} -> Known;
                        _ -> throw({fail, io_lib:format("rejected when posted: ~p", [Why])})
                    end
@@ -64,6 +65,7 @@ ask(Read) ->
               case Read() of
                   {ok, _} = Answer -> {done, Answer};
                   {error, "Account not found"} = Answer -> {done, Answer};
+                  {error, "Transaction not found"} = Answer -> {done, Answer};
                   Failed -> {again, Failed}
               end
           end, 5, 5000).
@@ -76,11 +78,17 @@ balance(Address) ->
         Failed -> throw({fail, io_lib:format("balance of ~s: ~p", [Address, Failed])})
     end.
 
+%% A transaction by its hash. Hakuzaru 0.9.1 passes the node's refusal on as if it had succeeded.
+tx(Hash) -> answer(hz:tx(Hash)).
+
+answer({ok, #{"reason" := Why}}) -> {error, Why};
+answer(Answer) -> Answer.
+
 %% Waits until a transaction is in a microblock: a few seconds when the miner is up, but testnet
 %% has gone 17 minutes without one.
 mined(Hash) ->
     Found = retry(fun() ->
-                      case hz:tx(Hash) of
+                      case tx(Hash) of
                           {ok, #{"block_height" := H}} when H > 0 -> {done, ok};
                           _ -> {again, missing}
                       end
@@ -91,20 +99,14 @@ mined(Hash) ->
 %% A transaction's {Height, CallInfo} by its hash, waiting for it if it's still pending, or
 %% missing if the node doesn't know it. A node that can't be asked is a failure, not a missing.
 lookup(Hash) ->
-    case retry(fun() ->
-                   case hz:tx(Hash) of
-                       {ok, _} -> {done, known};
-                       {error, "Transaction not found"} -> {done, missing};
-                       Failed -> {again, {failed, Failed}}
-                   end
-               end, 5, 5000) of
-        missing -> missing;
-        known ->
+    case ask(fun() -> tx(Hash) end) of
+        {error, "Transaction not found"} -> missing;
+        {ok, _} ->
             mined(Hash),
-            {ok, #{"block_height" := Height}} = ask(fun() -> hz:tx(Hash) end),
+            {ok, #{"block_height" := Height}} = ask(fun() -> tx(Hash) end),
             {ok, #{"call_info" := CI}} = ask(fun() -> hz:tx_info(Hash) end),
             {Height, CI};
-        {failed, Why} -> throw({fail, io_lib:format("couldn't look up ~s: ~p", [Hash, Why])})
+        Failed -> throw({fail, io_lib:format("couldn't look up ~s: ~p", [Hash, Failed])})
     end.
 
 %% What an unsigned call would return now, from an account the node is told can pay for it.
@@ -124,13 +126,20 @@ tx_hash(Signed) ->
     binary_to_list(gmser_api_encoder:encode(tx_hash, Hash)).
 
 %% The next nonce after the last mined one (as the tx-builder does), and a short TTL.
-nonce_ttl(Caller) ->
+nonce_ttl(Caller) -> nonce_ttl(Caller, 100).
+
+nonce_ttl(Caller, Blocks) ->
     Nonce = case ask(fun() -> hz:acc(Caller) end) of
                 {ok, #{"nonce" := N}} -> N + 1;
                 {error, "Account not found"} -> 1
             end,
     {ok, Height} = ask(fun hz:top_height/0),
-    {Nonce, Height + 100}.
+    {Nonce, Height + Blocks}.
+
+%% Whether a transaction with this TTL can no longer be mined.
+expired(TTL) ->
+    {ok, Height} = ask(fun hz:top_height/0),
+    Height > TTL.
 
 reason(RV) ->
     {ok, Bin} = gmser_api_encoder:safe_decode(contract_bytearray, list_to_binary(RV)),

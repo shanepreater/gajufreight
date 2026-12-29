@@ -1,15 +1,16 @@
 %% The steps of a contract deployment, in the ADR 0011 order: Platform, then for each template a
-%% create and the admins' vote. What's done is kept in the manifest, a JSON-ready map, and each
-%% transaction's hash is saved before it is posted, so a re-run sends only what's missing and an
-%% interrupted run picks up the transaction it was waiting for.
+%% create and the admins' vote. What's done is kept in the manifest, a JSON-ready map. Each signed
+%% transaction is saved before it is posted, so a re-run sends only what's missing, and an
+%% interrupted run finds or re-sends the very transaction it was waiting for.
 %%
 %% Everything that touches a chain comes in as functions, so the steps are tested without one
 %% (deployment_tests.erl):
 %%   source(Name)             the SHA-256 of a contract's source
 %%   details(Name, Platform)  what else to record about its build (compiler, bytecode hash)
-%%   build(Op)                {TxHash, Signed} for {create, Name, Platform | none},
+%%   build(Op)                {TxHash, Signed, TTL} for {create, Name, Platform | none},
 %%                            {propose, Name, Platform, Template} or {approve, Id, Platform}
 %%   submit(Signed)           posts it and waits until it's mined
+%%   expired(TTL)             whether a transaction with this TTL can no longer be mined
 %%   find(TxHash)             a mined transaction's result, as #{ok, contract, value, height, reason},
 %%                            or missing
 %%   save(Manifest)           keeps the manifest
@@ -60,12 +61,15 @@ vote(Name, Platform, Chain, Manifest) ->
         transaction(Path, <<"approve_tx">>, {approve, Id, Platform}, WithId, Chain, Manifest),
     keep(Path, Approved#{<<"height">> => Height}, Chain, Manifest).
 
-%% Finds the entry's transaction, or sends it. One the chain doesn't know is sent again only if
-%% its step never finished; a finished step that's missing means the wrong node or a fork that
-%% dropped it, and sending more would build on the wrong thing.
-transaction(Path, Key, Op, Entry, Chain = #{build := Build, submit := Submit, find := Find}, Manifest) ->
+%% Finds the entry's transaction, or sends it. A finished step whose transaction is missing means
+%% the wrong node or a fork that dropped it, and sending more would build on the wrong thing.
+%%
+%% An unfinished one may still be waiting where this node can't see it. So the same signed
+%% transaction is posted again, which can't take effect twice, and a new one is made only once the
+%% old one has expired.
+transaction(Path, Key, Op, Entry, Chain = #{find := Find}, Manifest) ->
     Known = case Entry of
-                #{Key := Hash} -> Find(Hash);
+                #{Key := Recorded} -> Find(Recorded);
                 _ -> missing
             end,
     case Known of
@@ -73,13 +77,35 @@ transaction(Path, Key, Op, Entry, Chain = #{build := Build, submit := Submit, fi
             fail("~ts was finished, but this node doesn't know its transaction ~ts: is it the right node?",
                  [lists:join("/", Path), maps:get(Key, Entry, <<"(none)">>)]);
         missing ->
-            {New, Signed} = Build(Op),
-            Sent = Entry#{Key => New},
+            {New, Sent} = send(Path, Key, Op, Entry, Chain, Manifest),
+            {settled(New, Sent), succeeded(Path, Op, New, Find(New), Chain, Manifest)};
+        Result ->
+            Old = maps:get(Key, Entry),
+            {settled(Old, Entry), succeeded(Path, Op, Old, Result, Chain, Manifest)}
+    end.
+
+%% A mined transaction no longer needs keeping. A vote has two, so only its own is dropped.
+settled(Hash, Entry = #{<<"pending">> := #{<<"tx">> := Hash}}) -> maps:remove(<<"pending">>, Entry);
+settled(_, Entry) -> Entry.
+
+send(Path, Key, Op, Entry, Chain = #{build := Build, submit := Submit}, Manifest) ->
+    case waiting(Key, Entry, Chain) of
+        {true, Signed} ->
+            Submit(Signed),
+            {maps:get(Key, Entry), Entry};
+        false ->
+            {Hash, Signed, TTL} = Build(Op),
+            Sent = Entry#{Key => Hash, <<"pending">> => #{<<"tx">> => Hash, <<"signed">> => Signed, <<"ttl">> => TTL}},
             keep(Path, Sent, Chain, Manifest),
             Submit(Signed),
-            {Sent, succeeded(Path, Op, New, Find(New), Chain, Manifest)};
-        Result ->
-            {Entry, succeeded(Path, Op, maps:get(Key, Entry), Result, Chain, Manifest)}
+            {Hash, Sent}
+    end.
+
+waiting(Key, Entry, #{expired := Expired}) ->
+    case Entry of
+        #{Key := Hash, <<"pending">> := #{<<"tx">> := Hash, <<"signed">> := Signed, <<"ttl">> := TTL}} ->
+            not Expired(TTL) andalso {true, Signed};
+        _ -> false
     end.
 
 %% A step the contract rejected starts afresh on the next run: a vote needs a new proposal, as the
