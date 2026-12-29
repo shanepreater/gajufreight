@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 describe('file names', () => {
-  for (const ok of ['hld.md', 'sim-chain.test.js', '.github', 'ci.yml', 'v2', 'README.md', 'SKILL.md', 'LICENSE', 'pull_request_template.md', '0001-use-groot.md']) {
+  for (const ok of ['hld.md', 'sim-chain.test.js', '.github', 'ci.yml', 'v2', 'README.md', 'SKILL.md', 'LICENSE', 'SECURITY.md', 'pull_request_template.md', '0001-use-groot.md']) {
     test(`accepts ${ok}`, () => assert.ok(isValidSegment(ok)));
   }
   for (const bad of ['dev_approach.md', 'ShipmentEscrow.aes', 'myFile.js', 'a--b.md', '-lead.md', 'trail-.md', 'with space.md', 'Readme.md', 'x.MD']) {
