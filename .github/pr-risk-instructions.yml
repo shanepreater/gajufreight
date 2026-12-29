@@ -1,0 +1,49 @@
+# What the PR Risk Index may merge by itself (decision log #45). Read from main, so a PR can't
+# loosen its own rules, and a change to this file scores as critical.
+#
+# It's an allowlist: only paths marked "low" under min_tier can merge themselves. Everything else,
+# including any path added later, waits for the project owner.
+version: 1
+mode: enforce
+
+signals:
+  critical_files:
+    default: 40
+    paths: # first match wins
+      ".github/**": 90
+      "contracts/**": 90
+      "services/**": 80
+      "infra/**": 80
+      "AGENTS.md": 80
+      "CLAUDE.md": 80
+      ".claude/**": 70
+      "docs/adr/**": 40
+      "docs/**": 5
+      "README.md": 5
+    min_tier: # first match wins, so the exceptions come before the docs they're part of
+      "docs/adr/**": medium # decisions are the project owner's
+      "docs/decision-log.md": medium # its entries are the record of what's approved
+      "docs/threat-model.md": medium
+      "docs/contract-interface.md": medium
+      "docs/brand/**": medium # designs are approved by eye
+      "docs/wireframes/**": medium
+      "docs/**/*.md": low
+      "README.md": low
+      ".github/**": high
+      "contracts/**": high
+      "services/**": high
+      "infra/**": high
+      "AGENTS.md": high
+      "CLAUDE.md": high
+      ".claude/**": high
+      "**": medium
+
+# There's one maintainer, who can't approve their own PRs, so no tier asks for approvals: above
+# low, the check passes and the project owner merges by hand.
+tiers:
+  - { name: low, max: 15, approvals: 0, auto_merge: true, label: "risk:low" }
+  - { name: medium, max: 60, approvals: 0, auto_merge: false, label: "risk:medium" }
+  - { name: high, max: 100, approvals: 0, auto_merge: false, label: "risk:high" }
+
+auto_merge:
+  method: merge

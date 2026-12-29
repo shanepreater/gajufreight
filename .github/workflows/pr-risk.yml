@@ -1,0 +1,38 @@
+# PR Risk Index: scores the owner's PRs from .github/pr-risk-instructions.yml, and merges
+# low-risk docs changes once the other required checks pass (decision log #45).
+#
+# pull_request_target runs this file from main, so a PR can't edit the workflow that judges it.
+# That's safe only because nothing here checks out or runs the PR's code: never add a checkout.
+name: PR Risk Index
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled, edited]
+
+permissions: {}
+
+concurrency:
+  group: pr-risk-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-risk:
+    # The action doesn't check who wrote a PR, and this repo is public. Forks, bots and other
+    # people's PRs are never scored, so they can never merge themselves.
+    if: >-
+      !github.event.pull_request.draft
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # switch on auto-merge
+      pull-requests: write # comment, label and switch on auto-merge
+      issues: write # create the risk labels
+    steps:
+      - uses: argodevops/argo-pr-risk-index@988788d8d917ebd0a256245714d5492a14b7bd16 # v2.0.0
+        with:
+          # A merge made with this token starts no workflows on main. That's fine for the docs it
+          # merges: the quality gate has already passed on the PR.
+          merge-token: ${{ github.token }}
