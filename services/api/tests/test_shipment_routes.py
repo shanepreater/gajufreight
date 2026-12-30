@@ -40,12 +40,13 @@ def test_lists_and_details(client: TestClient, store: ShipmentStore) -> None:
     assert (body["height"], body["read_to"]) == (9, 8)
     [summary] = body["shipments"]
     assert (summary["id"], summary["money"]["held"]) == ("ct_q", str(PRICE - 200))
-    assert not {"timeline", "offers"} & summary.keys()
+    assert not {"timeline", "job", "dispute"} & summary.keys()
     assert summary["code"] == "GF-CT_Q"
 
     shipment = client.get("/shipments/ct_q").json()
     assert shipment.items() >= summary.items()
     assert shipment["timeline"][-1]["event"] == "MilestonePaid"
+    assert shipment["timeline"][-1] == summary["latest"]
 
 
 def test_an_unchanged_chain_is_not_worked_out_again(

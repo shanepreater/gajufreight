@@ -220,6 +220,10 @@ class ShipmentSummary(Documented):
     """Forwarder's account, once agreed."""
     consignment: Consignment
     """Goods and route that forwarders price."""
+    offers: list[Offer]
+    """One for each invited forwarder, answered or not."""
+    agreed: Terms | None = None
+    """Terms the shipper accepted."""
     money: Money | None = None
     """Where the money is, once booked, counting what could still be dropped."""
     settled_money: Money | None = None
@@ -228,6 +232,8 @@ class ShipmentSummary(Documented):
     """Time of the request, in Unix milliseconds."""
     final: bool = True
     """Whether nothing here can still be dropped."""
+    latest: TimelineEntry | None = None
+    """Last thing that happened."""
 
 
 class Shipment(ShipmentSummary):
@@ -237,10 +243,6 @@ class Shipment(ShipmentSummary):
     """Hash of the goods and the consignee, which stay off-chain."""
     dispute: Dispute
     """Arbiters and rules agreed for a dispute."""
-    offers: list[Offer]
-    """One for each invited forwarder, answered or not."""
-    agreed: Terms | None = None
-    """Terms the shipper accepted."""
     timeline: list[TimelineEntry] = Field(default_factory=list)
     """Everything that has happened, oldest first."""
 
@@ -256,6 +258,7 @@ def shipments_from(events: Sequence[ChainEvent], final: int) -> list[Shipment]:
         if shipment is not None:
             entry = _timeline_entry(event, final=index < final)
             shipment.timeline.append(entry)
+            shipment.latest = entry
             shipment.final = shipment.final and entry.final
     for shipment in shipments:
         shipment.settled_money = settled.get(shipment.id)
