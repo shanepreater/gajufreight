@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from gajufreight_api import booking_models
+from gajufreight_api import booking_models, relay_routes
 from gajufreight_api.main import create_app
 from gajufreight_api.settings import DemoSettings, Deployment
 
@@ -80,11 +80,12 @@ def test_every_post_can_be_tried_with_its_example(post: str) -> None:
     # Swagger sends JSON, which every booking step insists on, only if a body is shown.
     body = content(OPERATIONS[post]["requestBody"])
     if "$ref" not in body["schema"]:
-        assert "example" in body
+        assert body["example"] == {}  # a step with nothing to send
         return
     name = body["schema"]["$ref"].rsplit("/", 1)[1]
     [example] = SCHEMAS[name]["examples"]
-    getattr(booking_models, name).model_validate(example)
+    models = {**vars(booking_models), **vars(relay_routes)}
+    models[name].model_validate(example)
 
 
 def test_every_endpoint_lists_the_statuses_it_can_answer() -> None:
@@ -97,8 +98,10 @@ def test_every_endpoint_lists_the_statuses_it_can_answer() -> None:
 
 def test_every_refusal_code_is_explained_somewhere() -> None:
     source = "".join(file.read_text() for file in SOURCE.glob("*.py"))
-    raised = set(re.findall(r'(?:ApiError|_refuse)\([^"()]*"([A-Z_]+)"', source))
-    assert {"NOT_AGREED", "BAD_SCHEDULE", "WRONG_ANSWER"} <= raised
+    raised = set(
+        re.findall(r'(?:ApiError\(|_refuse\([^"()]*|"code": )"([A-Z_]+)"', source)
+    )
+    assert {"NOT_AGREED", "WRONG_ANSWER", "BAD_REQUEST", "CHAIN_UNAVAILABLE"} <= raised
     listed = " ".join(
         response["description"]
         for operation in OPERATIONS.values()

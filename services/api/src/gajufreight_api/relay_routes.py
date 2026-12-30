@@ -9,6 +9,7 @@ from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Path, Request, Response
 from fastapi.concurrency import run_in_threadpool
+from pydantic import ConfigDict
 
 from gajufreight_api.api_docs import INVALID, Documented, refusals
 from gajufreight_api.errors import ApiError
@@ -16,21 +17,15 @@ from gajufreight_api.relay import Relay, SigningRequest, SigningState
 
 MAX_ANSWER = 64 * 1024  # bytes: a signed booking is a few KiB (threat model T4)
 
+# The body is read by hand, to stop at the size limit, so its schema is named here.
 WALLET_ANSWER: dict[str, Any] = {
     "requestBody": {
+        "required": True,
         "content": {
             "application/json": {
-                "schema": {"type": "object"},
-                "example": {
-                    "grids": 1,
-                    "chain": "gajumaru",
-                    "network_id": "groot.testnet",
-                    "type": "tx",
-                    "public_id": "ak_c5v6XFnf7useDs5TRTtpoJjdQPGoDuitMAE9RyPHA75scCoK",
-                    "payload": "tx_… (the signed transaction)",
-                },
+                "schema": {"$ref": "#/components/schemas/GridsMessage"}
             }
-        }
+        },
     }
 }
 Token = Annotated[str, Path(description="The secret at the end of the wallet's link")]
@@ -51,6 +46,38 @@ def get_relay(request: Request) -> Relay:
 
 
 RelayDependency = Annotated[Relay, Depends(get_relay)]
+
+
+class GridsMessage(Documented):
+    """What a wallet is asked to sign, and, with ``payload`` signed, its answer."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "grids": 1,
+                    "chain": "gajumaru",
+                    "network_id": "groot.testnet",
+                    "type": "tx",
+                    "public_id": "ak_c5v6XFnf7useDs5TRTtpoJjdQPGoDuitMAE9RyPHA75scCoK",
+                    "payload": "tx_…",
+                }
+            ]
+        }
+    )
+
+    grids: Literal[1]
+    """Version of the GRIDS protocol."""
+    chain: Literal["gajumaru"]
+    """Always `gajumaru`."""
+    network_id: str
+    """Network it is for. A signature for one network is no use on another."""
+    type: Literal["tx"]
+    """Always `tx`: a transaction."""
+    public_id: str
+    """Account that must sign."""
+    payload: str
+    """Transaction as `tx_…`: unsigned when fetched, signed in the answer."""
 
 
 class Accepted(Documented):
@@ -91,12 +118,10 @@ class SigningStatus(Documented):
     summary="Fetch for a wallet",
     responses=refusals(CLOSED | INVALID | {503: "`CHAIN_UNAVAILABLE`"}),
 )
-def fetch(
-    token: Token, relay: RelayDependency, response: Response
-) -> dict[str, object]:
+def fetch(token: Token, relay: RelayDependency, response: Response) -> GridsMessage:
     """Give a wallet the transaction to sign."""
     response.headers["Cache-Control"] = "no-store"
-    return relay.fetch(token)
+    return GridsMessage.model_validate(relay.fetch(token))
 
 
 @router.post(
