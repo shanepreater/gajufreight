@@ -76,5 +76,8 @@ export const useSigning = (id: string) =>
   useQuery({
     queryKey: ['signing', id],
     queryFn: () => call(signingStatus, `/signing-requests/${encodeURIComponent(id)}`),
-    refetchInterval: ({ state }) => (ENDED.has(state.data?.state ?? '') ? false : 2000),
+    refetchInterval: ({ state: { data, error } }) => {
+      const forgotten = error instanceof ApiError && error.code === 'UNKNOWN_REQUEST';
+      return forgotten || ENDED.has(data?.state ?? '') ? false : 2000;
+    },
   });

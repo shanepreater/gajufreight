@@ -19,6 +19,17 @@ const TODO_LOOK: Record<Todo, { icon: IconName; tone?: Tone }> = {
   deliver: { icon: 'door', tone: 'info' },
 };
 
+/** What the amount beside it means, for the ones that show one. */
+const AMOUNT: Partial<Record<Todo, MessageId>> = {
+  quotesIn: 'todo.quotesIn.amount',
+  book: 'todo.book.amount',
+  confirm: 'todo.confirm.amount',
+};
+
+const lowest = (offers: ShipmentSummary['offers']) =>
+  offers.flatMap(({ terms }) => terms?.price ?? []).reduce<bigint | undefined>(
+    (least, each) => (least === undefined || each < least ? each : least), undefined);
+
 export function MyShipments() {
   const { me } = useCast();
   const { data, error, refetch, dataUpdatedAt } = useShipments();
@@ -86,9 +97,9 @@ function Queue({ shipments, height }: { shipments: ShipmentSummary[]; height: nu
       <ul className="queue card p-0">
         {waiting.map(({ shipment, next }) => {
           const offers = openOffers(shipment, height);
-          const price = shipment.agreed?.price ??
-            offers.flatMap(({ terms }) => terms?.price ?? []).reduce<bigint | null>(
-              (least, each) => (least === null || each < least ? each : least), null);
+          const amount = AMOUNT[next];
+          // Only the shipper compares quotes: a forwarder is never shown a rival's.
+          const price = next === 'quotesIn' ? lowest(offers) : shipment.agreed?.price;
           return (
             <li key={shipment.id}>
               <Tile name={TODO_LOOK[next].icon} tone={TODO_LOOK[next].tone} />
@@ -109,8 +120,8 @@ function Queue({ shipments, height }: { shipments: ShipmentSummary[]; height: nu
                 </p>
               </div>
               <span className="amount">
-                {price !== null && (me.role === 'shipper' || me.role === 'forwarder') && (
-                  <>{gaju(price)} <small className="block"><T id={`todo.${next}.amount` as MessageId} /></small></>
+                {amount && price !== undefined && (
+                  <>{gaju(price)} <small className="block"><T id={amount} /></small></>
                 )}
               </span>
               <Link className="btn" to={`/shipments/${shipment.id}`}><T id="action.view" /></Link>

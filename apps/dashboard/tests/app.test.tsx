@@ -70,6 +70,7 @@ it('sends a request for quotes, from the form to final', async () => {
   expect(await screen.findByRole('heading', { name: 'Send your request for quotes' })).toBeVisible();
   expect(screen.getByText('No payment now')).toBeVisible();
   expect(screen.getByText(/^ak_2PC…/)).toBeVisible(); // to compare with the wallet
+  expect(screen.getByText(/^About \d+ \w+ \d{4}, \d\d:\d\d \S+$/)).toBeVisible(); // the last part is the time zone
   expect(screen.getByText('3 packages, 120 × 100 × 150 cm, 450 kg each')).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Sign for me' }));
   expect(await screen.findByText('Signed and on its way')).toBeVisible();
@@ -88,7 +89,7 @@ it('says what to fix before anything is sent', async () => {
   await user.click(screen.getByRole('button', { name: 'Send to 3 forwarders' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('2 things to fix');
   expect(weight).toBeInvalid();
-  expect(weight).toHaveAccessibleDescription('Enter a weight above 0');
+  expect(weight).toHaveAccessibleDescription('Enter a weight from 0.001 to 100,000');
   expect(screen.getByLabelText('To')).toHaveAccessibleDescription('Choose a different place from where it starts');
 });
 
@@ -96,10 +97,13 @@ it('asks for one description for each package, keeping those typed', async () =>
   const user = userEvent.setup();
   open('/request-quotes');
   const count = await screen.findByLabelText('How many');
+  await user.type(screen.getByLabelText('Package 2'), ', boxed');
   await user.clear(count);
-  await user.type(count, '2');
-  expect(screen.getByLabelText('Package 1')).toHaveValue(''); // cleared with the count
-  expect(screen.queryByLabelText('Package 3')).toBeNull();
+  expect(screen.queryByLabelText('Package 1')).toBeNull();
+  await user.type(count, '4');
+  expect(screen.getByLabelText('Package 1')).toHaveValue('Table lamps');
+  expect(screen.getByLabelText('Package 2')).toHaveValue('Kitchenware, boxed');
+  expect(screen.getByLabelText('Package 4')).toHaveValue('');
 });
 
 it('explains a refusal in plain words, and keeps the form', async () => {
@@ -223,3 +227,73 @@ it('opens the live wallet by link only', () => {
   render(<LanguageProvider><Wallet request={request} /></LanguageProvider>);
   expect(screen.getByRole('link', { name: 'Open in GajuDesk' })).toHaveAttribute('href', request.link);
 });
+
+it('never shows a forwarder what a rival quoted', async () => {
+  sessionStorage.setItem('gf-company', tasman);
+  // Nordhaven has quoted 2,250; Tasman hasn't yet.
+  changed('/api/shipments', (shipment) => ({
+    ...shipment, latest: null,
+    offers: shipment.offers.map((offer) =>
+      (offer.forwarder === nordhaven ? offer : { ...offer, terms: null, terms_hash: null, valid_until: null })),
+  }));
+  open();
+  expect((await screen.findAllByText('New request to quote')).length).toBe(2);
+  expect(screen.queryByText(/2,[12]50 木|2,100 木/)).toBeNull();
+});
+
+const event = (name: string, details: Record<string, string>, final = true) => ({
+  event: name, details, caller: nordhaven, tx_hash: 'th_same', height: 9, time: Date.now(), final,
+});
+
+it('tells the end of a dispute and a refund in words, one row for each payment', async () => {
+  const problems = vi.spyOn(console, 'error');
+  changed('/api/shipments/', (shipment) => ({
+    ...shipment, status: 'Resolved',
+    timeline: [
+      event('StatusChanged', { status: 'Disputed' }), event('StatusChanged', { status: 'Resolved' }),
+      event('RefundPaid', { amount: '7000000000000000000' }), event('RefundPaid', { amount: '8000000000000000000' }, false),
+    ],
+  }));
+  open();
+  await userEvent.click((await screen.findAllByRole('link', { name: /^GF-/ }))[2] as HTMLElement);
+  expect(await screen.findByText('In dispute')).toBeVisible();
+  expect(screen.getByText('7 木 refunded to Aroha Home Goods')).toBeVisible();
+  expect(screen.getByText('8 木 on its way back to Aroha Home Goods')).toBeVisible();
+  expect(screen.queryByText(/^Next:/)).toBeNull(); // it isn't going anywhere
+  expect(problems).not.toHaveBeenCalled(); // React complains about rows with the same key
+});
+
+it('keeps the link to a new shipment after its next event, and stops asking once it is lost', async () => {
+  const user = userEvent.setup();
+  let asked = 0;
+  let quoted = false;
+  let lost = false;
+  mode.fetch = async (path, init) => {
+    if (path.startsWith('/api/signing-requests/')) {
+      asked += 1;
+      if (lost) return refuse('UNKNOWN_REQUEST', 404)();
+    }
+    const response = await answer(path, init);
+    if (path !== '/api/shipments' || init?.method === 'POST' || !quoted) return response;
+    const body = (await response.json()) as { shipments: Shipment[] };
+    return Response.json({ ...body, shipments: body.shipments.map((each) => ({ ...each, latest: event('Quoted', {}) })) });
+  };
+  open('/request-quotes');
+  await screen.findByText(/^block /);
+  await user.click(screen.getByRole('button', { name: 'Send to 3 forwarders' }));
+  await user.click(await screen.findByRole('button', { name: 'Sign for me' }));
+  await screen.findByRole('link', { name: 'View the shipment' }, { timeout: 12_000 });
+  quoted = true;
+  await new Promise((done) => setTimeout(done, 5500)); // past the list's next refresh
+  expect(screen.getByRole('link', { name: 'View the shipment' })).toBeVisible();
+
+  await user.click(screen.getByRole('link', { name: 'Request quotes' }));
+  await screen.findByText(/^block /);
+  await user.click(screen.getByRole('button', { name: 'Send to 3 forwarders' }));
+  await screen.findByRole('button', { name: 'Sign for me' });
+  lost = true;
+  await screen.findByText(/lost track/, undefined, { timeout: 5000 });
+  const before = asked;
+  await new Promise((done) => setTimeout(done, 2500));
+  expect(asked).toBe(before);
+}, 40_000);

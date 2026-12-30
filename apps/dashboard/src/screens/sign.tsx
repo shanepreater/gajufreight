@@ -53,6 +53,7 @@ function SignPanel({ step, request }: Prepared) {
   const { data: list } = useShipments();
   const signing = useSigning(request.id);
   const [turnedDown, setTurnedDown] = useState(false);
+  const [created, setCreated] = useState<string | null>(null);
   const [refusal, setRefusal] = useState<Error | null>(null);
   const lost = signing.error instanceof ApiError && signing.error.code === 'UNKNOWN_REQUEST';
   const stage = stageOf(signing.data, turnedDown, lost);
@@ -64,7 +65,10 @@ function SignPanel({ step, request }: Prepared) {
   const { consignment, dispute } = body;
   const [unit] = consignment.units;
   const place = (code: string) => text(placeId(code), { code });
-  const created = list?.shipments.find(({ latest }) => latest?.tx_hash === signing.data?.tx_hash);
+  const hash = signing.data?.tx_hash;
+  const made = hash && list?.shipments.find(({ latest }) => latest?.tx_hash === hash)?.id;
+  // Kept, as the next event on the shipment, such as a quote, replaces its latest.
+  if (made && made !== created) setCreated(made);
   const again = () =>
     prepare(step).then(
       (state) => navigate('/sign', { state, replace: true }),
@@ -109,7 +113,7 @@ function SignPanel({ step, request }: Prepared) {
             </Fact>
             {consignment.deliver_by !== null && list && (
               <Fact label="terms.deliverBy">
-                <T id="terms.about" values={{ time: format.dateTime(timeOfHeight(consignment.deliver_by, list.height)) }} />
+                <T id="terms.about" values={{ time: format.deadline(timeOfHeight(consignment.deliver_by, list.height)) }} />
                 <small><T id="terms.block" values={{ height: format.number(consignment.deliver_by) }} /></small>
               </Fact>
             )}
@@ -151,7 +155,7 @@ function SignPanel({ step, request }: Prepared) {
                 {CAN_RETRY.has(stage) && (
                   <button className="btn primary" type="button" onClick={() => void again()}><T id="sign.again" /></button>
                 )}
-                <Link className={stage === 'done' ? 'btn primary' : 'btn'} to={created ? `/shipments/${created.id}` : '/'}>
+                <Link className={stage === 'done' ? 'btn primary' : 'btn'} to={created ? `/shipments/${created}` : '/'}>
                   <T id={created ? 'action.view' : 'action.toShipments'} />
                 </Link>
               </div>

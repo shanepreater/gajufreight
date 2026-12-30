@@ -1,6 +1,6 @@
 import { useParams } from 'react-router';
 import { useGoods, useShipment, useShipments } from '../api/client.ts';
-import type { Shipment } from '../api/schemas.ts';
+import type { Shipment, Status } from '../api/schemas.ts';
 import { Badge, type BadgeTone, Fact, Icon, Loading, OutOfDate, Problem } from '../ui/basics.tsx';
 import { placeId, useCast } from '../ui/company.tsx';
 import { EventText, isRepeat } from '../ui/event.tsx';
@@ -46,13 +46,16 @@ export function ShipmentPage() {
   );
 }
 
+/** Ended without a delivery, so there's nowhere next. */
+const STOPPED = new Set<Status>(['Withdrawn', 'Refunded', 'Resolved']);
+
 function Where({ shipment }: { shipment: Shipment }) {
   const text = useText();
   const { date } = useFormat();
   const stops = route(shipment);
   const place = (code: string) => text(placeId(code), { code });
   const at = stops.find(({ now }) => now);
-  const next = at && stops[stops.indexOf(at) + 1];
+  const next = at && !STOPPED.has(shipment.status) ? stops[stops.indexOf(at) + 1] : undefined;
   return (
     <section className="card" aria-labelledby="where">
       <h2 id="where">
@@ -176,7 +179,7 @@ function Timeline({ shipment }: { shipment: Shipment }) {
       <h2 id="timeline"><T id="timeline.title" /></h2>
       <ol className="timeline">
         {shown.map((entry) => (
-          <li key={`${entry.tx_hash} ${entry.event}`} className={entry.final ? '' : 'now'}>
+          <li key={shipment.timeline.indexOf(entry)} className={entry.final ? '' : 'now'}>
             <div className="row">
               <strong><EventText entry={entry} shipment={shipment} /></strong>
               <Badge tone={entry.final ? 'final' : 'pending'}>
@@ -222,7 +225,7 @@ function Packages({ id }: { id: string }) {
 
 function TermsCard({ shipment }: { shipment: Shipment }) {
   const { nameOf } = useCast();
-  const { dateTime, number, list } = useFormat();
+  const { deadline, number, list } = useFormat();
   const height = useShipments().data?.height;
   const { agreed, consignment, dispute } = shipment;
   const by = agreed?.deadline ?? consignment.deliver_by;
@@ -235,7 +238,7 @@ function TermsCard({ shipment }: { shipment: Shipment }) {
         <Fact label="terms.incoterm">{consignment.incoterm}</Fact>
         {by !== null && height !== undefined && (
           <Fact label="terms.deliverBy">
-            <T id="terms.about" values={{ time: dateTime(timeOfHeight(by, height)) }} />
+            <T id="terms.about" values={{ time: deadline(timeOfHeight(by, height)) }} />
             <small><T id="terms.block" values={{ height: number(by) }} /></small>
           </Fact>
         )}

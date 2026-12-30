@@ -4,7 +4,7 @@ import { useShipments } from '../api/client.ts';
 import type { NewRequest } from '../api/schemas.ts';
 import { Badge, ErrorText, Fact, Help, Icon } from '../ui/basics.tsx';
 import { placeId, useCast } from '../ui/company.tsx';
-import { heightAtTime, useFormat } from '../ui/format.ts';
+import { BLOCK_MS, heightAtTime, useFormat } from '../ui/format.ts';
 import { type MessageId, T, useText } from '../ui/language.tsx';
 import { PageHead } from '../ui/shell.tsx';
 import { type Step, prepare } from './sign-step.ts';
@@ -12,6 +12,8 @@ import { type Step, prepare } from './sign-step.ts';
 const PLACES = ['CNYTN', 'CNNGB', 'NLRTM', 'NLTLB', 'GBFXT', 'NZAKL'];
 const INCOTERMS = ['EXW', 'FCA', 'FAS', 'FOB', 'CFR', 'CIF', 'CPT', 'CIP', 'DAP', 'DPU', 'DDP'];
 const MAX_PACKAGES = 20; // each has a line to describe it
+const MAX_SIZE = 100_000; // cm or kg
+const PER_UNIT = { length: 10, width: 10, height: 10, weight: 1000 }; // sent as whole mm and g
 const DAY = 86_400_000;
 // The approved terms: 2 of 3 within 3 days, else half each; 1 day to challenge a delivery.
 const DISPUTE = { quorum: 2, window: 1440, fallback: 50, challenge: 480 };
@@ -20,6 +22,7 @@ export const SIZES = ['count', 'length', 'width', 'height', 'weight'] as const;
 type Line = Record<(typeof SIZES)[number], string>;
 interface Form {
   lines: Line[];
+  /** By package. It can be longer than the load, so changing the number loses nothing typed. */
   contents: string[];
   origin: string;
   destination: string;
@@ -34,33 +37,32 @@ type Problems = Partial<Record<string, MessageId>>;
 const isoDay = (ms: number) => new Date(ms).toLocaleDateString('sv'); // yyyy-mm-dd, local time
 const endOfDay = (day: string) => new Date(`${day}T23:59`).getTime();
 const count = ({ lines }: Form) => lines.reduce((sum, line) => sum + (Number(line.count) || 0), 0);
+const contentsOf = (form: Form) =>
+  Array.from({ length: Math.min(Math.max(count(form), 0), MAX_PACKAGES) }, (_, index) => form.contents[index] ?? '');
+/** A size as it's sent: `Count` in the API's models. */
+const sent = (line: Line, size: keyof typeof PER_UNIT) => Math.round(Number(line[size]) * PER_UNIT[size]);
 
 export function problemsIn(form: Form, now: number): Problems {
   const found: Problems = {};
   form.lines.forEach((line, index) => {
-    for (const size of SIZES) {
-      const value = Number(line[size]);
-      const whole = size !== 'count' || Number.isInteger(value);
-      if (!(value > 0 && value < 100_000 && whole)) found[`${size}-${index}`] = `request.problem.${size}`;
+    if (!(Number(line.count) > 0 && Number.isInteger(Number(line.count)))) {
+      found[`count-${index}`] = 'request.problem.count';
+    }
+    for (const size of ['length', 'width', 'height', 'weight'] as const) {
+      if (!(sent(line, size) > 0 && Number(line[size]) <= MAX_SIZE)) found[`${size}-${index}`] = `request.problem.${size}`;
     }
   });
   if (count(form) > MAX_PACKAGES) found['count-0'] = 'request.problem.tooMany';
-  form.contents.forEach((text, index) => {
+  contentsOf(form).forEach((text, index) => {
     if (!text.trim()) found[`contents-${index}`] = 'request.problem.contents';
   });
   if (form.origin === form.destination) found.destination = 'request.problem.destination';
-  if (!(endOfDay(form.deliverBy) > now + DAY)) found.deliverBy = 'request.problem.deliverBy';
+  if (!(form.deliverBy > isoDay(now))) found.deliverBy = 'request.problem.deliverBy';
   if (!form.name.trim()) found.name = 'request.problem.name';
   if (!form.address.trim()) found.address = 'request.problem.address';
   if (form.invited.length === 0) found.invited = 'request.problem.invited';
   return found;
 }
-
-/** Changes the package descriptions to match the number of packages, keeping what's typed. */
-const resized = (form: Form): Form => {
-  const length = Math.min(Math.max(count(form), 0), MAX_PACKAGES);
-  return { ...form, contents: Array.from({ length }, (_, index) => form.contents[index] ?? '') };
-};
 
 export function RequestQuotes() {
   const { me, companies, nameOf } = useCast();
@@ -87,7 +89,7 @@ export function RequestQuotes() {
   const [sending, setSending] = useState(false);
   const [refusal, setRefusal] = useState<Error | null>(null);
   const alert = useRef<HTMLDivElement>(null);
-  const set = (change: Partial<Form>) => setForm((before) => resized({ ...before, ...change }));
+  const set = (change: Partial<Form>) => setForm((before) => ({ ...before, ...change }));
   const place = (code: string) => text(placeId(code), { code });
   const found = Object.values(problems).filter((id) => id !== undefined);
   const weight = form.lines.reduce((sum, line) => sum + Number(line.count) * Number(line.weight), 0);
@@ -117,10 +119,10 @@ export function RequestQuotes() {
       consignment: {
         units: form.lines.map((line) => ({
           count: Number(line.count),
-          length_mm: Math.round(Number(line.length) * 10),
-          width_mm: Math.round(Number(line.width) * 10),
-          height_mm: Math.round(Number(line.height) * 10),
-          weight_g: Math.round(Number(line.weight) * 1000),
+          length_mm: sent(line, 'length'),
+          width_mm: sent(line, 'width'),
+          height_mm: sent(line, 'height'),
+          weight_g: sent(line, 'weight'),
         })),
         origin: form.origin,
         destination: form.destination,
@@ -128,7 +130,7 @@ export function RequestQuotes() {
         deliver_by: heightAtTime(endOfDay(form.deliverBy), height),
       },
       dispute: { panel, ...DISPUTE },
-      goods: { packages: form.contents, deliver_to: `${form.name}, ${form.address}` },
+      goods: { packages: contentsOf(form), deliver_to: `${form.name}, ${form.address}` },
     };
     const step: Step = { kind: 'request', path: '/shipments', body };
     setSending(true);
@@ -147,8 +149,11 @@ export function RequestQuotes() {
   });
   const problemText = (id: string) => {
     const problem = problems[id];
+    const size = id.split('-')[0] as keyof typeof PER_UNIT;
+    const limits = size in PER_UNIT
+      ? { min: format.number(1 / PER_UNIT[size]), max: format.number(MAX_SIZE) } : { max: MAX_PACKAGES };
     return problem ? (
-      <p className="field-error" id={`${id}-problem`}><Icon name="alert" /> <T id={problem} values={{ max: MAX_PACKAGES }} /></p>
+      <p className="field-error" id={`${id}-problem`}><Icon name="alert" /> <T id={problem} values={limits} /></p>
     ) : null;
   };
 
@@ -221,11 +226,11 @@ export function RequestQuotes() {
           <section className="card" aria-labelledby="inside">
             <div className="row spread"><h2 className="m-0" id="inside"><T id="request.inside" /></h2><Badge tone=""><T id="request.private" /></Badge></div>
             <div className="grid sm:grid-cols-3">
-              {form.contents.map((contents, index) => (
+              {contentsOf(form).map((contents, index) => (
                 <div key={index}>
                   <label htmlFor={`contents-${index}`}><T id="request.package" values={{ number: index + 1 }} /></label>
                   <input id={`contents-${index}`} maxLength={200} value={contents} {...wrong(`contents-${index}`)}
-                    onChange={({ target }) => set({ contents: form.contents.map((each, at) => (at === index ? target.value : each)) })} />
+                    onChange={({ target }) => set({ contents: Object.assign([...form.contents], { [index]: target.value }) })} />
                   {problemText(`contents-${index}`)}
                 </div>
               ))}
@@ -271,7 +276,12 @@ export function RequestQuotes() {
               <h2 className="m-0" id="wrong"><T id="request.wrong" /></h2>
               <Badge tone=""><T id="request.public" /></Badge>
             </div>
-            <p><T id="request.wrong.text" values={{ pct: format.number(DISPUTE.fallback) }} /></p>
+            <p><T id="request.wrong.text" values={{
+              panel: format.number(panel.length),
+              quorum: format.number(DISPUTE.quorum),
+              days: (DISPUTE.window * BLOCK_MS) / DAY,
+              pct: format.number(DISPUTE.fallback),
+            }} /></p>
             <p className="muted text-sm">{format.list(panel.map(nameOf))}</p>
           </section>
         </div>

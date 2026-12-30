@@ -29,6 +29,10 @@ export function useFormat() {
     // No weekdays: in Japanese, 木 is also Thursday (ADR 0024).
     date: (ms: number) => intl.formatDate(ms, { dateStyle: 'medium' }),
     dateTime: (ms: number) => intl.formatDate(ms, { dateStyle: 'medium', timeStyle: 'short' }),
+    /** People in different zones read the same deadline (ADR 0024). `Intl` won't add a zone to `dateStyle`. */
+    deadline: (ms: number) => intl.formatDate(ms, {
+      day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
+    }),
     time: (ms: number) => intl.formatDate(ms, { timeStyle: 'short' }),
     number: (value: number) => intl.formatNumber(value),
     list: (items: string[]) => intl.formatList(items, { type: 'conjunction' }),

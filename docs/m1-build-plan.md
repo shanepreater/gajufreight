@@ -164,7 +164,7 @@ The goal: SRE can monitor every service from the first commit, and the local sta
 
 1. `colima start && docker compose -f infra/local/compose.yaml up --build`. All containers are healthy, `curl localhost:8000/health` returns ok, and `localhost:8000/docs` shows the documented API. The internal services' `/openapi.json` respond from inside the network.
 2. The spec drift check and the route-documentation test pass.
-2a. Grafana on `localhost:3000` shows traces that run from an API request through the tx-builder. Every service's `/metrics` is scraped (Prometheus `up == 1`), and the dashboards and alert rules load. Stopping the indexer makes the lag alert fire. `promtool test rules` passes.
+2a. Grafana on `localhost:3002` shows traces that run from an API request through the tx-builder. Every service's `/metrics` is scraped (Prometheus `up == 1`), and the dashboards and alert rules load. Stopping the indexer makes the lag alert fire. `promtool test rules` passes.
 3. `uv run pytest -m integration` passes against the stack.
 4. The `test/m1-exit` script books, funds, scans, delivers and pays out one shipment on Groot testnet through the API's GRIDS requests only. Balances match the agreed terms.
 5. Drop the `read` schema, restart the indexer, and the read model matches its snapshot from before the drop.
