@@ -16,6 +16,7 @@ from gajufreight_api.documents import Documents
 from gajufreight_api.main import create_app
 from gajufreight_api.relay import Relay
 from gajufreight_api.shipment_routes import ShipmentStore
+from gajufreight_api.shipments import Milestone
 
 from . import test_shipments as chain
 from .conftest import FakeTxBuilder
@@ -101,11 +102,15 @@ class World:
         assert isinstance(args, list)
         return args
 
+    def code(self) -> str | None:
+        """Look up the delivery code, whether or not the API shows it yet."""
+        return Documents(self.folder).job(self.job).delivery_code
+
     def refused(self, path: str, body: object = None) -> tuple[int, object]:
         status, answer = self.post(path, body)
         return status, answer["code"]
 
-    def go_to(self, stage: str) -> None:
+    def go_to(self, stage: str, height: int = 9) -> None:
         """Publish the events of a shipment, first requested through the API."""
         if not self.job:
             assert self.post("", REQUEST)[0] == 200
@@ -124,12 +129,14 @@ class World:
         }
         events = {
             "requested": chain.AGREED[:1],
+            "quoted": chain.AGREED[:2],
             "agreed": chain.AGREED,
             "booked": chain.BOOKED,
+            "confirmed": chain.CONFIRMED,
         }[stage]
         real = [renamed(event, names) for event in events]
         store: ShipmentStore = self.client.app.state.shipments  # type: ignore[attr-defined]
-        store.publish(Reading(real, len(real), 9, 9))
+        store.publish(Reading(real, len(real), height, height))
         self.tx.calls.clear()
 
     def stored(self, on_chain: object) -> dict[str, object]:
@@ -298,8 +305,35 @@ def test_an_offer_that_could_never_be_booked_is_refused(
 ) -> None:
     # The quote contract takes these; the escrow would refuse them after acceptance.
     world.go_to("requested")
-    assert world.refused(f"/{QUOTE}/quote", offer(change)) == (400, code)
+    assert world.refused(f"/{QUOTE}/quote", offer(change)) == (409, code)
     assert world.tx.calls == []
+
+
+@pytest.mark.parametrize(
+    ("setting", "limit", "code"),
+    [("max_price", 3 * GAJU - 1, "OVER_LIMIT"), ("max_attestors", 1, "BAD_ATTESTORS")],
+)
+def test_an_offer_keeps_to_the_platforms_limits(
+    world: World, setting: str, limit: int, code: str
+) -> None:
+    world.go_to("requested")
+    world.tx.settings[f'"{setting}"'] = limit
+    assert world.refused(f"/{QUOTE}/quote", OFFER) == (409, code)
+    world.tx.settings[f'"{setting}"'] = limit + 1
+    assert world.post(f"/{QUOTE}/quote", OFFER)[0] == 200
+
+
+@pytest.mark.parametrize(
+    ("height", "expected"), [(8, (200, None)), (9, (409, "BAD_DEADLINE"))]
+)
+def test_an_offer_is_checked_again_when_accepted(
+    world: World, height: int, expected: tuple[int, str | None]
+) -> None:
+    # Time has passed, and an offer needn't have been made through this API.
+    world.go_to("quoted", height=height)
+    body = {"forwarder": FORWARDER, "terms_hash": "#" + "a" * 64}
+    status, answer = world.post(f"/{QUOTE}/accept", body)
+    assert (status, answer.get("code")) == expected
 
 
 @pytest.mark.parametrize(
@@ -318,11 +352,37 @@ def test_offers_at_the_limits_are_taken(
     assert world.post(f"/{QUOTE}/quote", offer(change))[0] == 200
 
 
-def test_an_offer_names_at_most_ten_attestors(world: World) -> None:
-    world.go_to("requested")
-    body = offer({"attestors": [account(letter) for letter in "GHIJKLMNOPQ"]})
-    status, answer = world.post(f"/{QUOTE}/quote", body)
-    assert (status, answer["fields"]) == (422, ["attestors"])
+@pytest.mark.parametrize(
+    ("change", "panel", "expected"),
+    [
+        ({}, ARBITERS, (200, None)),
+        (
+            {"schedule": [Milestone(location="CNYTN", pct=0)]},
+            ARBITERS,
+            (409, "BAD_SCHEDULE"),
+        ),
+        ({"attestors": [FORWARDER]}, ARBITERS, (409, "CONFLICTED_ATTESTOR")),
+        ({}, [FORWARDER], (409, "CONFLICTED_ARBITER")),
+        # A forwarder on the panel may offer to be swapped out of it.
+        ({"replace": (FORWARDER, ARBITERS[1])}, [FORWARDER], (200, None)),
+    ],
+)
+def test_an_offer_made_elsewhere_is_checked_before_it_is_accepted(
+    world: World,
+    change: dict[str, object],
+    panel: list[str],
+    expected: tuple[int, str | None],
+) -> None:
+    world.go_to("quoted", height=8)
+    store: ShipmentStore = world.client.app.state.shipments  # type: ignore[attr-defined]
+    shipment = store.find(QUOTE)
+    shipment.dispute.panel = panel
+    [made] = [offer for offer in shipment.offers if offer.forwarder == FORWARDER]
+    assert made.terms is not None
+    made.terms = made.terms.model_copy(update=change)
+    body = {"forwarder": FORWARDER, "terms_hash": "#" + "a" * 64}
+    status, answer = world.post(f"/{QUOTE}/accept", body)
+    assert (status, answer.get("code")) == expected
 
 
 def offer(change: dict[str, object]) -> dict[str, object]:
@@ -338,7 +398,8 @@ def test_an_offer_carries_its_terms_and_the_fee_it_will_cost(world: World) -> No
     world.go_to("requested")
     status, to_sign = world.post(f"/{QUOTE}/quote", OFFER)
     assert status == 200
-    fees, call = world.tx.calls
+    [call] = world.tx.calls
+    fees = world.tx.reads[-1]
     assert (fees["function"], fees["contract"]) == ("fees", QUOTE)
     assert (call["function"], call["contract"]) == ("quote", QUOTE)
     assert call["args"] == [
@@ -378,8 +439,11 @@ def test_booking_sends_exactly_the_agreed_price(world: World) -> None:
     quote, manifest, consignee = world.last_args()
     assert (quote, consignee) == (QUOTE, "None")
     assert world.stored(manifest)["deliver_to"] == "Lindqvist DC, Tilburg"
-    code = goods(world)["delivery_code"]
+    # Not shown until the booking is on the chain, and the same however often we ask.
+    assert goods(world)["delivery_code"] is None
+    code = world.code()
     world.post(f"/{QUOTE}/book")
+    world.go_to("booked")
     assert goods(world)["delivery_code"] == code
 
 
@@ -458,8 +522,8 @@ def test_a_delivery_pays_at_once_only_with_the_code_and_everything(
 ) -> None:
     world.go_to("agreed")
     world.post(f"/{QUOTE}/book")
-    code = goods(world)["delivery_code"]
-    world.go_to("booked")
+    code = world.code()
+    world.go_to("confirmed")
     body = {"signer": PORT, "packages": packages, "code": code if with_code else None}
     assert world.post(f"/{QUOTE}/deliver", body)[0] == 200
     evidence, code_checked = world.last_args()
@@ -470,8 +534,17 @@ def test_a_delivery_pays_at_once_only_with_the_code_and_everything(
     assert str(code) not in json.dumps(bundle)
 
 
+def test_a_wrong_code_counts_only_once_delivery_is_possible(world: World) -> None:
+    world.go_to("booked")  # but the forwarder hasn't confirmed
+    body = {"signer": PORT, "packages": ALL, "code": "000000"}
+    for _ in range(6):
+        assert world.refused(f"/{QUOTE}/deliver", body) == (409, "BAD_STATE")
+    world.go_to("confirmed")
+    assert world.refused(f"/{QUOTE}/deliver", body) == (400, "WRONG_DELIVERY_CODE")
+
+
 def test_only_an_attestors_address_can_try_the_code(world: World) -> None:
-    world.go_to("booked")
+    world.go_to("confirmed")
     body = {"signer": SHIPPER, "packages": ALL, "code": "000000"}
     for _ in range(6):
         assert world.refused(f"/{QUOTE}/deliver", body) == (409, "UNAUTHORIZED")

@@ -52,6 +52,8 @@ class Documents:
         self._folder = folder
         self._lock = threading.Lock()  # for a job, which changes
         folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if folder.stat().st_mode & 0o077:
+            raise PermissionError(f"others can open {folder}: chmod 700 it first")
         (folder / "jobs").mkdir(exist_ok=True)
 
     def put(self, document: dict[str, object]) -> str:
