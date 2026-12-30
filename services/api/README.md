@@ -5,7 +5,7 @@ The GajuFreight API (Python, FastAPI). It builds unsigned transactions and never
 ## Run
 
 ```sh
-docker compose -f infra/local/compose.yaml up --build -d    # the whole stack, demo on (infra/local/README.md)
+infra/local/start.sh    # the whole stack, demo on (infra/local/README.md)
 DEMO_MODE=1 uv run uvicorn gajufreight_api.main:app --reload --no-access-log   # with a tx-builder on 127.0.0.1:8790
 ```
 
