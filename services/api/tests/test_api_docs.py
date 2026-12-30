@@ -29,6 +29,7 @@ REFUSALS = {
     "POST /grids/{token}": {400, 404, 409, 410, 413, 422, 503},
     "GET /signing-requests/{request_id}": {404, 422},
     "GET /shipments": {503},
+    "GET /companies": {503},
     "GET /shipments/{shipment_id}": {404, 422, 503},
     "POST /shipments": {400, 409, 415, 422, 503},
     "POST /shipments/{shipment_id}/quote": STEP,

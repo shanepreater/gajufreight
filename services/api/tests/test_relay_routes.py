@@ -126,6 +126,7 @@ def test_the_demo_endpoints_exist_only_when_switched_on() -> None:
         "/grids/{token}",
         "/signing-requests/{request_id}",
         "/shipments",
+        "/companies",
         "/shipments/{shipment_id}",
         "/shipments/{shipment_id}/quote",
         "/shipments/{shipment_id}/accept",

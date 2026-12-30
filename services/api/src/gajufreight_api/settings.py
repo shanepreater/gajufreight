@@ -10,6 +10,8 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from sqlalchemy import URL
+
 from gajufreight_chain.networks import TESTNET, Network
 from gajufreight_chain.tx_builder import DEFAULT_URL
 
@@ -34,11 +36,24 @@ class Deployment:
         return cls(platform=platform["address"], height=platform["height"])
 
 
+def database_url(environ: Mapping[str, str]) -> URL:
+    """Return where the app database is. The local stack sets all of these."""
+    return URL.create(
+        "postgresql+psycopg",
+        host=environ.get("DB_HOST", "127.0.0.1"),
+        port=int(environ.get("DB_PORT", "5432")),
+        database=environ.get("DB_NAME", "gajufreight"),
+        username=environ.get("DB_USER", "gf_api"),
+        password=environ.get("DB_PASSWORD"),
+    )
+
+
 @dataclass(frozen=True)
 class DemoSettings:
     """Where the demo's node and tx-builder are, and the address wallets reach us at."""
 
     deployment: Deployment
+    database: URL = database_url({})  # noqa: RUF009 (immutable)
     network: Network = TESTNET
     tx_builder_url: str = DEFAULT_URL
     public_url: str = "http://localhost:8000"
@@ -63,6 +78,7 @@ def demo_settings(environ: Mapping[str, str]) -> DemoSettings | None:
     manifest = Path(environ.get("DEPLOYMENT_FILE", DEPLOYMENT_FILE))
     return DemoSettings(
         deployment=Deployment.read(manifest, network),
+        database=database_url(environ),
         network=network,
         tx_builder_url=environ.get("TX_BUILDER_URL", DemoSettings.tx_builder_url),
         public_url=environ.get("PUBLIC_URL", DemoSettings.public_url),

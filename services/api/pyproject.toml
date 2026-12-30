@@ -5,8 +5,11 @@ description = "GajuFreight API: shipment booking, GRIDS payload building and evi
 requires-python = ">=3.14"
 license = "GPL-3.0-only"
 dependencies = [
+    "alembic>=1.20.1",
     "fastapi>=0.141.1",
     "gajufreight-chain",
+    "psycopg[binary]>=3.3.11",
+    "sqlalchemy>=2",
     "uvicorn>=0.54.0",
 ]
 

@@ -14,11 +14,20 @@ from typing import Literal
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy import create_engine
+from sqlalchemy.exc import OperationalError
 
-from gajufreight_api import __version__, booking_routes, relay_routes, shipment_routes
+from gajufreight_api import (
+    __version__,
+    booking_routes,
+    company_routes,
+    relay_routes,
+    shipment_routes,
+)
 from gajufreight_api.api_docs import DESCRIPTION, TAGS, Documented
 from gajufreight_api.bookings import Bookings
 from gajufreight_api.chain_reader import ChainReader
+from gajufreight_api.companies import Companies
 from gajufreight_api.documents import Documents
 from gajufreight_api.errors import ApiError
 from gajufreight_api.poller import Poller
@@ -68,6 +77,11 @@ def create_app(demo: DemoSettings | None = None) -> FastAPI:
         logger.warning("chain unavailable: %s", error)
         return JSONResponse({"code": "CHAIN_UNAVAILABLE"}, status_code=503)
 
+    @app.exception_handler(OperationalError)
+    def no_database(_request: Request, error: OperationalError) -> JSONResponse:
+        logger.warning("database unavailable: %s", error.orig)
+        return JSONResponse({"code": "DATABASE_UNAVAILABLE"}, status_code=503)
+
     @app.exception_handler(RequestValidationError)
     def invalid(_request: Request, error: RequestValidationError) -> JSONResponse:
         # Where the mistakes are, so a form can point at them.
@@ -90,6 +104,8 @@ def _add_demo(app: FastAPI, demo: DemoSettings) -> None:
         ):
             relay = Relay(node, tx_builder, demo.public_url)
             app.state.relay = relay
+            engine = create_engine(demo.database, connect_args={"connect_timeout": 3})
+            app.state.companies = Companies(engine)
             store = ShipmentStore()
             app.state.shipments = store
             platform = demo.deployment
@@ -103,11 +119,13 @@ def _add_demo(app: FastAPI, demo: DemoSettings) -> None:
                 Poller("reader", lambda: reader.read(store.publish), POLL_SECONDS),
             ):
                 yield
+            engine.dispose()
 
     app.router.lifespan_context = lifespan
     app.include_router(relay_routes.router)
     app.include_router(shipment_routes.router)
     app.include_router(booking_routes.router)
+    app.include_router(company_routes.router)
 
 
 app = create_app(demo_settings(os.environ))

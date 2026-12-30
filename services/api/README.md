@@ -16,7 +16,19 @@ DEMO_MODE=1 uv run uvicorn gajufreight_api.main:app --reload --no-access-log   #
 | `TX_BUILDER_URL` | `http://127.0.0.1:8790` | The [tx-builder](../tx-builder/README.md) |
 | `PUBLIC_URL` | `http://localhost:8000` | Where wallets reach this API: `https`, or `http` on localhost only |
 | `DEPLOYMENT_FILE` | `contracts/deployments/testnet.json` | Which Platform to follow, and from which height |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | `127.0.0.1`, `5432`, `gajufreight`, `gf_api`, none | The app database |
 | `DATA_DIR` | `.data` (`/data` in the image) | Where goods, evidence and delivery codes are kept. The API won't start if other accounts on the machine can open it. **Back it up:** the chain holds only their hashes |
+
+## Companies
+
+`GET /companies` lists who is behind each account: name, country, what it does, and its wallet. They are rows in the app database's `app.company` ([ADR 0009](../../docs/adr/0009-organisations-and-directory.md)). `DATABASE_UNAVAILABLE` (503) means it can't be reached; the other endpoints keep working.
+
+```sh
+python -m gajufreight_api.admin migrate                          # create or update the tables
+python -m gajufreight_api.admin load-demo demo/companies.json    # the fictional ones; needs DEMO_MODE=1
+```
+
+The local stack runs both at each start. To change a table, add a module to [`migrations/versions/`](src/gajufreight_api/migrations/versions). `uv run pytest -m integration` tests them against a database it starts in Docker.
 
 ## API documentation
 
@@ -90,6 +102,7 @@ Read from the chain, never stored: `chain_reader` follows the Platform and every
 | `GET /shipments` | `shipments` (newest first), the chain's `height`, and `read_to`, which is lower while catching up |
 | `GET /shipments/{id}` | One shipment with its `offers`, `agreed` terms, `dispute` terms and `timeline`. The id is its quote request's address |
 
+- **`code`** is a short name for people, such as `GF-7K2M`: the last four characters of the id. Two shipments could share one, so never look one up by it.
 - **`status`** is the contract's: `Requested`, `Quoted`, `Agreed` or `Withdrawn`, then `Unconfirmed`, `Funded`, `InTransit`, `Delivered`, `DisputeFlagged`, `Disputed`, `Released`, `Refunded` or `Resolved`.
 - **`money`** counts what has happened; **`settled_money`** counts only what is final (3 key blocks deep on testnet). Show something as paid only from `settled_money`. In both, `price` = `paid` + `refunded` + `arbiters` + `held`; accepted extra charges are paid on top, in `charges`.
 - Amounts are puck, as decimal strings: they're too large for JavaScript numbers.
