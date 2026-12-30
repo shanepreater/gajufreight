@@ -74,8 +74,11 @@ files = ["services", "packages/chain-client", "packages/integrations"]
 # ── Tests and coverage ──────────────────────────────────────────────────────
 [tool.pytest.ini_options]
 testpaths = ["services", "packages/chain-client", "packages/integrations"]
-addopts = ["--import-mode=importlib", "--strict-markers", "--strict-config", "-ra", "-m", "not live"]
-markers = ["live: talks to the public Gajumaru nodes; run with `pytest -m live`"]
+addopts = ["--import-mode=importlib", "--strict-markers", "--strict-config", "-ra", "-m", "not live and not integration"]
+markers = [
+  "live: talks to the public Gajumaru nodes; run with `pytest -m live`",
+  "integration: starts its own database in Docker; run with `pytest -m integration`",
+]
 xfail_strict = true
 filterwarnings = ["error"] # deprecations fail fast instead of piling up
 

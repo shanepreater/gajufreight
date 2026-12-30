@@ -21,6 +21,7 @@ TAGS = [
     {"name": "booking", "description": "The steps from quote to delivery."},
     {"name": "signing", "description": "Hands transactions to wallets, one at a time."},
     {"name": "shipments", "description": "Every shipment, as the chain records it."},
+    {"name": "companies", "description": "Who is behind each account."},
     {"name": "ops", "description": "Whether the service is running."},
 ]
 

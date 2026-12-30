@@ -41,6 +41,7 @@ def test_lists_and_details(client: TestClient, store: ShipmentStore) -> None:
     [summary] = body["shipments"]
     assert (summary["id"], summary["money"]["held"]) == ("ct_q", str(PRICE - 200))
     assert not {"timeline", "offers"} & summary.keys()
+    assert summary["code"] == "GF-CT_Q"
 
     shipment = client.get("/shipments/ct_q").json()
     assert shipment.items() >= summary.items()

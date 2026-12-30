@@ -8,7 +8,7 @@ terms too large for an event come from the call that carried them (ADR 0013).
 from collections.abc import Iterable, Sequence
 from typing import Annotated, cast
 
-from pydantic import Field, PlainSerializer
+from pydantic import Field, PlainSerializer, computed_field
 
 from gajufreight_api.api_docs import Documented
 from gajufreight_api.chain_reader import ChainEvent, contract_address
@@ -199,6 +199,15 @@ class ShipmentSummary(Documented):
 
     id: str
     """Quote request's contract address."""
+
+    @computed_field(  # type: ignore[prop-decorator]
+        description="Short code people call it by, such as `GF-7K2M`."
+    )
+    @property
+    def code(self) -> str:
+        """Made from the end of the id, so it never changes and needs no storage."""
+        return f"GF-{self.id[-4:].upper()}"
+
     escrow: str | None = None
     """Contract holding the money, once booked."""
     parent: str | None = None

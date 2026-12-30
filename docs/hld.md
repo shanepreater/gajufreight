@@ -316,7 +316,7 @@ The full analysis, with each threat's controls and owning issue, is the [threat 
 | Contracts | Sophia on FATE, Sophia 9.0.0 built from pinned mirrors | The only contract language on Gajumaru; byte-identical to GajuDesk's compiler ([ADR 0014](adr/0014-contract-toolchain.md)) |
 | Services | Python 3.14, FastAPI, Pydantic, one uv workspace | Typed validation and one lockfile ([ADR 0001](adr/0001-python-fastapi-uv-workspace.md)) |
 | Transaction building | Erlang sidecar on QPQ's Hakuzaru and Sophia, as dependencies | No SDK exists; reuses QPQ's encoders ([ADR 0012](adr/0012-transaction-building-and-grids-relay.md)) |
-| Dashboard | Installable PWA (camera, offline queue, WebAuthn) | Renders GRIDS payloads, so no wallet integration; React and Vite ([ADR 0023](adr/0023-ui-framework.md)), in English and Japanese ([ADR 0024](adr/0024-languages.md)) |
+| Dashboard | Installable PWA (camera, offline queue, WebAuthn) | Renders GRIDS payloads, so no wallet integration; React and Vite ([ADR 0023](adr/0023-ui-framework.md)), in English, Japanese and French ([ADR 0024](adr/0024-languages.md)) |
 | Data | Neon PostgreSQL; S3-compatible object storage with object lock; OpenBao for keys | Managed database, cheap durable storage, crypto-shredding ([ADR 0013](adr/0013-off-chain-data.md), [ADR 0016](adr/0016-hosting-and-environments.md)) |
 | Platform | Hetzner Cloud VMs, WireGuard, Caddy, Docker Compose; modular OpenTofu; cosign | Lowest cost that can scale, portable by design ([ADR 0016](adr/0016-hosting-and-environments.md)) |
 | Observability | OpenTelemetry, Grafana Cloud | Free to start, vendor-neutral ([ADR 0017](adr/0017-observability.md)) |

@@ -27,7 +27,7 @@ Base the UI on the wireframes in `docs/wireframes/`. Follow the layout, spacing,
 
 ## Languages
 
-English and Japanese from the first screen, French likely ([ADR 0024](../../../docs/adr/0024-languages.md)).
+English, Japanese and French from the first screen ([ADR 0024](../../../docs/adr/0024-languages.md)).
 
 - No text in components, including `aria-label`, `alt` and CSS `content`. Every string is a message, in every launch language.
 - Whole sentences with named placeholders. Never join fragments.

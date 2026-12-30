@@ -1,0 +1,101 @@
+[
+  {
+    "id": "6d3d0f0e-0001-4000-8000-000000000001",
+    "name": "Aroha Home Goods",
+    "country": "NZ",
+    "kinds": ["shipper"],
+    "place": null,
+    "address": null,
+    "wallet": "ak_2PCbi13jh5vwzBqChzaqhaU9xugY3T6UWwJkL4GMhbHkeRF4ZH"
+  },
+  {
+    "id": "6d3d0f0e-0001-4000-8000-000000000002",
+    "name": "Tasman Freight Forwarding",
+    "country": "NZ",
+    "kinds": ["forwarder"],
+    "place": null,
+    "address": null,
+    "wallet": "ak_2AR1PLKMGzGqU96BbigPtvKz7RA6NiaJvzHkXcuUSc8Ps1Ao7c"
+  },
+  {
+    "id": "6d3d0f0e-0001-4000-8000-000000000003",
+    "name": "Nordhaven Logistics",
+    "country": "DE",
+    "kinds": ["forwarder"],
+    "place": null,
+    "address": null,
+    "wallet": "ak_2bmRQvbEtiowfk6vcdUUXLNghDT6w4CYNZFs28h9Fojb1yM5CT"
+  },
+  {
+    "id": "6d3d0f0e-0001-4000-8000-000000000011",
+    "name": "Kiwa Global Logistics",
+    "country": "NZ",
+    "kinds": ["forwarder"],
+    "place": null,
+    "address": null,
+    "wallet": "ak_2ai46GHiYMEQbSYuLQA4rjWJ43BatD6BrYJ2JWb3n7QYNKrGgK"
+  },
+  {
+    "id": "6d3d0f0e-0001-4000-8000-000000000004",
+    "name": "Yantian Terminal Services",
+    "country": "CN",
+    "kinds": ["port"],
+    "place": "CNYTN",
+    "address": null,
+    "wallet": "ak_2srNcriPqhuTdEFLXwHBJqaLudA2LA2Pz5C29aEjGviYbDRF8x"
+  },
+  {
+    "id": "6d3d0f0e-0001-4000-8000-000000000005",
+    "name": "Maasvlakte Port Services",
+    "country": "NL",
+    "kinds": ["port"],
+    "place": "NLRTM",
+    "address": null,
+    "wallet": "ak_2vV1cNKe9UibiPgQRmGfc1T9YmvJb8K6tTKUK3AVhUGy6hQakb"
+  },
+  {
+    "id": "6d3d0f0e-0001-4000-8000-000000000006",
+    "name": "Brabant Road Haulage",
+    "country": "NL",
+    "kinds": ["delivery"],
+    "place": "NLTLB",
+    "address": null,
+    "wallet": "ak_2qUaM6oGvVFiDboExbhtXRo5FBwUPUuH2baWaaGs2prJAU1Zv9"
+  },
+  {
+    "id": "6d3d0f0e-0001-4000-8000-000000000007",
+    "name": "Lindqvist Retail BV",
+    "country": "NL",
+    "kinds": ["consignee"],
+    "place": "NLTLB",
+    "address": "Lindqvist DC, Kraaivenstraat 21, 5048 AB Tilburg",
+    "wallet": "ak_238YPY9fCicRub3mUzdwj5EJPciqrur5aw5vnNqmRFFUy2DwPh"
+  },
+  {
+    "id": "6d3d0f0e-0001-4000-8000-000000000008",
+    "name": "Freight Arbitration Desk",
+    "country": "NL",
+    "kinds": ["arbiter"],
+    "place": null,
+    "address": null,
+    "wallet": "ak_2LiU64nBQ41aUKdnRMKgCFgYKxouKwptyuP6Pnrp2vyfZjjzbq"
+  },
+  {
+    "id": "6d3d0f0e-0001-4000-8000-000000000009",
+    "name": "Marine Surveyors Guild",
+    "country": "GB",
+    "kinds": ["arbiter"],
+    "place": null,
+    "address": null,
+    "wallet": "ak_2Gy254HSp588dQ9o3PT3J3DaUgBpQqBCg4KKB7joeeV9B7AxTi"
+  },
+  {
+    "id": "6d3d0f0e-0001-4000-8000-000000000010",
+    "name": "Independent Cargo Assessor",
+    "country": "SG",
+    "kinds": ["arbiter"],
+    "place": null,
+    "address": null,
+    "wallet": "ak_2DGQEZ99jkDXYMCfJuBkgymofMztLaqcRWPmyWCyhjR1rRm6Q6"
+  }
+]
