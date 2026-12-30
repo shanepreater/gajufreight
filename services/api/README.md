@@ -16,7 +16,7 @@ DEMO_MODE=1 uv run uvicorn gajufreight_api.main:app --reload --no-access-log   #
 | `TX_BUILDER_URL` | `http://127.0.0.1:8790` | The [tx-builder](../tx-builder/README.md) |
 | `PUBLIC_URL` | `http://localhost:8000` | Where wallets reach this API: `https`, or `http` on localhost only |
 | `DEPLOYMENT_FILE` | `contracts/deployments/testnet.json` | Which Platform to follow, and from which height |
-| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | `127.0.0.1`, `5432`, `gajufreight`, `gf_api`, none | The app database |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | `127.0.0.1`, `5432`, `gajufreight`, `gf_api`, none | The app database. For the local stack's, the password is `API_DB_PASSWORD` in `infra/local/.env` |
 | `DATA_DIR` | `.data` (`/data` in the image) | Where goods, evidence and delivery codes are kept. The API won't start if other accounts on the machine can open it. **Back it up:** the chain holds only their hashes |
 
 ## Companies
@@ -24,11 +24,11 @@ DEMO_MODE=1 uv run uvicorn gajufreight_api.main:app --reload --no-access-log   #
 `GET /companies` lists who is behind each account: name, country, what it does, and its wallet. They are rows in the app database's `app.company` ([ADR 0009](../../docs/adr/0009-organisations-and-directory.md)). `DATABASE_UNAVAILABLE` (503) means it can't be reached; the other endpoints keep working.
 
 ```sh
-python -m gajufreight_api.admin migrate                          # create or update the tables
-python -m gajufreight_api.admin load-demo demo/companies.json    # the fictional ones; needs DEMO_MODE=1
+uv run python -m gajufreight_api.admin migrate                          # create or update the tables
+DEMO_MODE=1 uv run python -m gajufreight_api.admin load-demo demo/companies.json    # the fictional ones
 ```
 
-The local stack runs both at each start. To change a table, add a module to [`migrations/versions/`](src/gajufreight_api/migrations/versions). `uv run pytest -m integration` tests them against a database it starts in Docker.
+The local stack runs both at each start. Run `migrate` yourself before starting the API against any other database. To change a table, add a module to [`migrations/versions/`](src/gajufreight_api/migrations/versions). `uv run pytest -m integration` tests them against a database it starts in Docker.
 
 ## API documentation
 
