@@ -39,7 +39,7 @@
 
 1. **Leg offer:** route, pickup and handover, the price, who confirms the handover → *Quote* or *Decline*; once the forwarder has accepted and funded it → *Confirm* (one signature, no bond at present).
 2. On the day: the **scan session**, as in round 1.
-3. **Paid:** shown when the next party confirms the handover, and *final* once the network's finality rule is met (HLD §7 Q17).
+3. **Releasing:** shown when the next party confirms the handover, then **Paid** once that is final (HLD §7 Q17).
 
 **Extra charges on legs:** a carrier can propose an extra charge on its leg (waiting time, re-delivery) with evidence, and the forwarder accepts and pays it straight to the carrier, with no fee, or declines it ([ADR 0020](../adr/0020-extra-charges-milestones-incoterms.md)). Leg panels follow the same rules as the shipment's: verified arbiters only, and the carrier may swap one ([ADR 0022](../adr/0022-arbitration.md)).
 
