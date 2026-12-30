@@ -13,6 +13,7 @@
     "build": "vite build",
     "check": "tsc && eslint .",
     "test": "vitest run",
+    "test:serving": "tests/check-serving.sh",
     "e2e": "playwright test"
   },
   "dependencies": {

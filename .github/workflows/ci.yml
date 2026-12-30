@@ -110,6 +110,10 @@ jobs:
         if: ${{ !cancelled() && steps.dashboard-install.outcome == 'success' }}
         run: npm test --prefix apps/dashboard
 
+      - name: Dashboard is served with its security headers
+        if: ${{ !cancelled() }}
+        run: apps/dashboard/tests/check-serving.sh
+
       # ── Contracts (ADR 0014) ─────────────────────────────────────────────
       - name: Set up Erlang/OTP 27
         if: ${{ !cancelled() }}

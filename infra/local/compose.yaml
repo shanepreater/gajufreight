@@ -209,12 +209,16 @@ services:
       dockerfile: apps/dashboard/Dockerfile
       args:
         MODE: practice
+    networks: [practice] # its own, so nothing here can reach the API
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     ports:
       - "127.0.0.1:${PRACTICE_PORT:-3001}:8080"
+
+networks:
+  practice:
 
 volumes:
   postgres-data:

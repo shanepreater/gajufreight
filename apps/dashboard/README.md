@@ -26,10 +26,11 @@ Use the menu at the top right to act as any of the [demo's companies](../../demo
 ```sh
 npm run check      # types and lint, including text that isn't translatable
 npm test           # logic, every message in every language, screens, and the build
+npm run test:serving  # security headers, caching and logs of the image's Caddy (needs Docker)
 npm run e2e        # the journey in a real browser: each language, longer text, phone and desktop
 ```
 
-CI runs the first two. Run `npm run e2e` before you push: it uses practice mode on port 3001 if that's running. With the local stack up that's the container, so the security policy is tested too. Pictures of each screen, light and dark, go in `test-results/`. The first time, run `npx playwright install chromium`.
+CI runs all but the last. Run `npm run e2e` before you push: it uses practice mode on port 3001 if that's running. With the local stack up that's the container, so the security policy is tested too. Pictures of each screen, light and dark, go in `test-results/`. The first time, run `npx playwright install chromium`.
 
 ## Where things are
 
