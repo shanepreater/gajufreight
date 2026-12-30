@@ -13,6 +13,12 @@ export function gajuText(puck: bigint): `${number}` {
   return (part ? `${whole}.${part}` : whole) as `${number}`;
 }
 
+/** What someone typed as a number, with their language's decimal mark, or NaN. Japanese keyboards type `４５０`. */
+export function decimalFrom(typed: string, mark: string): number {
+  const plain = typed.normalize('NFKC').trim().replace(mark, '.');
+  return /^(\d+\.?\d*|\.\d+)$/.test(plain) ? Number(plain) : NaN;
+}
+
 /** Everything that depends on the language, in one place. */
 export function useFormat() {
   const intl = useIntl();
@@ -33,8 +39,10 @@ export function useFormat() {
     deadline: (ms: number) => intl.formatDate(ms, {
       day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
     }),
-    time: (ms: number) => intl.formatDate(ms, { timeStyle: 'short' }),
+    time: (ms: number) => intl.formatDate(ms, { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }),
     number: (value: number) => intl.formatNumber(value),
+    typed: (text: string) =>
+      decimalFrom(text, intl.formatNumberToParts(1.5).find(({ type }) => type === 'decimal')?.value ?? '.'),
     list: (items: string[]) => intl.formatList(items, { type: 'conjunction' }),
   };
 }

@@ -297,3 +297,40 @@ it('keeps the link to a new shipment after its next event, and stops asking once
   await new Promise((done) => setTimeout(done, 2500));
   expect(asked).toBe(before);
 }, 40_000);
+
+it("doesn't show a company someone else's shipment", async () => {
+  const user = userEvent.setup();
+  open();
+  await user.click((await screen.findAllByRole('link', { name: /^GF-/ }))[2] as HTMLElement); // Tasman won it
+  expect(await screen.findByText('Glassware')).toBeVisible();
+  await user.click(inMenu('Nordhaven Logistics Forwarder'));
+  expect(await screen.findByText('Nordhaven Logistics has no part in this shipment.')).toBeVisible();
+  expect(screen.queryByText('Glassware')).toBeNull();
+  expect(screen.queryByText(/木/)).toBeNull();
+});
+
+it.each([
+  ['Booked', /^Booking: /, /^Booked: /],
+  ['Confirmed', /is confirming the booking/, /confirmed the booking/],
+  ['Cancelled', /refund is on its way/, /was refunded in full/],
+])('%s says it is still on its way until it is final', async (name, pending, done) => {
+  changed('/api/shipments/', (shipment) => ({
+    ...shipment, timeline: [event(name, { fee: '1' }, false), { ...event(name, { fee: '1' }), tx_hash: 'th_2' }],
+  }));
+  open();
+  await userEvent.click((await screen.findAllByRole('link', { name: /^GF-/ }))[2] as HTMLElement);
+  expect(await screen.findByText(pending)).toBeVisible();
+  expect(screen.getByText(done)).toBeVisible();
+});
+
+it('takes a decimal comma in French', async () => {
+  const user = userEvent.setup();
+  localStorage.setItem('gf-language', 'fr-FR');
+  open('/request-quotes');
+  const weight = await screen.findByLabelText('Poids unitaire, kg');
+  await user.clear(weight);
+  await user.type(weight, '450,5');
+  await screen.findByText(/^bloc /);
+  await user.click(screen.getByRole('button', { name: 'Envoyer à 3 transitaires' }));
+  expect(await screen.findByText(/450,5 kg/)).toBeVisible();
+});

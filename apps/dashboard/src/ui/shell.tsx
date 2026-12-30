@@ -21,7 +21,7 @@ export function Shell({ children, company }: { children: ReactNode; company?: Re
       <header className="app-head">
         <Link className="brand" to="/">
           <img className="on-light" src={logo} alt={APP} />
-          <img className="on-dark" src={darkLogo} alt="" />
+          <img className="on-dark" src={darkLogo} alt={APP} />
         </Link>
         {!mode.practice && <span className="env"><T id="env.testnet" /></span>}
         <nav className="app-nav" aria-label={text('nav.main')}>

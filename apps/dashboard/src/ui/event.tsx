@@ -10,15 +10,24 @@ const TOLD = new Set(['Funded', 'Delivered', 'Refunded']);
 export const isRepeat = ({ event, details }: TimelineEntry) =>
   event === 'EscrowBooked' || event === 'FeePaid' || (event === 'StatusChanged' && TOLD.has(details.status ?? ''));
 
+/** Money that moved in a block that isn't final yet: its words say it's still on its way. */
+const PENDING: Record<string, MessageId> = {
+  Booked: 'event.Booking',
+  EscrowBooked: 'event.Booking',
+  Confirmed: 'event.Confirming',
+  FeePaid: 'event.Confirming',
+  Cancelled: 'event.Cancelling',
+  MilestonePaid: 'event.MilestoneReleasing',
+  RefundPaid: 'event.Refunding',
+};
+
 const messageFor = ({ event, details, final }: TimelineEntry): MessageId => {
   if (event === 'StatusChanged') {
     if (details.status !== 'Released') return knownMessage(`status.${details.status}`, 'event.StatusChanged');
     return final ? 'event.Released' : 'event.Releasing';
   }
-  if (event === 'RefundPaid') return final ? 'event.RefundPaid' : 'event.Refunding';
-  if (event === 'MilestonePaid') return final ? 'event.MilestonePaid' : 'event.MilestoneReleasing';
   if (event === 'CheckpointAdded') return knownMessage(`event.${details.kind}`, 'event.Milestone');
-  return knownMessage(`event.${event}`, 'event.other');
+  return (!final && PENDING[event]) || knownMessage(`event.${event}`, 'event.other');
 };
 
 /** One thing that happened, in words. */

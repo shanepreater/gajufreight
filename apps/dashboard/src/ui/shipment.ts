@@ -88,30 +88,25 @@ export interface PaymentPart {
 }
 
 /** The price as it's paid, stage by stage. A stage is paid only once that is final. */
-export function paymentParts({ agreed, money, settled_money: settled }: ShipmentSummary): PaymentPart[] {
+export function paymentParts({ agreed, money, settled_money: settled, status }: ShipmentSummary): PaymentPart[] {
   if (!agreed) return [];
+  // `paid` says the stage itself was paid: a dispute's settlement can pay the forwarder too.
   const stages = [
-    ...agreed.schedule.map(({ location, pct }) => ({ place: location as string | null, pct })),
-    { place: null, pct: 100 - agreed.schedule.reduce((sum, { pct }) => sum + pct, 0) },
+    ...agreed.schedule.map(({ location, pct, paid }) => ({ place: location as string | null, pct, paid })),
+    { place: null, pct: 100 - agreed.schedule.reduce((sum, { pct }) => sum + pct, 0), paid: status === 'Released' },
   ];
   // Rounded on the running total, as the contract does it (release_milestone).
   let pcts = 0;
   let before = 0n;
-  const all = stages.map((stage) => {
-    pcts += stage.pct;
+  return stages.flatMap(({ place, pct, paid }) => {
+    pcts += pct;
     const reached = (agreed.price * BigInt(pcts)) / 100n;
     const amount = reached - before;
     before = reached;
-    return { ...stage, amount };
-  });
-  let reached = 0n;
-  return all.filter(({ amount }) => amount > 0n).map((part) => {
-    reached += part.amount;
-    const state: PartState =
-      (settled?.paid ?? 0n) >= reached ? 'paid'
-        : (money?.paid ?? 0n) >= reached ? 'releasing'
-          : money && money.held === 0n ? 'unpaid' : 'held';
-    return { ...part, state };
+    const state: PartState = paid
+      ? ((settled?.paid ?? 0n) >= reached ? 'paid' : 'releasing')
+      : (money?.held === 0n ? 'unpaid' : 'held');
+    return amount > 0n ? [{ place, pct, amount, state }] : [];
   });
 }
 

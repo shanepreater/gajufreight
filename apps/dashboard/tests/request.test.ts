@@ -1,6 +1,9 @@
 import { expect, it } from 'vitest';
-import { problemsIn } from '../src/screens/request-quotes.tsx';
+import { decimalFrom } from '../src/ui/format.ts';
+import { problemsIn as problems, sizesOf } from '../src/screens/request-quotes.tsx';
 
+const problemsIn = (given: typeof form, now: number, mark = '.') =>
+  problems(given, sizesOf(given, (typed) => decimalFrom(typed, mark)), now);
 const NOW = new Date(2026, 11, 30, 12).getTime();
 const line = { count: '3', length: '120', width: '100', height: '150', weight: '450' };
 const form = {
@@ -29,4 +32,11 @@ it.each([['20', undefined], ['21', 'request.problem.tooMany']])('%s packages', (
 
 it.each([['2026-12-30', false], ['2026-12-31', true], ['', false]])('deliver by %s is fine: %s', (deliverBy, fine) => {
   expect(problemsIn({ ...form, deliverBy }, NOW).deliverBy === undefined).toBe(fine);
+});
+
+it.each([
+  ['450.5', '.', 450.5], ['450,5', ',', 450.5], ['450.5', ',', 450.5], ['４５０．５', '.', 450.5], [' 7 ', '.', 7], ['.5', '.', 0.5],
+  ['1,000', '.', NaN], ['1.000,5', ',', NaN], ['1e3', '.', NaN], ['0x10', '.', NaN], ['', '.', NaN],
+])('reads "%s", with "%s" as the decimal mark, as %s', (typed, mark, value) => {
+  expect(decimalFrom(typed, mark)).toBe(value);
 });

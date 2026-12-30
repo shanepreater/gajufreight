@@ -7,12 +7,12 @@ import { EventText, isRepeat } from '../ui/event.tsx';
 import { shortAddress, timeOfHeight, useFormat } from '../ui/format.ts';
 import { T, useText } from '../ui/language.tsx';
 import { PageHead } from '../ui/shell.tsx';
-import { type PartState, packageCount, paymentParts, route, statusShown, maySee } from '../ui/shipment.ts';
+import { type PartState, packageCount, paymentParts, isMine, maySee, route, statusShown } from '../ui/shipment.ts';
 
 export function ShipmentPage() {
   const { id = '' } = useParams();
   const { data: shipment, error, refetch, dataUpdatedAt } = useShipment(id);
-  const { nameOf } = useCast();
+  const { me, nameOf } = useCast();
   const format = useFormat();
   const text = useText();
   const retry = () => void refetch();
@@ -21,6 +21,15 @@ export function ShipmentPage() {
       <>
         <PageHead title={text('shipment.title')} back />
         {error ? <Problem error={error} retry={retry} /> : <Loading id="loading.shipment" />}
+      </>
+    );
+  }
+  // As the list does: another company's shipment isn't shown here, though the chain is public (HLD §6.8).
+  if (!isMine(shipment, me)) {
+    return (
+      <>
+        <PageHead title={shipment.code} back />
+        <p className="alert info"><T id="shipment.notYours" values={{ company: me.name }} /></p>
       </>
     );
   }

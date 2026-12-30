@@ -17,6 +17,7 @@ async function check(page: Page, info: TestInfo, screen: string) {
   expect(extra, `${screen} is wider than the screen`).toBeLessThanOrEqual(0);
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
+    await expect(page.locator('.app-head').getByRole('link', { name: 'GajuFreight', exact: true })).toBeVisible();
     await page.screenshot({ path: info.outputPath(`${screen}-${colorScheme}.png`), fullPage: true, animations: 'disabled' });
   }
 }

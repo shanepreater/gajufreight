@@ -36,24 +36,29 @@ type Problems = Partial<Record<string, MessageId>>;
 
 const isoDay = (ms: number) => new Date(ms).toLocaleDateString('sv'); // yyyy-mm-dd, local time
 const endOfDay = (day: string) => new Date(`${day}T23:59`).getTime();
-const count = ({ lines }: Form) => lines.reduce((sum, line) => sum + (Number(line.count) || 0), 0);
-const contentsOf = (form: Form) =>
-  Array.from({ length: Math.min(Math.max(count(form), 0), MAX_PACKAGES) }, (_, index) => form.contents[index] ?? '');
-/** A size as it's sent: `Count` in the API's models. */
-const sent = (line: Line, size: keyof typeof PER_UNIT) => Math.round(Number(line[size]) * PER_UNIT[size]);
 
-export function problemsIn(form: Form, now: number): Problems {
+/** The sizes as numbers, or NaN where they aren't. `read` knows the language's decimal mark. */
+type Sizes = Record<(typeof SIZES)[number], number>;
+export const sizesOf = ({ lines }: Form, read: (typed: string) => number): Sizes[] =>
+  lines.map(({ count, length, width, height, weight }) => ({
+    count: read(count), length: read(length), width: read(width), height: read(height), weight: read(weight),
+  }));
+const countOf = (sizes: Sizes[]) => sizes.reduce((sum, { count }) => sum + (Number.isInteger(count) ? count : 0), 0);
+const contentsOf = (form: Form, count: number) =>
+  Array.from({ length: Math.min(count, MAX_PACKAGES) }, (_, index) => form.contents[index] ?? '');
+/** A size as it's sent: `Count` in the API's models. */
+const sent = (sizes: Sizes, size: keyof typeof PER_UNIT) => Math.round(sizes[size] * PER_UNIT[size]);
+
+export function problemsIn(form: Form, load: Sizes[], now: number): Problems {
   const found: Problems = {};
-  form.lines.forEach((line, index) => {
-    if (!(Number(line.count) > 0 && Number.isInteger(Number(line.count)))) {
-      found[`count-${index}`] = 'request.problem.count';
-    }
+  load.forEach((sizes, index) => {
+    if (!(sizes.count > 0 && Number.isInteger(sizes.count))) found[`count-${index}`] = 'request.problem.count';
     for (const size of ['length', 'width', 'height', 'weight'] as const) {
-      if (!(sent(line, size) > 0 && Number(line[size]) <= MAX_SIZE)) found[`${size}-${index}`] = `request.problem.${size}`;
+      if (!(sent(sizes, size) > 0 && sizes[size] <= MAX_SIZE)) found[`${size}-${index}`] = `request.problem.${size}`;
     }
   });
-  if (count(form) > MAX_PACKAGES) found['count-0'] = 'request.problem.tooMany';
-  contentsOf(form).forEach((text, index) => {
+  if (countOf(load) > MAX_PACKAGES) found['count-0'] = 'request.problem.tooMany';
+  contentsOf(form, countOf(load)).forEach((text, index) => {
     if (!text.trim()) found[`contents-${index}`] = 'request.problem.contents';
   });
   if (form.origin === form.destination) found.destination = 'request.problem.destination';
@@ -92,7 +97,10 @@ export function RequestQuotes() {
   const set = (change: Partial<Form>) => setForm((before) => ({ ...before, ...change }));
   const place = (code: string) => text(placeId(code), { code });
   const found = Object.values(problems).filter((id) => id !== undefined);
-  const weight = form.lines.reduce((sum, line) => sum + Number(line.count) * Number(line.weight), 0);
+  const load = sizesOf(form, format.typed);
+  const count = countOf(load);
+  const contents = contentsOf(form, count);
+  const weight = load.reduce((sum, sizes) => sum + sizes.count * sizes.weight, 0);
 
   if (me.role !== 'shipper') {
     return (
@@ -105,7 +113,7 @@ export function RequestQuotes() {
 
   const send = async (event: FormEvent) => {
     event.preventDefault();
-    const wrong = problemsIn(form, Date.now());
+    const wrong = problemsIn(form, load, Date.now());
     setProblems(wrong);
     setRefusal(null);
     if (Object.keys(wrong).length > 0) {
@@ -117,8 +125,8 @@ export function RequestQuotes() {
       signer: me.wallet,
       invited: form.invited,
       consignment: {
-        units: form.lines.map((line) => ({
-          count: Number(line.count),
+        units: load.map((line) => ({
+          count: line.count,
           length_mm: sent(line, 'length'),
           width_mm: sent(line, 'width'),
           height_mm: sent(line, 'height'),
@@ -130,7 +138,7 @@ export function RequestQuotes() {
         deliver_by: heightAtTime(endOfDay(form.deliverBy), height),
       },
       dispute: { panel, ...DISPUTE },
-      goods: { packages: contentsOf(form), deliver_to: `${form.name}, ${form.address}` },
+      goods: { packages: contents, deliver_to: `${form.name}, ${form.address}` },
     };
     const step: Step = { kind: 'request', path: '/shipments', body };
     setSending(true);
@@ -197,7 +205,7 @@ export function RequestQuotes() {
                   <button className="btn" type="button" onClick={() => set({ lines: form.lines.slice(0, -1) })}><T id="request.removeSize" /></button>
                 )}
               </div>
-              <Load count={count(form)} kilos={weight} />
+              <Load count={count} kilos={weight} />
             </div>
             <div className="grid mt-2">
               {(['origin', 'destination'] as const).map((field) => (
@@ -226,10 +234,10 @@ export function RequestQuotes() {
           <section className="card" aria-labelledby="inside">
             <div className="row spread"><h2 className="m-0" id="inside"><T id="request.inside" /></h2><Badge tone=""><T id="request.private" /></Badge></div>
             <div className="grid sm:grid-cols-3">
-              {contentsOf(form).map((contents, index) => (
+              {contents.map((inside, index) => (
                 <div key={index}>
                   <label htmlFor={`contents-${index}`}><T id="request.package" values={{ number: index + 1 }} /></label>
-                  <input id={`contents-${index}`} maxLength={200} value={contents} {...wrong(`contents-${index}`)}
+                  <input id={`contents-${index}`} maxLength={200} value={inside} {...wrong(`contents-${index}`)}
                     onChange={({ target }) => set({ contents: Object.assign([...form.contents], { [index]: target.value }) })} />
                   {problemText(`contents-${index}`)}
                 </div>
@@ -289,7 +297,7 @@ export function RequestQuotes() {
         <aside className="card lg:sticky lg:top-16" aria-labelledby="summary">
           <h2 id="summary"><T id="request.summary" /></h2>
           <dl className="facts">
-            <Fact label="request.fact.load"><Load count={count(form)} kilos={weight} /></Fact>
+            <Fact label="request.fact.load"><Load count={count} kilos={weight} /></Fact>
             <Fact label="request.fact.route"><T id="shipment.route" values={{ from: place(form.origin), to: place(form.destination) }} /></Fact>
             <Fact label="terms.deliverBy">
               {form.deliverBy && format.date(endOfDay(form.deliverBy))}

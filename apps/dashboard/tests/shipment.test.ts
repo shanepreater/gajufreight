@@ -110,6 +110,14 @@ describe('payments', () => {
     expect(paymentParts({ ...moving, agreed }).map(({ amount }) => amount)).toEqual([33n, 33n, 35n]);
   });
 
+  it("aren't marked paid by a dispute's settlement", () => {
+    const { agreed, money } = moving;
+    const settled = money && { ...money, held: 0n, paid: money.price / 2n, refunded: money.price / 2n };
+    const schedule = agreed?.schedule.map((stage) => ({ ...stage, paid: false })) ?? [];
+    const resolved = { ...moving, status: 'Resolved' as const, agreed: agreed && { ...agreed, schedule }, money: settled, settled_money: settled };
+    expect(states(resolved)).toEqual(['unpaid', 'unpaid', 'unpaid']);
+  });
+
   it('left over after a refund were not paid', () => {
     const money = moving.money && { ...moving.money, held: 0n, refunded: moving.money.held };
     expect(states({ ...moving, money, settled_money: money })).toEqual(['paid', 'unpaid', 'unpaid']);
