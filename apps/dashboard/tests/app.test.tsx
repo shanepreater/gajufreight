@@ -27,6 +27,8 @@ const open = (path = '/') => {
   window.history.replaceState(null, '', path);
   return render(<App />);
 };
+/** A choice in the menu. jsdom can't open popovers, so it stays hidden; the browser tests open it. */
+const inMenu = (name: string | RegExp) => screen.getByRole('button', { name, hidden: true });
 const refuse = (code: string, status: number) => () => Response.json({ code }, { status });
 
 it('always says it is practice, and offers no way to hide it', async () => {
@@ -43,10 +45,10 @@ it('shows each company its own work', async () => {
   const user = userEvent.setup();
   open();
   expect(await screen.findByText('2 quotes are in')).toBeVisible();
-  await user.selectOptions(screen.getByRole('combobox', { name: 'Act as' }), 'Tasman Freight Forwarding · Forwarder');
+  await user.click(inMenu('Tasman Freight Forwarding Forwarder'));
   expect(await screen.findByText('New request to quote')).toBeVisible();
   expect(screen.queryByText('2 quotes are in')).toBeNull();
-  await user.selectOptions(screen.getByRole('combobox', { name: 'Act as' }), 'Kiwa Global Logistics · Forwarder');
+  await user.click(inMenu('Kiwa Global Logistics Forwarder'));
   expect(await screen.findByText('No shipments yet')).toBeVisible();
 });
 
@@ -54,7 +56,7 @@ it('changes language, and remembers it', async () => {
   const user = userEvent.setup();
   open();
   await screen.findByRole('table'); // the page is rebuilt once the companies load
-  await user.selectOptions(screen.getByRole('combobox', { name: 'Language' }), 'ja-JP');
+  await user.click(inMenu(/^日本語/));
   expect(await screen.findByRole('heading', { level: 1, name: '輸送一覧' })).toBeVisible();
   expect(document.documentElement.lang).toBe('ja-JP');
   expect(localStorage.getItem('gf-language')).toBe('ja-JP');
@@ -149,7 +151,7 @@ it('hides other forwarders\' quotes from a forwarder', async () => {
   open();
   await user.click(within(await screen.findByRole('list')).getByRole('link', { name: 'View the shipment' }));
   expect(await screen.findByText('2,250 木')).toBeVisible();
-  await user.selectOptions(screen.getByRole('combobox', { name: 'Act as' }), 'Tasman Freight Forwarding · Forwarder');
+  await user.click(inMenu('Tasman Freight Forwarding Forwarder'));
   await waitFor(() => expect(screen.queryByText('2,250 木')).toBeNull());
   expect(screen.getByText('2,100 木')).toBeVisible();
 });
@@ -181,7 +183,7 @@ it('hides a counter-offer to another forwarder, on both screens', async () => {
   await userEvent.click(screen.getAllByRole('link', { name: 'My shipments' })[0] as HTMLElement);
   await screen.findByRole('table');
   expect(screen.queryByText(/1,900/)).toBeNull();
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Act as' }), 'Aroha Home Goods · Shipper');
+  await userEvent.click(inMenu('Aroha Home Goods Shipper'));
   expect((await screen.findAllByText(/1,900/)).length).toBeGreaterThan(0);
 });
 

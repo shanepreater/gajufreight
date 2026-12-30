@@ -4,7 +4,7 @@ import { type MessageId, T, knownMessage, useText } from './language.tsx';
 
 export type IconName =
   | 'ship' | 'truck' | 'door' | 'crane' | 'box' | 'check' | 'clock' | 'lock' | 'alert' | 'cross'
-  | 'file' | 'shield' | 'copy' | 'open' | 'back' | 'pen' | 'offline' | 'coin';
+  | 'file' | 'shield' | 'copy' | 'open' | 'back' | 'pen' | 'offline' | 'coin' | 'down';
 
 /** Decoration beside a word, never on its own. */
 export const Icon = ({ name }: { name: IconName }) => (

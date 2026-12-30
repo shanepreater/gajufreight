@@ -28,10 +28,7 @@ export function Shell({ children, company }: { children: ReactNode; company?: Re
           <NavLink to="/" end><T id="shipments.title" /></NavLink>
           {company && <RequestLink />}
         </nav>
-        <div className="row min-w-0">
-          {company}
-          <LanguagePicker />
-        </div>
+        {company ?? <Menu />}
       </header>
       <main id="main" className="stack">{children}</main>
       {company && <Footer />}
@@ -42,31 +39,59 @@ export function Shell({ children, company }: { children: ReactNode; company?: Re
 const RequestLink = () =>
   useCast().me.role === 'shipper' && <NavLink to="/request-quotes"><T id="request.title" /></NavLink>;
 
-export function CompanyPicker() {
-  const { me, players, become } = useCast();
-  const text = useText();
+const MENU = 'menu';
+
+/** What applies to every page, kept out of the header until it's asked for. */
+function Menu({ who, children }: { who?: string; children?: ReactNode }) {
+  const [language, choose] = useLanguage();
   return (
-    <select className="mt-0 w-auto max-w-full min-w-0" aria-label={text('company.picker')} value={me.id}
-      onChange={(event) => become(event.target.value)}>
-      {players.map(({ id, name, role }) => (
-        <option key={id} value={id}>
-          {text('company.option', { name, role: text(`role.${role}`) })}
-        </option>
-      ))}
-    </select>
+    <div className="app-menu">
+      <button className="btn" type="button" popoverTarget={MENU}>
+        {who && <span className="sr-only"><T id="menu.title" /></span>}
+        <span className="who">{who ?? <T id="menu.title" />}</span>
+        <Icon name="down" />
+      </button>
+      <div className="menu-panel" id={MENU} popover="auto">
+        {children}
+        <Choices title="language.picker">
+          {Object.entries(LANGUAGES).map(([tag, { name }]) => (
+            <Choice key={tag} chosen={tag === language} choose={() => choose(tag as Language)}>
+              <span lang={tag}>{name}</span>
+            </Choice>
+          ))}
+        </Choices>
+      </div>
+    </div>
   );
 }
 
-function LanguagePicker() {
-  const [language, choose] = useLanguage();
-  const text = useText();
+/** The menu, with the companies too. */
+export function CompanyMenu() {
+  const { me, players, become } = useCast();
   return (
-    <select className="mt-0 w-auto max-w-full min-w-0" aria-label={text('language.picker')} value={language}
-      onChange={(event) => choose(event.target.value as Language)}>
-      {Object.entries(LANGUAGES).map(([tag, { name }]) => (
-        <option key={tag} value={tag} lang={tag}>{name}</option>
-      ))}
-    </select>
+    <Menu who={me.name}>
+      <Choices title="company.picker">
+        {players.map(({ id, name, role }) => (
+          <Choice key={id} chosen={id === me.id} choose={() => become(id)}>
+            <span>{name} <small><T id={`role.${role}`} /></small></span>
+          </Choice>
+        ))}
+      </Choices>
+    </Menu>
+  );
+}
+
+function Choices({ title, children }: { title: MessageId; children: ReactNode }) {
+  return <div role="group" aria-labelledby={title}><h2 id={title}><T id={title} /></h2>{children}</div>;
+}
+
+/** Choosing closes the menu: the browser does that, and puts the focus back on its button. */
+function Choice({ chosen, choose, children }: { chosen: boolean; choose: () => void; children: ReactNode }) {
+  return (
+    <button className="menu-item" type="button" aria-pressed={chosen} onClick={choose}
+      popoverTarget={MENU} popoverTargetAction="hide">
+      {children}{chosen && <Icon name="check" />}
+    </button>
   );
 }
 

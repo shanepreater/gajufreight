@@ -9,7 +9,7 @@ import { ShipmentPage } from './screens/shipment-page.tsx';
 import { Sign } from './screens/sign.tsx';
 import { CastProvider } from './ui/company.tsx';
 import { LanguageProvider } from './ui/language.tsx';
-import { CompanyPicker, Shell } from './ui/shell.tsx';
+import { CompanyMenu, Shell } from './ui/shell.tsx';
 
 export function App() {
   const [queries] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: 1 } } }));
@@ -28,7 +28,7 @@ function Screens() {
   if (!isSuccess) return <Shell><CastProvider>{null}</CastProvider></Shell>;
   return (
     <CastProvider>
-      <Shell company={<CompanyPicker />}>
+      <Shell company={<CompanyMenu />}>
         <Routes>
           <Route path="/" element={<MyShipments />} />
           <Route path="/request-quotes" element={<RequestQuotes />} />

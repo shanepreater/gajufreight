@@ -19,7 +19,7 @@ npm run practice   # http://localhost:3001, reloads as you edit
 npm run dev        # http://localhost:3000, using the API on port 8000
 ```
 
-Use the menu at the top right to act as any of the [demo's companies](../../demo/README.md). Each tab keeps its own, so you can have the shipper in one and the forwarder in another.
+Open the menu at the top right to change language, or to act as any of the [demo's companies](../../demo/README.md). Each tab keeps its own, so you can have the shipper in one and the forwarder in another.
 
 ## Check it
 

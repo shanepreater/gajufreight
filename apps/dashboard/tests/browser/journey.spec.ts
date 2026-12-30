@@ -17,7 +17,7 @@ async function check(page: Page, info: TestInfo, screen: string) {
   expect(extra, `${screen} is wider than the screen`).toBeLessThanOrEqual(0);
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
-    await page.screenshot({ path: info.outputPath(`${screen}-${colorScheme}.png`), fullPage: true });
+    await page.screenshot({ path: info.outputPath(`${screen}-${colorScheme}.png`), fullPage: true, animations: 'disabled' });
   }
 }
 
@@ -37,6 +37,19 @@ for (const { name, locale, words, stretched } of RUNS) {
       await expect(page.getByRole('heading', { level: 1, name: words['shipments.title'] })).toBeVisible();
       await expect(page.getByRole('table').getByRole('link')).toHaveCount(4);
       await check(page, info, '1-shipments');
+
+      const menu = page.getByRole('button', { name: words['menu.title'] });
+      await menu.click();
+      const languages = page.getByRole('group', { name: words['language.picker'] });
+      await expect(languages.getByRole('button', { pressed: true })).toBeVisible();
+      await check(page, info, '1-menu');
+      const [button, panel] = [await menu.boundingBox(), await page.locator('.menu-panel').boundingBox()];
+      expect(panel?.y, 'the menu opens under its button, clear of the practice bar')
+        .toBeGreaterThanOrEqual((button?.y ?? 0) + (button?.height ?? 0));
+      await languages.getByRole('button', { pressed: true }).click();
+      await expect(languages).toBeHidden();
+      await expect(menu).toBeFocused();
+
 
       await page.getByRole('table').getByRole('link').nth(2).click();
       await expect(page.locator('.timeline li').first()).toBeVisible();
