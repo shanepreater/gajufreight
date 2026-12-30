@@ -31,7 +31,7 @@
   "stale.text": "Nous avons perdu le contact avec le réseau et réessayons en continu. Votre argent est en sécurité dans le contrat de chaque expédition. Dernière mise à jour : {time}.",
   "error.UNREACHABLE": "Impossible de joindre GajuFreight. Vérifiez votre connexion et réessayez. Rien n’a été envoyé.",
   "error.CHAIN_UNAVAILABLE": "Le réseau de test ne répond pas pour l’instant. Il revient généralement en quelques minutes : réessayez bientôt.",
-  "error.NOT_READ_YET": "Nous lisons encore la chaîne. Réessayez dans un instant.",
+  "error.NOT_READ_YET": "Nous lisons la chaîne pour retrouver vos expéditions. Après un redémarrage, cela peut prendre quelques minutes. Cette page se met à jour toute seule.",
   "error.DATABASE_UNAVAILABLE": "Impossible de charger les entreprises. Réessayez bientôt.",
   "error.NO_COMPANIES": "Aucune entreprise n’est encore configurée.",
   "error.UNEXPECTED_ANSWER": "Nous avons reçu une réponse incompréhensible. Rechargez la page. Si cela se reproduit, l’application et son service sont peut-être de versions différentes.",

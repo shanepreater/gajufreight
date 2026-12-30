@@ -31,7 +31,7 @@
   "stale.text": "We've lost contact with the network and keep trying. Your money is safe in each shipment's contract. Last updated {time}.",
   "error.UNREACHABLE": "We couldn't reach GajuFreight. Check your connection and try again. Nothing was sent.",
   "error.CHAIN_UNAVAILABLE": "The test network isn't answering just now. It usually comes back within a few minutes, so try again shortly.",
-  "error.NOT_READ_YET": "We're still reading the chain. Try again in a moment.",
+  "error.NOT_READ_YET": "We're reading the chain to find your shipments. After a restart this can take a few minutes. This page updates by itself.",
   "error.DATABASE_UNAVAILABLE": "We couldn't load the companies. Try again shortly.",
   "error.NO_COMPANIES": "No companies are set up yet.",
   "error.UNEXPECTED_ANSWER": "We got an answer we don't understand. Reload the page. If it happens again, the app and its service may be different versions.",

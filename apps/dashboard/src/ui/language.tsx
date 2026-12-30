@@ -1,9 +1,9 @@
 import { type ReactNode, createContext, use, useEffect, useState } from 'react';
 import { FormattedMessage, IntlProvider, useIntl } from 'react-intl';
 import { mode } from '#mode';
-import english from '../messages/en-GB.json';
-import french from '../messages/fr-FR.json';
-import japanese from '../messages/ja-JP.json';
+import english from '../messages/en-gb.json';
+import french from '../messages/fr-fr.json';
+import japanese from '../messages/ja-jp.json';
 
 export type MessageId = keyof typeof english;
 type Values = Record<string, ReactNode | ((parts: ReactNode[]) => ReactNode)>;
