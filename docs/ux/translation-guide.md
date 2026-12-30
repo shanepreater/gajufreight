@@ -27,7 +27,7 @@ Check signing, payment and dispute wording twice: translate it back to English w
 | Receiver (consignee) | The company the goods are delivered to. It never pays or signs | The buyer in a sale |
 | Quote | A forwarder's price, stages and date. Binding once accepted | An estimate |
 | Locked | The whole price is in the contract, and nobody can take it out alone | A bank account, trust or licensed escrow service, or a frozen account |
-| Stake to confirm | What the forwarder pays to take the job. It's our fee, and is **not returned** | A refundable deposit, or a bet |
+| Stake to confirm | What the forwarder pays to take the job. It's our fee, and is **not returned**. True while `bond_bps` is 0; if that changes, so must this term ([ADR 0018](../adr/0018-confirmation-bond.md)) | A refundable deposit, or a bet |
 | Stage payment | Part of the price, paid when an independent company confirms a stage | An instalment on a loan |
 | Releasing | Sent, but could still be undone | Paid |
 | Final | Can't be undone. Only now is money "paid" | Merely confirmed or received |
