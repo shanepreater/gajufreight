@@ -14,7 +14,6 @@ from typing import Literal
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from sqlalchemy import create_engine
 from sqlalchemy.exc import OperationalError
 
 from gajufreight_api import (
@@ -27,7 +26,7 @@ from gajufreight_api import (
 from gajufreight_api.api_docs import DESCRIPTION, TAGS, Documented
 from gajufreight_api.bookings import Bookings
 from gajufreight_api.chain_reader import ChainReader
-from gajufreight_api.companies import Companies
+from gajufreight_api.companies import Companies, open_database
 from gajufreight_api.documents import Documents
 from gajufreight_api.errors import ApiError
 from gajufreight_api.poller import Poller
@@ -104,7 +103,7 @@ def _add_demo(app: FastAPI, demo: DemoSettings) -> None:
         ):
             relay = Relay(node, tx_builder, demo.public_url)
             app.state.relay = relay
-            engine = create_engine(demo.database, connect_args={"connect_timeout": 3})
+            engine = open_database(demo.database)
             app.state.companies = Companies(engine)
             store = ShipmentStore()
             app.state.shipments = store

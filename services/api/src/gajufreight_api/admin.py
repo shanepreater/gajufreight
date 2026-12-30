@@ -10,9 +10,9 @@ from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import Engine
 
-from gajufreight_api.companies import Companies
+from gajufreight_api.companies import Companies, open_database
 from gajufreight_api.settings import database_url, demo_settings
 
 
@@ -36,7 +36,7 @@ def main() -> None:
 
     if arguments.command == "load-demo" and demo_settings(os.environ) is None:
         parser.error("load-demo needs DEMO_MODE=1: these companies are fictional")
-    engine = create_engine(database_url(os.environ))
+    engine = open_database(database_url(os.environ))
     if arguments.command == "migrate":
         migrate(engine)
         print("app database is up to date")

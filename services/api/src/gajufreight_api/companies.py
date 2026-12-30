@@ -11,12 +11,14 @@ from uuid import UUID
 from pydantic import ConfigDict, TypeAdapter
 from sqlalchemy import (
     ARRAY,
+    URL,
     Column,
     Engine,
     MetaData,
     Table,
     Text,
     Uuid,
+    create_engine,
     delete,
     insert,
     select,
@@ -37,6 +39,11 @@ COMPANY = Table(
     Column("address", Text),
     Column("wallet", Text, unique=True),
 )
+
+
+def open_database(url: URL) -> Engine:
+    """Return a pool that replaces dropped connections and gives up after 3 seconds."""
+    return create_engine(url, pool_pre_ping=True, connect_args={"connect_timeout": 3})
 
 
 class Company(Documented):

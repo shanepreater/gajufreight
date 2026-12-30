@@ -15,7 +15,7 @@ from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.exc import IntegrityError, OperationalError
 
 from gajufreight_api import admin
-from gajufreight_api.companies import METADATA, Companies
+from gajufreight_api.companies import METADATA, Companies, open_database
 from gajufreight_api.settings import database_url
 
 pytestmark = pytest.mark.integration
@@ -131,3 +131,20 @@ def test_a_wallet_used_twice_loads_nothing(engine: Engine, tmp_path: Path) -> No
     with pytest.raises(IntegrityError):
         companies.load(clash)
     assert companies.all() == before
+
+
+def test_a_dropped_connection_is_replaced(
+    engine: Engine, settings: dict[str, str]
+) -> None:
+    ours = open_database(database_url(settings))
+    companies = Companies(ours)
+    companies.all()
+    with engine.connect() as other:
+        other.execute(
+            text(
+                "SELECT pg_terminate_backend(pid) FROM pg_stat_activity"
+                " WHERE usename = current_user AND pid <> pg_backend_pid()"
+            )
+        )
+    assert companies.all() == []
+    ours.dispose()
