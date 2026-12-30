@@ -70,7 +70,9 @@ class SigningStatus(Documented):
     signer: str
     """Account that must sign."""
     state: SigningState
-    """How far it has got."""
+    """Moves from `waiting` to `submitted`, `included` and `final`, or back
+    to `submitted` if its block is dropped. It can also end as `replaced` by a newer
+    request, `expired`, or `rejected` by the node."""
     tx_hash: str | None
     """Transaction, once signed."""
     height: int | None
@@ -106,6 +108,8 @@ def fetch(
         | {
             400: "`WRONG_ANSWER`, `MALFORMED`, `TX_CHANGED` or `BAD_SIGNATURE`: not "
             "exactly our transaction, signed by the right account for this network",
+            409: f"{CLOSED[409]}. Or `TRANSACTION_IN_PROGRESS`: the signer's last "
+            "transaction isn't in a block yet, so answer again shortly",
             413: "`ANSWER_TOO_LARGE`: over 64 KiB",
             503: "`CHAIN_UNAVAILABLE`",
         }

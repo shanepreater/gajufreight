@@ -9,7 +9,9 @@ Builds each step of a shipment as an unsigned transaction. A wallet signs it; th
 never holds a key.
 
 **How a step works:** post to it, open the `link` in the answer with a wallet, and
-follow `/signing-requests/{id}` until it is `final`. The shipment then shows the result.
+follow `/signing-requests/{id}` until it is `final`, `replaced`, `expired` or
+`rejected`. Only `final` with `succeeded: true` means it worked; `succeeded: false`
+means the contract refused it.
 
 - **Amounts** are puck, as text: 1 Gaju is 1000000000000000000 (10^18) puck.
 - **Deadlines** are key-block heights. A key block takes about 3 minutes.

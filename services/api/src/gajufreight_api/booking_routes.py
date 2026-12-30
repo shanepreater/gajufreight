@@ -57,6 +57,10 @@ REFUSED = {
 }
 STEP = REFUSED | UNKNOWN | INVALID
 NO_GOODS = {404: "`UNKNOWN_SHIPMENT`, or `UNKNOWN_DOCUMENT` if not requested here"}
+UNAGREED = {
+    409: f"`NOT_AGREED`: no offer has been accepted, or its terms can't be read. "
+    f"{REFUSED[409]}"
+}
 ALTERED = {500: "`ALTERED_DOCUMENT`: a stored document no longer matches its hash"}
 BookingsDependency = Annotated[Bookings, Depends(get_bookings)]
 
@@ -66,7 +70,10 @@ BookingsDependency = Annotated[Bookings, Depends(get_bookings)]
     responses=refusals(
         REFUSED
         | INVALID
-        | {400: "`WRONG_PACKAGE_COUNT`: describe one package for each unit"}
+        | {
+            400: "`WRONG_PACKAGE_COUNT`: describe one package for each unit",
+            503: "`CHAIN_UNAVAILABLE`: try again shortly",
+        }
     ),
 )
 def request_quotes(body: NewRequest, bookings: BookingsDependency) -> ToSign:
@@ -102,11 +109,7 @@ def accept(
 
 @router.post(
     "/{shipment_id}/book",
-    responses=refusals(
-        STEP
-        | NO_GOODS
-        | {409: f"`NOT_AGREED`: no offer has been accepted. {REFUSED[409]}"}
-    ),
+    responses=refusals(STEP | NO_GOODS | UNAGREED),
     openapi_extra=NO_BODY,
 )
 def book(shipment_id: ShipmentId, bookings: BookingsDependency) -> ToSign:
@@ -114,7 +117,9 @@ def book(shipment_id: ShipmentId, bookings: BookingsDependency) -> ToSign:
     return bookings.book(shipment_id)
 
 
-@router.post("/{shipment_id}/confirm", responses=refusals(STEP), openapi_extra=NO_BODY)
+@router.post(
+    "/{shipment_id}/confirm", responses=refusals(STEP | UNAGREED), openapi_extra=NO_BODY
+)
 def confirm(shipment_id: ShipmentId, bookings: BookingsDependency) -> ToSign:
     """Commit to the job and pay the bond (the forwarder signs)."""
     return bookings.confirm(shipment_id)

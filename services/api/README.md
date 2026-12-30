@@ -22,7 +22,7 @@ DEMO_MODE=1 uv run uvicorn gajufreight_api.main:app --reload --no-access-log   #
 
 Swagger is at `/docs` on the running API (http://localhost:8000/docs), and its OpenAPI file is at `/openapi.json`. It covers every endpoint, field and refusal, with an example you can send from the page.
 
-A test fails if an endpoint is added without its description, field text, refusals or example. Describe a field in the text under it, and list refusals with `refusals()` ([`api_docs.py`](src/gajufreight_api/api_docs.py)). The page's own scripts come from a public CDN, so it needs an internet connection.
+Tests fail if an endpoint is added without its description, field text, example or list of refusal statuses, or if a refusal code is explained nowhere. They can't tell whether a code is listed on the right endpoint, so check that by hand. Describe a field in the text under it, and list refusals with `refusals()` ([`api_docs.py`](src/gajufreight_api/api_docs.py)). The page's own scripts come from a public CDN, so it needs an internet connection.
 
 ## Booking steps
 
@@ -77,7 +77,7 @@ Errors, besides the contract's:
 
 States: `waiting` → `submitted` → `included` → `final`, or `replaced`, `expired` or `rejected`. `rejected` means the node refused every attempt for about a minute: testnet can refuse a valid transaction for a few seconds, so it is posted again until then. One that may have reached the network is followed until it is mined or expires, never rejected. A block can still be dropped while a request is `included`, so it can go back to `submitted`, and is posted again.
 
-Errors are `{"code": …}`: `UNKNOWN_REQUEST` (404), `ALREADY_ANSWERED` (409), `REQUEST_CLOSED` (410), `ANSWER_TOO_LARGE` (413), `WRONG_ANSWER`, `MALFORMED`, `TX_CHANGED`, `BAD_SIGNATURE` (400) and `CHAIN_UNAVAILABLE` (503).
+Errors are `{"code": …}`: `UNKNOWN_REQUEST` (404), `ALREADY_ANSWERED` and `TRANSACTION_IN_PROGRESS` (409), `REQUEST_CLOSED` (410), `ANSWER_TOO_LARGE` (413), `WRONG_ANSWER`, `MALFORMED`, `TX_CHANGED`, `BAD_SIGNATURE` (400) and `CHAIN_UNAVAILABLE` (503).
 
 **The link's token is a secret**, so access logs stay off and our own logs name requests by `id` only.
 

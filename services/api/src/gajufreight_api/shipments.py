@@ -166,7 +166,7 @@ class Money(Documented):
     arbiters: Puck = 0
     """Paid to the arbiters."""
     fee: Puck = 0
-    """GajuFreight's fee, taken from the forwarder's bond."""
+    """GajuFreight's fee, taken from the forwarder's bond; 0 until it confirms."""
     bond_held: Puck = 0
     """Forwarder's bond still in the contract."""
     deposit_held: Puck = 0

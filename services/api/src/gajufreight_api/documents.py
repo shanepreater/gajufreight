@@ -39,7 +39,7 @@ class Goods(Manifest):
     """The off-chain details of a shipment, with its delivery code once booked."""
 
     delivery_code: str | None
-    """Six digits the customer gives the driver, once booked."""
+    """Six digits the customer gives the driver; null until a booking is requested."""
 
 
 class Job(BaseModel):

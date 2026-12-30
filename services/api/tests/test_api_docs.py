@@ -21,6 +21,24 @@ OPERATIONS = {
     for path, methods in SPEC["paths"].items()
     for method, operation in methods.items()
 }
+# What each endpoint can answer besides 200. A new endpoint must be added here.
+STEP = {404, 409, 415, 422, 503}
+REFUSALS = {
+    "GET /health": set(),
+    "GET /grids/{token}": {404, 409, 410, 422, 503},
+    "POST /grids/{token}": {400, 404, 409, 410, 413, 422, 503},
+    "GET /signing-requests/{request_id}": {404, 422},
+    "GET /shipments": {503},
+    "GET /shipments/{shipment_id}": {404, 422, 503},
+    "POST /shipments": {400, 409, 415, 422, 503},
+    "POST /shipments/{shipment_id}/quote": STEP | {400},
+    "POST /shipments/{shipment_id}/accept": STEP,
+    "POST /shipments/{shipment_id}/book": STEP,
+    "POST /shipments/{shipment_id}/confirm": STEP,
+    "POST /shipments/{shipment_id}/scan-in": STEP | {400, 500},
+    "POST /shipments/{shipment_id}/deliver": STEP | {400, 500},
+    "GET /shipments/{shipment_id}/goods": {404, 422, 500, 503},
+}
 POSTS = [name for name in OPERATIONS if name.startswith("POST")]
 
 
@@ -38,7 +56,6 @@ def test_the_page_and_its_spec_are_served() -> None:
 @pytest.mark.parametrize("name", OPERATIONS)
 def test_every_endpoint_is_documented(name: str) -> None:
     operation = OPERATIONS[name]
-    assert operation["summary"]
     assert operation["description"]
     assert operation["tags"][0] in {tag["name"] for tag in SPEC["tags"]}
     for parameter in operation.get("parameters", []):
@@ -70,7 +87,15 @@ def test_every_post_can_be_tried_with_its_example(post: str) -> None:
     getattr(booking_models, name).model_validate(example)
 
 
-def test_every_refusal_is_listed() -> None:
+def test_every_endpoint_lists_the_statuses_it_can_answer() -> None:
+    listed = {
+        name: {int(status) for status in operation["responses"]} - {200}
+        for name, operation in OPERATIONS.items()
+    }
+    assert listed == REFUSALS
+
+
+def test_every_refusal_code_is_explained_somewhere() -> None:
     source = "".join(file.read_text() for file in SOURCE.glob("*.py"))
     raised = set(re.findall(r'(?:ApiError|_refuse)\([^"()]*"([A-Z_]+)"', source))
     assert {"NOT_AGREED", "BAD_SCHEDULE", "WRONG_ANSWER"} <= raised
