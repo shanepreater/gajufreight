@@ -11,29 +11,35 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
+from gajufreight_api.api_docs import Documented
 from gajufreight_api.errors import ApiError
 
 MAX_WRONG_CODES = 5  # ADR 0006
 
 
-class Package(BaseModel):
+class Package(Documented):
     """One package, by the id on its label."""
 
     id: str
+    """Number on its label, such as `P1`."""
     contents: str
+    """What is in it."""
 
 
-class Manifest(BaseModel):
+class Manifest(Documented):
     """What is being moved, and where to. Only its hash is public."""
 
     packages: list[Package]
+    """Every package in the shipment."""
     deliver_to: str
+    """Delivery name and address."""
 
 
 class Goods(Manifest):
     """The off-chain details of a shipment, with its delivery code once booked."""
 
     delivery_code: str | None
+    """Six digits the customer gives the driver, once booked."""
 
 
 class Job(BaseModel):

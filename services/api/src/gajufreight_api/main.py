@@ -14,9 +14,9 @@ from typing import Literal
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
 
 from gajufreight_api import __version__, booking_routes, relay_routes, shipment_routes
+from gajufreight_api.api_docs import DESCRIPTION, TAGS, Documented
 from gajufreight_api.bookings import Bookings
 from gajufreight_api.chain_reader import ChainReader
 from gajufreight_api.documents import Documents
@@ -34,20 +34,27 @@ logger = logging.getLogger(__name__)
 POLL_SECONDS = 3.0  # about a microblock
 
 
-class Health(BaseModel):
+class Health(Documented):
     """Liveness response."""
 
     status: Literal["ok"]
+    """Always `ok`."""
     version: str
+    """API's version."""
 
 
 def create_app(demo: DemoSettings | None = None) -> FastAPI:
     """Build the application. Use this in tests to get a fresh instance."""
-    app = FastAPI(title="GajuFreight API", version=__version__)
+    app = FastAPI(
+        title="GajuFreight API",
+        version=__version__,
+        description=DESCRIPTION,
+        openapi_tags=TAGS,
+    )
 
     @app.get("/health", tags=["ops"])
     def health() -> Health:
-        """Report that the service is running (no I/O, so not async)."""
+        """Report that the service is running."""
         return Health(status="ok", version=__version__)
 
     @app.exception_handler(ApiError)

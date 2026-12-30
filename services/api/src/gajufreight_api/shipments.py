@@ -8,8 +8,9 @@ terms too large for an event come from the call that carried them (ADR 0013).
 from collections.abc import Iterable, Sequence
 from typing import Annotated, cast
 
-from pydantic import BaseModel, Field, PlainSerializer
+from pydantic import Field, PlainSerializer
 
+from gajufreight_api.api_docs import Documented
 from gajufreight_api.chain_reader import ChainEvent, contract_address
 
 # Amounts are puck (10^18 = 1 Gaju), past what JavaScript's numbers hold exactly, so
@@ -60,118 +61,179 @@ CONTRACT_FIELDS = {"quote", "escrow", "leg"}  # logged as accounts, like any add
 KINDS = {"CheckpointAdded": CHECKPOINT_KINDS, "ChargeProposed": CHARGE_KINDS}
 
 
-class Milestone(BaseModel):
+class Milestone(Documented):
     """Part of the price, paid when an attestor records this location."""
 
     location: str
+    """Place whose scan-in pays this stage."""
     pct: int
+    """Share of the price, in percent."""
     paid: bool = False
+    """Whether it has been paid."""
 
 
-class Terms(BaseModel):
+class Terms(Documented):
     """What a forwarder offers, or what was agreed."""
 
     price: Puck
+    """Whole price, in puck."""
     schedule: list[Milestone]
-    deadline: int  # key-block height
+    """Stages paid on the way; the rest is paid on delivery."""
+    deadline: int
+    """Last key-block height before the shipper can claim a refund."""
     attestors: list[str]
-    replace: tuple[str, str] | None  # an arbiter swapped: outgoing, newcomer
+    """Accounts that may record scans and the delivery."""
+    replace: tuple[str, str] | None
+    """Arbiter to swap: outgoing, then newcomer. Accepting the offer agrees to it."""
 
 
-class Offer(BaseModel):
+class Offer(Documented):
     """One invited forwarder's side of the negotiation."""
 
     forwarder: str
+    """Invited forwarder's account."""
     terms: Terms | None = None
-    valid_until: int | None = None  # key-block height
-    terms_hash: str | None = None  # what the requester accepts
-    countered_price: Puck | None = None  # waiting for the forwarder's answer
+    """Terms offered; null before an offer, or if they can't be read."""
+    valid_until: int | None = None
+    """Last key-block height at which it can be accepted."""
+    terms_hash: str | None = None
+    """Hash of the terms. Send it back to accept exactly these."""
+    countered_price: Puck | None = None
+    """Price the shipper asked for, while it waits for an answer."""
     declined: bool = False
+    """Whether the forwarder has declined."""
 
 
-class CargoLine(BaseModel):
+class CargoLine(Documented):
     """Identical units, as stated on the request."""
 
     count: int
+    """How many units."""
     length_mm: int
+    """Length of one unit, in millimetres."""
     width_mm: int
+    """Width of one unit, in millimetres."""
     height_mm: int
+    """Height of one unit, in millimetres."""
     weight_g: int
+    """Weight of one unit, in grams."""
 
 
-class Consignment(BaseModel):
+class Consignment(Documented):
     """What is moving, and where."""
 
     units: list[CargoLine]
+    """Goods, one line for each kind of unit."""
     origin: str
+    """Where it leaves from, as a UN/LOCODE."""
     destination: str
+    """Where it goes, as a UN/LOCODE."""
     incoterm: str
+    """Agreed Incoterm, such as `FCA`."""
     deliver_by: int | None
+    """Latest delivery deadline an offer may have, as a key-block height."""
 
 
-class Dispute(BaseModel):
+class Dispute(Documented):
     """Who settles a dispute, and how."""
 
     panel: list[str]
+    """Arbiters' accounts."""
     quorum: int
+    """How many arbiters must vote the same way."""
     window: int
+    """Key blocks the arbiters have to decide."""
     fallback: int
+    """Percentage paid to the forwarder if they don't decide."""
     challenge: int
+    """Key blocks in which a delivery can be challenged."""
 
 
-class Money(BaseModel):
+class Money(Documented):
     """Where the money is: ``price`` = ``paid + refunded + arbiters + held``.
 
     The bond, the dispute deposit and extra charges are on top of the price.
     """
 
     price: Puck
+    """Agreed price."""
     held: Puck
-    paid: Puck = 0  # to the forwarder
-    refunded: Puck = 0  # to the shipper
+    """Still in the contract."""
+    paid: Puck = 0
+    """Paid to the forwarder."""
+    refunded: Puck = 0
+    """Returned to the shipper."""
     arbiters: Puck = 0
-    fee: Puck = 0  # taken from the forwarder's bond
+    """Paid to the arbiters."""
+    fee: Puck = 0
+    """GajuFreight's fee, taken from the forwarder's bond."""
     bond_held: Puck = 0
+    """Forwarder's bond still in the contract."""
     deposit_held: Puck = 0
-    charges: Puck = 0  # accepted extras, paid straight to the forwarder
+    """Dispute deposit still in the contract."""
+    charges: Puck = 0
+    """Accepted extra charges, paid straight to the forwarder."""
 
 
-class TimelineEntry(BaseModel):
+class TimelineEntry(Documented):
     """One thing that happened, and the transaction that proves it."""
 
     event: str
+    """Name of the contract's event."""
     details: dict[str, str]
+    """Event's fields, by name."""
     caller: str
+    """Account that signed the transaction."""
     tx_hash: str
+    """Transaction that proves it."""
     height: int
-    time: int  # Unix milliseconds
+    """Key-block height."""
+    time: int
+    """Time, in Unix milliseconds."""
     final: bool
+    """Whether it can no longer be dropped."""
 
 
-class ShipmentSummary(BaseModel):
+class ShipmentSummary(Documented):
     """A shipment as a list shows it, from the request for quotes onwards."""
 
-    id: str  # the quote request's address
+    id: str
+    """Quote request's contract address."""
     escrow: str | None = None
-    parent: str | None = None  # the main escrow, if this is a leg
+    """Contract holding the money, once booked."""
+    parent: str | None = None
+    """Main shipment's escrow, if this is a leg."""
     status: str = "Requested"
+    """Contract's status, such as `Quoted`, `InTransit` or `Released`."""
     shipper: str
-    forwarder: str | None = None  # once agreed
+    """Shipper's account."""
+    forwarder: str | None = None
+    """Forwarder's account, once agreed."""
     consignment: Consignment
-    money: Money | None = None  # once booked
-    settled_money: Money | None = None  # the same, counting only what is final
-    requested_at: int  # Unix milliseconds
-    final: bool = True  # nothing here can still be dropped
+    """Goods and route that forwarders price."""
+    money: Money | None = None
+    """Where the money is, once booked, counting what could still be dropped."""
+    settled_money: Money | None = None
+    """The same, counting only what is final. Show money as paid from here."""
+    requested_at: int
+    """Time of the request, in Unix milliseconds."""
+    final: bool = True
+    """Whether nothing here can still be dropped."""
 
 
 class Shipment(ShipmentSummary):
     """A shipment in full."""
 
-    job: str  # the hash of the goods and the consignee, which stay off-chain
+    job: str
+    """Hash of the goods and the consignee, which stay off-chain."""
     dispute: Dispute
+    """Arbiters and rules agreed for a dispute."""
     offers: list[Offer]
+    """One for each invited forwarder, answered or not."""
     agreed: Terms | None = None
+    """Terms the shipper accepted."""
     timeline: list[TimelineEntry] = Field(default_factory=list)
+    """Everything that has happened, oldest first."""
 
 
 def shipments_from(events: Sequence[ChainEvent], final: int) -> list[Shipment]:
