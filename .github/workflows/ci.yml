@@ -43,6 +43,8 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
+          cache: npm
+          cache-dependency-path: apps/dashboard/package-lock.json
 
       - name: Set up uv (Python version from .python-version)
         uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
@@ -92,6 +94,21 @@ jobs:
       - name: Demo runs every customer scenario
         if: ${{ !cancelled() }}
         run: node scripts/demo/run-demo.js --fast
+
+      # ── Dashboard (ADR 0023) ─────────────────────────────────────────────
+      # Its browser tests run locally, to keep minutes low (apps/dashboard/README.md).
+      - name: Install the dashboard from its lockfile
+        id: dashboard-install
+        if: ${{ !cancelled() }}
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix apps/dashboard
+
+      - name: Dashboard types and lint
+        if: ${{ !cancelled() && steps.dashboard-install.outcome == 'success' }}
+        run: npm run check --prefix apps/dashboard
+
+      - name: Dashboard tests, languages and build
+        if: ${{ !cancelled() && steps.dashboard-install.outcome == 'success' }}
+        run: npm test --prefix apps/dashboard
 
       # ── Contracts (ADR 0014) ─────────────────────────────────────────────
       - name: Set up Erlang/OTP 27
