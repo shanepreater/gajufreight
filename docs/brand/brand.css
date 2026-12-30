@@ -32,6 +32,8 @@
   --gf-warning-surface: #FEF7E6;
   --gf-danger: #B91C1C;
   --gf-danger-surface: #FEF2F2;
+  --gf-practice: #6D28D9;
+  --gf-on-practice: #FFFFFF;
   color-scheme: light;
 }
 
@@ -56,6 +58,8 @@
     --gf-warning-surface: #422006;
     --gf-danger: #F87171;
     --gf-danger-surface: #450A0A;
+    --gf-practice: #6D28D9;
+    --gf-on-practice: #FFFFFF;
     color-scheme: dark;
   }
 }
@@ -78,6 +82,8 @@
   --gf-warning-surface: #422006;
   --gf-danger: #F87171;
   --gf-danger-surface: #450A0A;
+  --gf-practice: #6D28D9;
+  --gf-on-practice: #FFFFFF;
   color-scheme: dark;
 }
 
@@ -114,6 +120,8 @@
   --color-warning-surface: var(--gf-warning-surface);
   --color-danger: var(--gf-danger);
   --color-danger-surface: var(--gf-danger-surface);
+  --color-practice: var(--gf-practice);
+  --color-on-practice: var(--gf-on-practice);
 }
 
 @theme {
@@ -194,6 +202,12 @@
   .app-nav a { display: inline-flex; align-items: center; min-height: var(--spacing-target); padding: 0 0.75rem; color: var(--gf-ink); font-size: var(--text-sm); font-weight: 600; text-decoration: none; }
   .app-nav a:hover { text-decoration: underline; }
   .app-nav a[aria-current] { box-shadow: inset 0 -3px var(--gf-accent); }
+
+  /* Practice mode: nothing is real. The bar stays in view and a frame runs round the page,
+     so no screen, or screenshot of one, can pass for the live app. Used for nothing else. */
+  .practice-bar { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; align-items: center; justify-content: space-between; padding: 0.25rem 1.25rem; background: var(--gf-practice); color: var(--gf-on-practice); font-size: var(--text-sm); }
+  .practice-bar .btn { border-color: var(--gf-on-practice); background: none; color: var(--gf-on-practice); }
+  .practice-frame { position: fixed; inset: 0; z-index: 30; border: 4px solid var(--gf-practice); pointer-events: none; }
 
   /* Layout helpers */
   .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }

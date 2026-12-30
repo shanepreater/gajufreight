@@ -462,6 +462,8 @@
   --gf-warning-surface: #FEF7E6;
   --gf-danger: #B91C1C;
   --gf-danger-surface: #FEF2F2;
+  --gf-practice: #6D28D9;
+  --gf-on-practice: #FFFFFF;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -484,6 +486,8 @@
     --gf-warning-surface: #422006;
     --gf-danger: #F87171;
     --gf-danger-surface: #450A0A;
+    --gf-practice: #6D28D9;
+    --gf-on-practice: #FFFFFF;
     color-scheme: dark;
   }
 }
@@ -506,6 +510,8 @@
   --gf-warning-surface: #422006;
   --gf-danger: #F87171;
   --gf-danger-surface: #450A0A;
+  --gf-practice: #6D28D9;
+  --gf-on-practice: #FFFFFF;
   color-scheme: dark;
 }
 :root, [data-theme] {
@@ -732,6 +738,32 @@
   }
   .app-nav a[aria-current] {
     box-shadow: inset 0 -3px var(--gf-accent);
+  }
+  .practice-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.25rem 1.25rem;
+    background: var(--gf-practice);
+    color: var(--gf-on-practice);
+    font-size: var(--text-sm);
+  }
+  .practice-bar .btn {
+    border-color: var(--gf-on-practice);
+    background: none;
+    color: var(--gf-on-practice);
+  }
+  .practice-frame {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    border: 4px solid var(--gf-practice);
+    pointer-events: none;
   }
   .grid {
     display: grid;

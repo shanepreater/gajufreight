@@ -58,6 +58,8 @@ Tokens are semantic, so one class works in both themes. The dark theme follows t
 | `warning-surface` | `#FEF7E6` | `#422006` | Warning badge |
 | `danger` | `#B91C1C` | `#F87171` | Errors, irreversible |
 | `danger-surface` | `#FEF2F2` | `#450A0A` | Irreversible panel, error badge |
+| `practice` | `#6D28D9` | `#6D28D9` | Practice mode only: its bar and the frame round the page |
+| `on-practice` | `#FFFFFF` | `#FFFFFF` | Text on the practice bar |
 
 **Rules:**
 
@@ -105,6 +107,7 @@ Text needs 4.5:1. Borders, focus rings and marks need 3:1. The [colour chart](co
 | `info` | `surface-alt` | Focus ring and pending text on panels | 4.5:1 | 5.67:1 | 5.77:1 |
 | `danger` | `surface-alt` | Error text on panels | 4.5:1 | 5.88:1 | 5.31:1 |
 | `line-strong` | `surface-alt` | Control borders on panels | 3:1 | 4.39:1 | 5.78:1 |
+| `on-practice` | `practice` | Practice bar | 4.5:1 | 7.10:1 | 7.10:1 |
 
 ## 4. Typography
 
