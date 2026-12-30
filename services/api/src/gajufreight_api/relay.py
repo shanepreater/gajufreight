@@ -7,6 +7,7 @@ so a restart forgets them; durable storage is #77.
 """
 
 import logging
+import re
 import secrets
 import threading
 from collections.abc import Callable
@@ -85,6 +86,21 @@ class SigningRequest:
         }
 
 
+def check_worth_signing(tx: UnsignedTx) -> None:
+    """Refuse a transaction the chain would refuse: signing it only burns the fee.
+
+    The code is the contract's own (docs/contract-interface.md) where it gave one.
+    """
+    if tx.refusal in {"insufficient_funds", "account_not_found"}:
+        raise ApiError("INSUFFICIENT_FUNDS", 409)
+    if tx.refusal is not None:
+        logger.info("the chain would refuse this: %s", tx.refusal)
+        is_code = re.fullmatch(r"[A-Z][A-Z_]+", tx.refusal)
+        raise ApiError(tx.refusal if is_code else "CALL_REFUSED", 409)
+    if tx.fee_estimate is None:
+        raise ApiError("CHAIN_UNAVAILABLE", 503)  # it couldn't be tried
+
+
 class Relay:
     """Opens signing requests, takes wallets' answers, and follows them to finality."""
 
@@ -118,6 +134,7 @@ class Relay:
             network_id=self._node.network.network_id,
             unsigned=build(),
         )
+        check_worth_signing(request.unsigned)
         with self._lock:
             # Much can happen during a build: another request signed, or a fork.
             self._refuse_if_submitted(signer)

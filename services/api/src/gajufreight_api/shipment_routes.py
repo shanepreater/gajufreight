@@ -37,6 +37,16 @@ class ShipmentStore:
             raise ApiError("NOT_READ_YET", 503)
         return self._latest
 
+    def find(self, shipment_id: str) -> Shipment:
+        """Return one shipment; while catching up, a missing one may just be unread."""
+        reading, shipments = self.latest()
+        for shipment in shipments:
+            if shipment.id == shipment_id:
+                return shipment
+        if reading.read_to < reading.height:
+            raise ApiError("NOT_READ_YET", 503)
+        raise ApiError("UNKNOWN_SHIPMENT", 404)
+
 
 class ShipmentList(BaseModel):
     """The shipments, and how much of the chain they account for."""
@@ -69,10 +79,4 @@ def list_shipments(store: StoreDependency) -> ShipmentList:
 @router.get("/{shipment_id}")
 def get_shipment(shipment_id: str, store: StoreDependency) -> Shipment:
     """Return one shipment with its offers, terms and timeline."""
-    reading, shipments = store.latest()
-    for shipment in shipments:
-        if shipment.id == shipment_id:
-            return shipment
-    if reading.read_to < reading.height:
-        raise ApiError("NOT_READ_YET", 503)
-    raise ApiError("UNKNOWN_SHIPMENT", 404)
+    return store.find(shipment_id)

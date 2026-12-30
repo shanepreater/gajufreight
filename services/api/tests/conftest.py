@@ -1,5 +1,6 @@
 """A pretend chain and tx-builder, so the relay's rules are tested without a network."""
 
+import hashlib
 from collections.abc import Iterator
 from dataclasses import replace
 
@@ -16,7 +17,12 @@ from gajufreight_chain.models import (
 )
 from gajufreight_chain.networks import TESTNET
 from gajufreight_chain.node import NodeClient, NodeError
-from gajufreight_chain.tx_builder import SignedCheck, TxBuilderClient, UnsignedTx
+from gajufreight_chain.tx_builder import (
+    HashPart,
+    SignedCheck,
+    TxBuilderClient,
+    UnsignedTx,
+)
 
 # Nothing listens on these ports: a unit test never reaches a real chain.
 DEMO = DemoSettings(
@@ -94,6 +100,31 @@ class FakeTxBuilder(TxBuilderClient):
     def __init__(self) -> None:
         super().__init__("http://tx-builder")
         self.networks: list[str] = []
+        self.calls: list[dict[str, object]] = []
+        self.hashed: list[list[HashPart]] = []
+        self.reads: list[dict[str, object]] = []  # views, which are never signed
+        self.fee_terms: dict[str, int] = {}
+        self.settings = {'"max_price"': 0, '"max_attestors"': 10}
+        self.refusal: str | None = None
+        self.untried = False
+
+    def build_call(self, **call: object) -> UnsignedTx:
+        tx = unsigned()
+        if call["function"] in {"fees", "setting"}:
+            self.reads.append(call)
+            args = call["args"]
+            assert isinstance(args, list)
+            found = self.settings[args[0]] if args else self.fee_terms
+            return tx.model_copy(update={"returned": found})
+        self.calls.append(call)
+        if self.untried:
+            return tx.model_copy(update={"fee_estimate": None})
+        return tx.model_copy(update={"refusal": self.refusal})
+
+    def hash(self, parts: list[HashPart]) -> str:
+        self.hashed.append(parts)
+        body = repr(parts).encode()
+        return "#" + hashlib.blake2b(body, digest_size=32).hexdigest()
 
     def check_signed(
         self, *, unsigned: str, signed: str, signer: str, network_id: str

@@ -3,6 +3,8 @@
 import json
 import threading
 from collections.abc import Iterator
+from dataclasses import replace
+from pathlib import Path
 
 import pytest
 from fastapi import FastAPI
@@ -125,14 +127,21 @@ def test_the_demo_endpoints_exist_only_when_switched_on() -> None:
         "/signing-requests/{request_id}",
         "/shipments",
         "/shipments/{shipment_id}",
+        "/shipments/{shipment_id}/quote",
+        "/shipments/{shipment_id}/accept",
+        "/shipments/{shipment_id}/book",
+        "/shipments/{shipment_id}/confirm",
+        "/shipments/{shipment_id}/scan-in",
+        "/shipments/{shipment_id}/deliver",
+        "/shipments/{shipment_id}/goods",
     }
 
 
-def test_the_demo_starts_and_stops_its_background_work() -> None:
+def test_the_demo_starts_and_stops_its_background_work(tmp_path: Path) -> None:
     def running() -> set[str]:
         return {thread.name for thread in threading.enumerate()}
 
-    with TestClient(create_app(DEMO)) as client:
+    with TestClient(create_app(replace(DEMO, data_dir=tmp_path))) as client:
         assert client.get("/grids/nope").json() == {"code": "UNKNOWN_REQUEST"}
         assert {"relay", "reader"} <= running()
     assert not {"relay", "reader"} & running()

@@ -28,6 +28,7 @@ def test_reads_the_environment_and_stays_on_testnet(node: str) -> None:
             "NODE_URL": node,
             "TX_BUILDER_URL": "http://b:2",
             "PUBLIC_URL": "https://demo.example",
+            "DATA_DIR": "/data",
         }
     )
     assert settings is not None
@@ -35,6 +36,7 @@ def test_reads_the_environment_and_stays_on_testnet(node: str) -> None:
     assert settings.network.network_id == TESTNET.network_id
     assert settings.tx_builder_url == "http://b:2"
     assert settings.public_url == "https://demo.example"
+    assert settings.data_dir == Path("/data")
 
 
 @pytest.mark.parametrize(
