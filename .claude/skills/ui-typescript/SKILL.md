@@ -30,6 +30,7 @@ Base the UI on the wireframes in `docs/wireframes/`. Follow the layout, spacing,
 English, Japanese and French from the first screen ([ADR 0024](../../../docs/adr/0024-languages.md)).
 
 - No text in components, including `aria-label`, `alt` and CSS `content`. Every string is a message, in every launch language.
+- Translations come from that language's `translate-…` skill. English follows `ux-designer`.
 - Whole sentences with named placeholders. Never join fragments.
 - Format numbers, dates and lists with `Intl`. Pass amounts as exact decimal text.
 
