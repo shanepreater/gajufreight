@@ -24,7 +24,16 @@
     "kinds": ["forwarder"],
     "place": null,
     "address": null,
-    "wallet": null
+    "wallet": "ak_2bmRQvbEtiowfk6vcdUUXLNghDT6w4CYNZFs28h9Fojb1yM5CT"
+  },
+  {
+    "id": "6d3d0f0e-0001-4000-8000-000000000011",
+    "name": "Kiwa Global Logistics",
+    "country": "NZ",
+    "kinds": ["forwarder"],
+    "place": null,
+    "address": null,
+    "wallet": "ak_2ai46GHiYMEQbSYuLQA4rjWJ43BatD6BrYJ2JWb3n7QYNKrGgK"
   },
   {
     "id": "6d3d0f0e-0001-4000-8000-000000000004",
