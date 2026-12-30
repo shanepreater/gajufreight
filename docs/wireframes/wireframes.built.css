@@ -748,7 +748,7 @@
     gap: 0.25rem 1rem;
     align-items: center;
     justify-content: space-between;
-    padding: 0.25rem 1.25rem;
+    padding: 0.5rem 1.25rem 0.25rem;
     background: var(--gf-practice);
     color: var(--gf-on-practice);
     font-size: var(--text-sm);
@@ -1778,8 +1778,25 @@
     margin-top: 1rem;
   }
   @media (max-width: 640px) {
+    .practice-bar {
+      flex-wrap: nowrap;
+      padding-inline: 1rem;
+    }
+    .practice-bar .btn {
+      flex: none;
+    }
     .app-head {
       padding: 0.5rem 1rem;
+    }
+    .app-head > .row {
+      flex-wrap: nowrap;
+      width: 100%;
+    }
+    .app-head > .row > * {
+      flex: 0 1 8rem;
+    }
+    .app-head > .row > :first-child:not(:last-child) {
+      flex: 1 1 0;
     }
     .app-nav {
       order: 3;

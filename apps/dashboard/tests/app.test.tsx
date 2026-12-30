@@ -60,7 +60,7 @@ it('sends a request for quotes, from the form to final', async () => {
   const user = userEvent.setup();
   open('/request-quotes');
   await screen.findByText(/^block /); // the height is needed to set the deadline
-  await user.click(screen.getByRole('button', { name: 'Send to 2 forwarders' }));
+  await user.click(screen.getByRole('button', { name: 'Send to 3 forwarders' }));
   expect(await screen.findByRole('heading', { name: 'Send your request for quotes' })).toBeVisible();
   expect(screen.getByText('No payment now')).toBeVisible();
   expect(screen.getByText('3 packages, 120 × 100 × 150 cm, 450 kg each')).toBeVisible();
@@ -78,7 +78,7 @@ it('says what to fix before anything is sent', async () => {
   const weight = await screen.findByLabelText('Weight each, kg');
   await user.clear(weight);
   await user.selectOptions(screen.getByLabelText('To'), 'CNYTN');
-  await user.click(screen.getByRole('button', { name: 'Send to 2 forwarders' }));
+  await user.click(screen.getByRole('button', { name: 'Send to 3 forwarders' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('2 things to fix');
   expect(weight).toBeInvalid();
   expect(weight).toHaveAccessibleDescription('Enter a weight above 0');
@@ -101,9 +101,9 @@ it('explains a refusal in plain words, and keeps the form', async () => {
   await screen.findByText(/^block /);
   mode.fetch = vi.fn((path: string, init?: RequestInit) =>
     init?.method === 'POST' ? Promise.resolve(refuse('INSUFFICIENT_FUNDS', 409)()) : answer(path, init));
-  await user.click(screen.getByRole('button', { name: 'Send to 2 forwarders' }));
+  await user.click(screen.getByRole('button', { name: 'Send to 3 forwarders' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('doesn\'t hold enough');
-  expect(screen.getByRole('button', { name: 'Send to 2 forwarders' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Send to 3 forwarders' })).toBeEnabled();
 });
 
 it.each([
@@ -122,6 +122,16 @@ it.each([
   await user.click(within(alert).getByRole('button', { name: 'Try again' }));
   expect(await screen.findByRole('table')).toBeVisible();
 });
+
+it('waits calmly, then shows the list, when the chain has not been read yet', async () => {
+  instead({ '/api/shipments': refuse('NOT_READ_YET', 503) });
+  open();
+  expect(await screen.findByText(/updates by itself/, undefined, { timeout: 4000 })).toBeVisible();
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(screen.getByText('Catching up')).toBeVisible();
+  mode.fetch = answer;
+  expect(await screen.findByRole('table', undefined, { timeout: 7000 })).toBeVisible();
+}, 15_000);
 
 it('says when the list is still being read from the chain', async () => {
   instead({ '/api/shipments': () => Response.json({ shipments: [], height: 10, read_to: 4 }) });

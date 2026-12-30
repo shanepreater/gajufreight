@@ -1,6 +1,8 @@
 /** What the API sends, checked as it arrives. Its docs (/docs) explain each field. */
 import { z } from 'zod';
 
+z.config({ jitless: true }); // its faster parser is built with eval, which our policy blocks
+
 const puck = z.string().regex(/^\d+$/).transform(BigInt); // too large for a number
 
 const company = z.object({

@@ -81,7 +81,7 @@ export function RequestQuotes() {
     deliverBy: isoDay(Date.now() + 38 * DAY),
     name: receiver?.name ?? '',
     address: receiver?.address ?? '',
-    invited: forwarders.slice(0, 2).flatMap(({ wallet }) => wallet ?? []),
+    invited: forwarders.flatMap(({ wallet }) => wallet ?? []),
   }));
   const [problems, setProblems] = useState<Problems>({});
   const [sending, setSending] = useState(false);

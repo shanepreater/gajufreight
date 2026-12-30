@@ -4,7 +4,7 @@ import { mode } from '#mode';
 import darkLogo from '../../../../docs/brand/logo/logo-horizontal-dark.svg';
 import logo from '../../../../docs/brand/logo/logo-horizontal.svg';
 import { useShipments } from '../api/client.ts';
-import { Badge, Icon } from './basics.tsx';
+import { Badge, Icon, isStillReading } from './basics.tsx';
 import { useCast } from './company.tsx';
 import { useFormat } from './format.ts';
 import { LANGUAGES, type Language, type MessageId, T, useLanguage, useText } from './language.tsx';
@@ -46,7 +46,7 @@ export function CompanyPicker() {
   const { me, players, become } = useCast();
   const text = useText();
   return (
-    <select className="mt-0 w-auto max-w-full" aria-label={text('company.picker')} value={me.id}
+    <select className="mt-0 w-auto max-w-full min-w-0" aria-label={text('company.picker')} value={me.id}
       onChange={(event) => become(event.target.value)}>
       {players.map(({ id, name, role }) => (
         <option key={id} value={id}>
@@ -61,7 +61,7 @@ function LanguagePicker() {
   const [language, choose] = useLanguage();
   const text = useText();
   return (
-    <select className="mt-0 w-auto max-w-full" aria-label={text('language.picker')} value={language}
+    <select className="mt-0 w-auto max-w-full min-w-0" aria-label={text('language.picker')} value={language}
       onChange={(event) => choose(event.target.value as Language)}>
       {Object.entries(LANGUAGES).map(([tag, { name }]) => (
         <option key={tag} value={tag} lang={tag}>{name}</option>
@@ -71,12 +71,12 @@ function LanguagePicker() {
 }
 
 function Footer() {
-  const { data, isError } = useShipments();
+  const { data, error } = useShipments();
   const format = useFormat();
-  const behind = data !== undefined && data.read_to < data.height;
-  const [tone, sync] = isError || !data
-    ? (['warn', 'sync.lost'] as const)
-    : behind ? (['pending', 'sync.behind'] as const) : (['ok', 'sync.ok'] as const);
+  const behind = isStillReading(error) || (!data && !error) || (data && data.read_to < data.height);
+  const [tone, sync] = behind
+    ? (['pending', 'sync.behind'] as const)
+    : error ? (['warn', 'sync.lost'] as const) : (['ok', 'sync.ok'] as const);
   return (
     <footer className="app-foot">
       <span className="row">

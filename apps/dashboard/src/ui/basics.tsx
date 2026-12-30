@@ -46,8 +46,14 @@ export function ErrorText({ error }: { error: Error }) {
   return <T id={knownMessage(`error.${code}`, 'error.other')} values={{ code }} />;
 }
 
+/** After a restart the API reads the chain first. That's a wait, not a fault. */
+export const isStillReading = (error: Error | null) => error !== null && codeOf(error) === 'NOT_READ_YET';
+
 /** Nothing can be shown: what happened, and one next step. */
 export function Problem({ error, retry }: { error: Error; retry: () => void }) {
+  if (isStillReading(error)) {
+    return <p className="alert info" role="status"><ErrorText error={error} /></p>;
+  }
   return (
     <div className="alert error" role="alert">
       <Icon name="alert" />
