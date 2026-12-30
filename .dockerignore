@@ -11,5 +11,10 @@ gaju-private
 **/node_modules
 **/_build
 contracts/build
-docs
+# The app's image needs the brand's styles, logo and font.
+docs/*
+!docs/brand
+**/dist
+**/test-results
+**/playwright-report
 scripts/wireframes
