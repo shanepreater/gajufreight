@@ -20,7 +20,9 @@ DEMO_MODE=1 uv run uvicorn gajufreight_api.main:app --reload --no-access-log   #
 
 ## Booking steps
 
-Each one builds a transaction, tries it on the chain, and returns it for one wallet to sign. **The contract decides** who may do what and when: a call it would refuse is never offered for signing, and its own [error code](../../docs/contract-interface.md) comes back instead.
+Each one builds a transaction, tries it on the chain, and returns it for one wallet to sign. **The contract decides** who may do what and when: a call it would refuse is never offered for signing, and its own [error code](../../docs/contract-interface.md) comes back instead. The one exception is an offer's terms: the contracts check those only at booking, when it's too late to change them, so the API refuses bad ones first, with the same codes.
+
+Send every `POST` as `application/json`, even with no body: another website can't do that from someone's browser unasked.
 
 | Request | Signed by | Body |
 | :--- | :--- | :--- |
@@ -39,13 +41,15 @@ The answer has the wallet's `link`, an `id` to follow at `/signing-requests/{id}
 - **Stages pay in order:** a scan at a later stage's place is recorded but pays nothing, and has to be made again once the earlier stages are paid.
 - **Off-chain:** goods, notes and scans are stored in `DATA_DIR`. The chain gets a hash, salted so nobody can guess what is behind it, and a document that no longer matches its hash is never returned.
 - **Delivery code:** the last payment is released at once only with the right code *and* every package. Otherwise it waits for the shipper, or for the challenge window. After 5 wrong tries the code is locked, and delivery can still be recorded without it.
-- **Not here yet:** sign-in ([#81](https://github.com/shanepreater/gajufreight/issues/81), [#82](https://github.com/shanepreater/gajufreight/issues/82)). Until then anyone who can reach the API can read `goods`, which is why these exist only in the demo.
+- **Not here yet:** sign-in ([#81](https://github.com/shanepreater/gajufreight/issues/81), [#82](https://github.com/shanepreater/gajufreight/issues/82)). Until then anyone who can reach the API can read `goods`, or lock a delivery code by guessing, which is why these exist only in the demo.
 
 Errors, besides the contract's:
 
 | Code | Status | When |
 | :--- | :--- | :--- |
-| `BAD_REQUEST` | 422 | The body is wrong; `fields` says where |
+| `BAD_REQUEST` | 422 | The body is wrong, or an address is mistyped; `fields` says where |
+| `BAD_SCHEDULE`, `BAD_DEADLINE`, `CONFLICTED_ATTESTOR`, `CONFLICTED_ARBITER` | 400 | An offer that could be accepted but never booked: stages above 100% or repeating a place, a deadline already past, or a forwarder who would also be an attestor or arbiter |
+| `JSON_ONLY` | 415 | A `POST` not sent as `application/json` |
 | `WRONG_PACKAGE_COUNT`, `UNKNOWN_PACKAGE`, `WRONG_DELIVERY_CODE` | 400 | The goods don't match the consignment, or a scan or code doesn't match the shipment |
 | `UNKNOWN_DOCUMENT` | 404 | The shipment wasn't requested through this API, so it doesn't hold its goods |
 | `NOT_AGREED` | 409 | No offer has been accepted |

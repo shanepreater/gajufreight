@@ -7,7 +7,7 @@ refuse.
 
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from gajufreight_api.documents import Documents, Goods, Manifest, Package
 from gajufreight_api.errors import ApiError
@@ -21,12 +21,12 @@ from gajufreight_api.shipments import (
     Shipment,
 )
 from gajufreight_api.sophia import (
-    ADDRESS,
     HASH,
     TEXT,
     Literal,
     address,
     digest,
+    is_account,
     some,
     sophia,
 )
@@ -34,7 +34,14 @@ from gajufreight_chain.tx_builder import HashPart, TxBuilderClient
 
 FEE_CAP_BPS = 1000  # fee_due in shipment-escrow.aes: never above 10% of the price
 
-Address = Annotated[str, Field(pattern=ADDRESS)]
+
+def _account(value: str) -> str:
+    if not is_account(value):
+        raise ValueError("not an account address")
+    return value
+
+
+Address = Annotated[str, AfterValidator(_account)]
 Hash = Annotated[str, Field(pattern=HASH)]
 Label = Annotated[str, Field(pattern=TEXT)]
 Height = Annotated[int, Field(gt=0)]
@@ -99,7 +106,7 @@ class NewRequest(Body):
 
 
 class Stage(Body):
-    """Part of the price, paid when this place or event is recorded."""
+    """Part of the price, paid when the goods are scanned in at this place."""
 
     location: Label
     pct: Annotated[int, Field(ge=1, le=100)]
@@ -112,7 +119,7 @@ class NewQuote(Body):
     price: PuckText
     schedule: list[Stage] = Field(max_length=100)
     deadline: Height
-    attestors: list[Address] = Field(min_length=1, max_length=20)
+    attestors: list[Address] = Field(min_length=1, max_length=10)
     valid_until: Height
 
 
@@ -230,6 +237,7 @@ class Bookings:
     def quote(self, shipment_id: str, body: NewQuote) -> ToSign:
         """Offer a price."""
         shipment = self._shipments.find(shipment_id)
+        self._check_bookable(shipment, body)
         terms = {
             "price": int(body.price),
             "schedule": [(stage.location, stage.pct) for stage in body.schedule],
@@ -308,7 +316,8 @@ class Bookings:
         shipment, escrow = self._booked(shipment_id)
         everything = self._check_packages(shipment, body)
         if body.code is not None:
-            # Only someone who can confirm delivery may use up a try at the code.
+            # A typing mistake shouldn't use up a try. It doesn't stop a stranger, who
+            # can name an attestor until there is sign-in (#81).
             if shipment.agreed is None or body.signer not in shipment.agreed.attestors:
                 raise ApiError("UNAUTHORIZED", 409)
             self._documents.check_delivery_code(shipment.job, body.code)
@@ -389,6 +398,23 @@ class Bookings:
         )
         check_worth_signing(read)
         return FeeTerms.model_validate(read.returned)
+
+    def _check_bookable(self, shipment: Shipment, offer: NewQuote) -> None:
+        """Refuse terms the escrow would refuse at booking (``init_booking``).
+
+        The quote contract doesn't check them, and once accepted they can't be changed.
+        """
+        reading, _ = self._shipments.latest()
+        places = [stage.location for stage in offer.schedule]
+        total = sum(stage.pct for stage in offer.schedule)
+        if total > 100 or len(places) != len(set(places)):
+            raise ApiError("BAD_SCHEDULE", 400)
+        if offer.deadline <= reading.height:
+            raise ApiError("BAD_DEADLINE", 400)
+        if offer.signer in offer.attestors:
+            raise ApiError("CONFLICTED_ATTESTOR", 400)
+        if offer.signer in shipment.dispute.panel:
+            raise ApiError("CONFLICTED_ARBITER", 400)
 
     def _booked(self, shipment_id: str) -> tuple[Shipment, str]:
         shipment = self._shipments.find(shipment_id)

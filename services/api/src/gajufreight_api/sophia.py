@@ -4,11 +4,13 @@ What people type ends up inside these literals, so text that could close a strin
 start something else is refused here, whatever the request models already checked.
 """
 
+import hashlib
 import re
 from collections.abc import Mapping
 
 ADDRESS = r"^(ak|ct)_[1-9A-HJ-NP-Za-km-z]{30,60}$"
 HASH = r"^#[0-9a-f]{64}$"
+BASE58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 TEXT = r"^[A-Za-z0-9][A-Za-z0-9 _-]{0,31}$"  # places, stages and codes
 
 
@@ -21,6 +23,20 @@ class Literal(str):
 def address(value: str) -> Literal:
     """Return an ``ak_…`` or ``ct_…`` address as a literal."""
     return _checked(ADDRESS, value)
+
+
+def is_account(value: str) -> bool:
+    """Tell a real account address from a mistyped one, by its checksum."""
+    if not (value.startswith("ak_") and re.fullmatch(ADDRESS, value)):
+        return False
+    number = 0
+    for character in value.removeprefix("ak_"):
+        number = number * 58 + BASE58.index(character)
+    if number >= 1 << 36 * 8:
+        return False
+    body = number.to_bytes(36)  # the 32-byte key, then 4 bytes of checksum
+    checksum = hashlib.sha256(hashlib.sha256(body[:32]).digest()).digest()[:4]
+    return body[32:] == checksum
 
 
 def digest(value: str) -> Literal:

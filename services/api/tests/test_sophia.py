@@ -1,6 +1,6 @@
 import pytest
 
-from gajufreight_api.sophia import Literal, address, digest, some, sophia
+from gajufreight_api.sophia import Literal, address, digest, is_account, some, sophia
 
 ACCOUNT = "ak_YpyBQTAAj5jh7ZVZJkhK57XRTr4nLVXSJfAbWN4RoNsSibu3L"
 
@@ -55,3 +55,19 @@ def test_only_hashes_pass_as_hashes() -> None:
 def test_anything_else_is_a_mistake_of_ours(value: object) -> None:
     with pytest.raises(TypeError):
         sophia(value)
+
+
+@pytest.mark.parametrize(
+    ("value", "real"),
+    [
+        (ACCOUNT, True),
+        (ACCOUNT[:-1] + "M", False),
+        (ACCOUNT.replace("Yp", "pY"), False),
+        (ACCOUNT.replace("ak_", "ct_"), False),
+        ("ak_" + "z" * 60, False),  # more than 36 bytes
+        ("ak_" + "1" * 50, False),
+        ("", False),
+    ],
+)
+def test_a_mistyped_account_is_noticed(value: str, real: bool) -> None:
+    assert is_account(value) is real

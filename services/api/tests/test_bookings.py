@@ -1,5 +1,6 @@
 """Each booking step: what it asks the wallet to sign, and what it refuses."""
 
+import hashlib
 import json
 from collections.abc import Iterator
 from copy import deepcopy
@@ -23,7 +24,16 @@ GAJU = 10**18
 
 
 def account(letter: str) -> str:
-    return "ak_" + letter * 40
+    """Make a valid address: 32 bytes and a checksum, in base 58."""
+    key = letter.encode() * 32
+    checksum = hashlib.sha256(hashlib.sha256(key).digest()).digest()[:4]
+    number, text = int.from_bytes(key + checksum), ""
+    while number:
+        number, digit = divmod(number, 58)
+        text = (
+            "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"[digit] + text
+        )
+    return f"ak_{text}"
 
 
 SHIPPER, FORWARDER, PORT, DRIVER = map(account, "SFPD")
@@ -109,6 +119,7 @@ class World:
             "ak_shipper": SHIPPER,
             "ak_forwarder": FORWARDER,
             "ak_port": PORT,
+            "ak_a": ARBITERS[0],
             "#00": self.job,
         }
         events = {
@@ -157,7 +168,7 @@ def world(relay: Relay, tx_builder: FakeTxBuilder, tmp_path: Path) -> Iterator[W
     app.state.bookings = Bookings(relay, tx_builder, store, documents, PLATFORM)
     store.publish(Reading([], 0, 9, 9))
     tx_builder.fee_terms = {"fee_bps": 100, "min_fee": GAJU, "bond_bps": 0}
-    with TestClient(app) as client:
+    with TestClient(app, headers={"content-type": "application/json"}) as client:
         yield World(client, tx_builder, tmp_path)
 
 
@@ -215,6 +226,8 @@ def test_a_request_is_sent_to_the_platform_with_the_goods_kept_back(
     ("path", "value"),
     [
         ("signer", 'ak_x", "'),
+        ("signer", SHIPPER[:-1] + ("2" if SHIPPER[-1] == "1" else "1")),
+        ("signer", SHIPPER.replace("ak_", "ct_")),
         ("invited", []),
         ("invited", [FORWARDER] * 21),
         ("consignment.units", []),
@@ -253,15 +266,72 @@ def test_every_package_must_be_described(world: World) -> None:
     assert world.refused("", body) == (400, "WRONG_PACKAGE_COUNT")
 
 
-def test_a_web_page_cannot_post_without_asking(world: World) -> None:
-    # Browsers send text/plain across sites with no permission check.
+@pytest.mark.parametrize("path", ["", f"/{QUOTE}/book", f"/{QUOTE}/confirm"])
+@pytest.mark.parametrize("sent_as", ["text/plain", ""])
+def test_a_web_page_cannot_post_without_asking(
+    world: World, path: str, sent_as: str
+) -> None:
+    # Browsers send these across sites with no permission check. The last two steps
+    # have no body, so nothing else would notice.
+    world.go_to("booked")
     response = world.client.post(
-        "/shipments",
+        f"/shipments{path}",
         content=json.dumps(REQUEST),
-        headers={"content-type": "text/plain"},
+        headers={"content-type": sent_as},
     )
-    assert response.status_code == 422
+    assert (response.status_code, response.json()) == (415, {"code": "JSON_ONLY"})
     assert world.tx.calls == []
+
+
+@pytest.mark.parametrize(
+    ("change", "code"),
+    [
+        ({"schedule": [("CNYTN", 60), ("NLRTM", 41)]}, "BAD_SCHEDULE"),
+        ({"schedule": [("CNYTN", 20), ("CNYTN", 30)]}, "BAD_SCHEDULE"),
+        ({"deadline": 9}, "BAD_DEADLINE"),
+        ({"attestors": [PORT, FORWARDER]}, "CONFLICTED_ATTESTOR"),
+        ({"signer": ARBITERS[0]}, "CONFLICTED_ARBITER"),
+    ],
+)
+def test_an_offer_that_could_never_be_booked_is_refused(
+    world: World, change: dict[str, object], code: str
+) -> None:
+    # The quote contract takes these; the escrow would refuse them after acceptance.
+    world.go_to("requested")
+    assert world.refused(f"/{QUOTE}/quote", offer(change)) == (400, code)
+    assert world.tx.calls == []
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"schedule": []},
+        {"schedule": [("CNYTN", 60), ("NLRTM", 40)]},
+        {"deadline": 10},
+        {"attestors": [account(letter) for letter in "GHIJKLMNOP"]},
+    ],
+)
+def test_offers_at_the_limits_are_taken(
+    world: World, change: dict[str, object]
+) -> None:
+    world.go_to("requested")
+    assert world.post(f"/{QUOTE}/quote", offer(change))[0] == 200
+
+
+def test_an_offer_names_at_most_ten_attestors(world: World) -> None:
+    world.go_to("requested")
+    body = offer({"attestors": [account(letter) for letter in "GHIJKLMNOPQ"]})
+    status, answer = world.post(f"/{QUOTE}/quote", body)
+    assert (status, answer["fields"]) == (422, ["attestors"])
+
+
+def offer(change: dict[str, object]) -> dict[str, object]:
+    body = {**OFFER, **change}
+    if "schedule" in change:
+        stages = change["schedule"]
+        assert isinstance(stages, list)
+        body["schedule"] = [{"location": at, "pct": pct} for at, pct in stages]
+    return body
 
 
 def test_an_offer_carries_its_terms_and_the_fee_it_will_cost(world: World) -> None:
@@ -400,7 +470,7 @@ def test_a_delivery_pays_at_once_only_with_the_code_and_everything(
     assert str(code) not in json.dumps(bundle)
 
 
-def test_a_stranger_cannot_use_up_the_tries_at_the_code(world: World) -> None:
+def test_only_an_attestors_address_can_try_the_code(world: World) -> None:
     world.go_to("booked")
     body = {"signer": SHIPPER, "packages": ALL, "code": "000000"}
     for _ in range(6):

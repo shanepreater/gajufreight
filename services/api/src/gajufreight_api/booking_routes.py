@@ -18,6 +18,7 @@ from gajufreight_api.bookings import (
     ToSign,
 )
 from gajufreight_api.documents import Goods
+from gajufreight_api.errors import ApiError
 
 
 def no_store(response: Response) -> None:
@@ -25,8 +26,17 @@ def no_store(response: Response) -> None:
     response.headers["Cache-Control"] = "no-store"
 
 
+def json_only(request: Request) -> None:
+    """Refuse what another website could send from someone's browser unasked."""
+    sent_as = request.headers.get("content-type", "").split(";")[0].strip().lower()
+    if request.method == "POST" and sent_as != "application/json":
+        raise ApiError("JSON_ONLY", 415)
+
+
 router = APIRouter(
-    prefix="/shipments", tags=["booking"], dependencies=[Depends(no_store)]
+    prefix="/shipments",
+    tags=["booking"],
+    dependencies=[Depends(json_only), Depends(no_store)],
 )
 
 
