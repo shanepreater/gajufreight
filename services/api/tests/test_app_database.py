@@ -148,3 +148,10 @@ def test_a_dropped_connection_is_replaced(
         )
     assert companies.all() == []
     ours.dispose()
+
+
+def test_an_empty_file_loads_nothing(engine: Engine, tmp_path: Path) -> None:
+    empty = tmp_path / "empty.json"
+    empty.write_text("[]")
+    assert Companies(engine).load(empty) == 0
+    assert Companies(engine).all() == []
