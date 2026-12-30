@@ -31,7 +31,7 @@ REFUSALS = {
     "GET /shipments": {503},
     "GET /shipments/{shipment_id}": {404, 422, 503},
     "POST /shipments": {400, 409, 415, 422, 503},
-    "POST /shipments/{shipment_id}/quote": STEP | {400},
+    "POST /shipments/{shipment_id}/quote": STEP,
     "POST /shipments/{shipment_id}/accept": STEP,
     "POST /shipments/{shipment_id}/book": STEP,
     "POST /shipments/{shipment_id}/confirm": STEP,

@@ -102,17 +102,24 @@ class FakeTxBuilder(TxBuilderClient):
         self.networks: list[str] = []
         self.calls: list[dict[str, object]] = []
         self.hashed: list[list[HashPart]] = []
+        self.reads: list[dict[str, object]] = []  # views, which are never signed
         self.fee_terms: dict[str, int] = {}
+        self.settings = {'"max_price"': 0, '"max_attestors"': 10}
         self.refusal: str | None = None
         self.untried = False
 
     def build_call(self, **call: object) -> UnsignedTx:
-        self.calls.append(call)
         tx = unsigned()
+        if call["function"] in {"fees", "setting"}:
+            self.reads.append(call)
+            args = call["args"]
+            assert isinstance(args, list)
+            found = self.settings[args[0]] if args else self.fee_terms
+            return tx.model_copy(update={"returned": found})
+        self.calls.append(call)
         if self.untried:
             return tx.model_copy(update={"fee_estimate": None})
-        terms = self.fee_terms if call["function"] == "fees" else None
-        return tx.model_copy(update={"refusal": self.refusal, "returned": terms})
+        return tx.model_copy(update={"refusal": self.refusal})
 
     def hash(self, parts: list[HashPart]) -> str:
         self.hashed.append(parts)

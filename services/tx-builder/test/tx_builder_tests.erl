@@ -222,7 +222,8 @@ a_dry_run_reports_why_a_call_would_be_refused() ->
                  Refusal({ok, #{"results" => [#{"reason" => "Internal error:\n  insufficient_funds\n",
                                                 "result" => "error"}]}})),
     %% Refused, even if the reason can't be read.
-    ?assertMatch(#{refusal := <<"reverted">>}, Refusal(dry_run("revert", "cb_junk"))),
+    [?assertMatch(#{refusal := <<"reverted">>}, Refusal(dry_run(Type, "cb_junk")))
+     || Type <- ["revert", "error"]],
     %% No answer isn't a refusal.
     ?assertEqual(#{dry_run_gas => null, refusal => null, returned => null}, Refusal({error, timeout})).
 

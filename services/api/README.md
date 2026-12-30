@@ -16,7 +16,7 @@ DEMO_MODE=1 uv run uvicorn gajufreight_api.main:app --reload --no-access-log   #
 | `TX_BUILDER_URL` | `http://127.0.0.1:8790` | The [tx-builder](../tx-builder/README.md) |
 | `PUBLIC_URL` | `http://localhost:8000` | Where wallets reach this API: `https`, or `http` on localhost only |
 | `DEPLOYMENT_FILE` | `contracts/deployments/testnet.json` | Which Platform to follow, and from which height |
-| `DATA_DIR` | `.data` (`/data` in the image) | Where goods, evidence and delivery codes are kept. **Back it up:** the chain holds only their hashes |
+| `DATA_DIR` | `.data` (`/data` in the image) | Where goods, evidence and delivery codes are kept. The API won't start if other accounts on the machine can open it. **Back it up:** the chain holds only their hashes |
 
 ## API documentation
 
@@ -26,7 +26,7 @@ Tests fail if an endpoint is added without its description, field text, example 
 
 ## Booking steps
 
-Each one builds a transaction, tries it on the chain, and returns it for one wallet to sign. **The contract decides** who may do what and when: a call it would refuse is never offered for signing, and its own [error code](../../docs/contract-interface.md) comes back instead. The one exception is an offer's terms: the contracts check those only at booking, when it's too late to change them, so the API refuses bad ones first, with the same codes.
+Each one builds a transaction, tries it on the chain, and returns it for one wallet to sign. **The contract decides** who may do what and when: a call it would refuse is never offered for signing, and its own [error code](../../docs/contract-interface.md) comes back instead. The one exception is an offer's terms: the contracts check those only at booking, when it's too late to change them, so the API refuses bad ones first, with the same codes, when they're offered and again when they're accepted.
 
 Send every `POST` as `application/json`, even with no body: another website can't do that from someone's browser unasked.
 
@@ -54,7 +54,7 @@ Errors, besides the contract's:
 | Code | Status | When |
 | :--- | :--- | :--- |
 | `BAD_REQUEST` | 422 | The body is wrong, or an address is mistyped; `fields` says where |
-| `BAD_SCHEDULE`, `BAD_DEADLINE`, `CONFLICTED_ATTESTOR`, `CONFLICTED_ARBITER` | 400 | An offer that could be accepted but never booked: stages above 100% or repeating a place, a deadline already past, or a forwarder who would also be an attestor or arbiter |
+| `BAD_SCHEDULE`, `BAD_DEADLINE`, `BAD_ATTESTORS`, `CONFLICTED_ATTESTOR`, `CONFLICTED_ARBITER`, `OVER_LIMIT` | 409 | An offer that could be accepted but never booked: stages above 100% or repeating a place, a deadline already past, more attestors or a higher price than the platform allows, or a forwarder who would also be an attestor or arbiter |
 | `JSON_ONLY` | 415 | A `POST` not sent as `application/json` |
 | `WRONG_PACKAGE_COUNT`, `UNKNOWN_PACKAGE`, `WRONG_DELIVERY_CODE` | 400 | The goods don't match the consignment, or a scan or code doesn't match the shipment |
 | `UNKNOWN_DOCUMENT` | 404 | The shipment wasn't requested through this API, so it doesn't hold its goods |

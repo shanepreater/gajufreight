@@ -89,3 +89,13 @@ def test_no_code_matches_before_there_is_one(documents: Documents) -> None:
     with pytest.raises(ApiError) as raised:
         documents.check_delivery_code(JOB, "000000")
     assert refusal(raised) == "WRONG_DELIVERY_CODE"
+
+
+def test_a_folder_others_can_open_is_refused(tmp_path: Path) -> None:
+    folder = tmp_path / "shared"
+    folder.mkdir()
+    folder.chmod(0o750)
+    with pytest.raises(PermissionError, match="chmod 700"):
+        Documents(folder)
+    folder.chmod(0o700)
+    Documents(folder)

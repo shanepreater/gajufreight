@@ -176,7 +176,7 @@ class NewQuote(Body):
     """Stages paid on the way, in order, 100% at most."""
     deadline: Height
     """Key-block height after which the shipper can claim a refund."""
-    attestors: list[Address] = Field(min_length=1, max_length=10)
+    attestors: list[Address] = Field(min_length=1, max_length=20)
     """Accounts that may record scans and the delivery. Never the forwarder."""
     valid_until: Height
     """Last key-block height at which it can be accepted."""

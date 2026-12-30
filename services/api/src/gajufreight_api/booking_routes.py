@@ -61,6 +61,12 @@ UNAGREED = {
     409: f"`NOT_AGREED`: no offer has been accepted, or its terms can't be read. "
     f"{REFUSED[409]}"
 }
+UNBOOKABLE = {
+    409: "Terms that could never be booked: `BAD_SCHEDULE` (stages above 100%, or a "
+    "place twice), `BAD_DEADLINE` (already past), `CONFLICTED_ATTESTOR` or "
+    "`CONFLICTED_ARBITER` (the forwarder is also one), or `BAD_ATTESTORS` or "
+    f"`OVER_LIMIT` (more than the platform allows). {REFUSED[409]}"
+}
 ALTERED = {500: "`ALTERED_DOCUMENT`: a stored document no longer matches its hash"}
 BookingsDependency = Annotated[Bookings, Depends(get_bookings)]
 
@@ -83,14 +89,7 @@ def request_quotes(body: NewRequest, bookings: BookingsDependency) -> ToSign:
 
 @router.post(
     "/{shipment_id}/quote",
-    responses=refusals(
-        STEP
-        | {
-            400: "Terms that could never be booked. `BAD_SCHEDULE`: stages above "
-            "100%, or a place twice. `BAD_DEADLINE`: already past. "
-            "`CONFLICTED_ATTESTOR` or `CONFLICTED_ARBITER`: the forwarder is also one"
-        }
-    ),
+    responses=refusals(STEP | UNBOOKABLE),
 )
 def quote(
     shipment_id: ShipmentId, body: NewQuote, bookings: BookingsDependency
@@ -99,7 +98,7 @@ def quote(
     return bookings.quote(shipment_id, body)
 
 
-@router.post("/{shipment_id}/accept", responses=refusals(STEP))
+@router.post("/{shipment_id}/accept", responses=refusals(STEP | UNBOOKABLE))
 def accept(
     shipment_id: ShipmentId, body: Acceptance, bookings: BookingsDependency
 ) -> ToSign:

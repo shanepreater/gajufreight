@@ -5,7 +5,7 @@ itself decides who may do what and when, and nobody is asked to sign a call it w
 refuse.
 """
 
-from pydantic import BaseModel
+from pydantic import BaseModel, TypeAdapter
 
 from gajufreight_api.booking_models import (
     Acceptance,
@@ -21,7 +21,7 @@ from gajufreight_api.documents import Documents, Goods, Manifest, Package
 from gajufreight_api.errors import ApiError
 from gajufreight_api.relay import Relay, check_worth_signing
 from gajufreight_api.shipment_routes import ShipmentStore
-from gajufreight_api.shipments import Shipment
+from gajufreight_api.shipments import Milestone, Shipment, Terms
 from gajufreight_api.sophia import Literal, address, digest, some, sophia
 from gajufreight_chain.tx_builder import HashPart, TxBuilderClient
 
@@ -94,15 +94,22 @@ class Bookings:
     def quote(self, shipment_id: str, body: NewQuote) -> ToSign:
         """Offer a price."""
         shipment = self._shipments.find(shipment_id)
-        self._check_bookable(shipment, body)
+        offered = Terms(
+            price=int(body.price),
+            schedule=[Milestone(**stage.model_dump()) for stage in body.schedule],
+            deadline=body.deadline,
+            attestors=body.attestors,
+            replace=None,
+        )
+        self._check_bookable(shipment, body.signer, offered)
         terms = {
-            "price": int(body.price),
+            "price": offered.price,
             "schedule": [(stage.location, stage.pct) for stage in body.schedule],
             "deadline": body.deadline,
             "attestors": [address(a) for a in body.attestors],
             "replace": some(None),
         }
-        fee = self._fee_terms(shipment, body.signer).fee(int(body.price))
+        fee = self._fee_terms(shipment, body.signer).fee(offered.price)
         return self._open(
             body.signer,
             "quote-request",
@@ -115,6 +122,9 @@ class Bookings:
     def accept(self, shipment_id: str, body: Acceptance) -> ToSign:
         """Accept one offer, exactly as shown."""
         shipment = self._shipments.find(shipment_id)
+        for offer in shipment.offers:
+            if offer.forwarder == body.forwarder and offer.terms is not None:
+                self._check_bookable(shipment, body.forwarder, offer.terms)
         return self._open(
             shipment.shipper,
             "quote-request",
@@ -173,6 +183,9 @@ class Bookings:
         shipment, escrow = self._booked(shipment_id)
         everything = self._check_packages(shipment, body)
         if body.code is not None:
+            # Before then the contract refuses any delivery, so no try is used up.
+            if shipment.status not in {"Funded", "InTransit"}:
+                raise ApiError("BAD_STATE", 409)
             # A typing mistake shouldn't use up a try. It doesn't stop a stranger, who
             # can name an attestor until there is sign-in (#81).
             if shipment.agreed is None or body.signer not in shipment.agreed.attestors:
@@ -188,9 +201,10 @@ class Bookings:
         )
 
     def goods(self, shipment_id: str) -> Goods:
-        """Return what is off-chain: the goods, the address and the delivery code."""
+        """Return what is off-chain, with the delivery code once booked."""
         shipment = self._shipments.find(shipment_id)
-        code = self._documents.job(shipment.job).delivery_code
+        booked = shipment.escrow is not None
+        code = self._documents.job(shipment.job).delivery_code if booked else None
         return Goods(**self._manifest(shipment).model_dump(), delivery_code=code)
 
     def _open(
@@ -245,33 +259,50 @@ class Bookings:
         )
 
     def _fee_terms(self, shipment: Shipment, caller: str) -> FeeTerms:
-        """Read the quote's own fee terms: a call to a view that is never signed."""
+        """Read the terms this quote's fee was fixed at."""
+        found = self._read(shipment.id, "quote-request", "fees", [], caller)
+        return FeeTerms.model_validate(found)
+
+    def _read(
+        self, contract: str, name: str, view: str, args: list[object], caller: str
+    ) -> object:
+        """Read from a contract: a call to a view, built but never signed."""
         read = self._tx_builder.build_call(
-            contract=shipment.id,
-            contract_name="quote-request",
-            function="fees",
-            args=[],
+            contract=contract,
+            contract_name=name,
+            function=view,
+            args=[sophia(arg) for arg in args],
             caller=caller,
         )
         check_worth_signing(read)
-        return FeeTerms.model_validate(read.returned)
+        return read.returned
 
-    def _check_bookable(self, shipment: Shipment, offer: NewQuote) -> None:
+    def _check_bookable(self, shipment: Shipment, forwarder: str, terms: Terms) -> None:
         """Refuse terms the escrow would refuse at booking (``init_booking``).
 
         The quote contract doesn't check them, and once accepted they can't be changed.
         """
         reading, _ = self._shipments.latest()
-        places = [stage.location for stage in offer.schedule]
-        total = sum(stage.pct for stage in offer.schedule)
-        if total > 100 or len(places) != len(set(places)):
-            raise ApiError("BAD_SCHEDULE", 400)
-        if offer.deadline <= reading.height:
-            raise ApiError("BAD_DEADLINE", 400)
-        if offer.signer in offer.attestors:
-            raise ApiError("CONFLICTED_ATTESTOR", 400)
-        if offer.signer in shipment.dispute.panel:
-            raise ApiError("CONFLICTED_ARBITER", 400)
+        shares = [stage.pct for stage in terms.schedule]
+        places = {stage.location for stage in terms.schedule}
+        leaving = terms.replace[0] if terms.replace else None
+        if sum(shares) > 100 or min(shares, default=1) < 1 or len(places) < len(shares):
+            raise ApiError("BAD_SCHEDULE", 409)
+        if terms.deadline <= reading.height:
+            raise ApiError("BAD_DEADLINE", 409)
+        if forwarder in terms.attestors:
+            raise ApiError("CONFLICTED_ATTESTOR", 409)
+        if forwarder in shipment.dispute.panel and forwarder != leaving:
+            raise ApiError("CONFLICTED_ARBITER", 409)
+        if len(terms.attestors) > self._setting("max_attestors", forwarder):
+            raise ApiError("BAD_ATTESTORS", 409)
+        highest = self._setting("max_price", forwarder)
+        if terms.price > highest > 0:  # 0 means no limit
+            raise ApiError("OVER_LIMIT", 409)
+
+    def _setting(self, name: str, caller: str) -> int:
+        found = self._read(self._platform, "platform", "setting", [name], caller)
+        return TypeAdapter(int).validate_python(found)
 
     def _booked(self, shipment_id: str) -> tuple[Shipment, str]:
         shipment = self._shipments.find(shipment_id)
