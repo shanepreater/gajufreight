@@ -142,7 +142,9 @@ def test_the_demo_starts_and_stops_its_background_work(tmp_path: Path) -> None:
     def running() -> set[str]:
         return {thread.name for thread in threading.enumerate()}
 
-    with TestClient(create_app(replace(DEMO, data_dir=tmp_path))) as client:
+    with TestClient(
+        create_app(replace(DEMO, data_dir=tmp_path)), base_url=DEMO.public_url
+    ) as client:
         assert client.get("/grids/nope").json() == {"code": "UNKNOWN_REQUEST"}
         assert {"relay", "reader"} <= running()
     assert not {"relay", "reader"} & running()

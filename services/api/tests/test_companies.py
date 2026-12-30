@@ -30,7 +30,7 @@ class FakeCompanies(Companies):
 
 def test_lists_the_companies() -> None:
     app = create_app(DEMO)
-    with TestClient(app) as client:
+    with TestClient(app, base_url=DEMO.public_url) as client:
         app.state.companies = FakeCompanies()
         listed = client.get("/companies").json()
     assert listed[0]["name"] == "Aroha Home Goods"
@@ -39,7 +39,7 @@ def test_lists_the_companies() -> None:
 
 def test_says_so_when_the_database_is_down() -> None:
     app = create_app(DEMO)
-    with TestClient(app) as client:
+    with TestClient(app, base_url=DEMO.public_url) as client:
         down = database_url({"DB_PORT": "9"})
         app.state.companies = Companies(create_engine(down))
         answer = client.get("/companies")
