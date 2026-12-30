@@ -31,6 +31,8 @@ These were compared from their documentation, not by building with each.
 7. **A native speaker checks every language, money and signing words first.** For Japanese, that's someone at QPQ, on the running site after the testnet launch. For French, nobody is named yet. Until each is checked it is marked as a draft, and mainnet waits for the check.
 8. **Japanese uses the device's own font.** Montserrat has no Japanese characters, and a full Japanese font is a large download. Set `lang`, or shared characters can appear in their Chinese forms.
 
+**Who writes them:** a skill for each language holds its rules and terms, and the [translation guide](../ux/translation-guide.md) says what each term must mean. German, Dutch, Spanish, both kinds of Portuguese and Mandarin have skills ready, but aren't launch languages.
+
 ## Checks
 
 - Lint fails on hard-coded text. CI fails if a launch language lacks a message.
