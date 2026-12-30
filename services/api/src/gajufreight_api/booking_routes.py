@@ -8,15 +8,15 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request, Response
 
-from gajufreight_api.bookings import (
+from gajufreight_api.booking_models import (
     Acceptance,
-    Bookings,
     NewCheckpoint,
     NewDelivery,
     NewQuote,
     NewRequest,
     ToSign,
 )
+from gajufreight_api.bookings import Bookings
 from gajufreight_api.documents import Goods
 from gajufreight_api.errors import ApiError
 
