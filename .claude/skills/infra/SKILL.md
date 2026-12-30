@@ -23,6 +23,7 @@ Hosting, secrets and the node: [ADR 0016](../../../docs/adr/0016-hosting-and-env
 
 - **Keys:** GajuFreight services never hold user keys. The only keys in infra are deployer and test keys. Test keys can be generated per run. Deployer keys come from a secret store and are never in the repo, CI logs or images.
 - **Reproducible:** pin image digests, toolchain versions and the Sophia compiler version. The same inputs must give the same build.
+- **Containers:** everything we deploy, except contracts, ships as a container image.
 - **Rebuildable read model:** the app database and indexer must be restorable from the chain and the evidence store. Back up the evidence store. The database is a cache.
 - Filenames are kebab-case (`compose-local.yml`, `deploy-contracts.sh`), except names tools require (`Dockerfile`).
 
