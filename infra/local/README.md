@@ -30,7 +30,7 @@ docker compose -f infra/local/compose.yaml down            # stop; add -v to del
 | `postgres` | PostgreSQL 17: schema `read` owned by `gf_indexer`, schema `app` owned by `gf_api`, which can only read `read` ([ADR 0013](../../docs/adr/0013-off-chain-data.md), [init-roles.sh](postgres/init-roles.sh)) | `127.0.0.1:5432` |
 | `s3` | Versity Gateway: the evidence store's stand-in, with versioning and object lock ([decision log](../../docs/decision-log.md) #41) | `127.0.0.1:7070` |
 | `openbao` | OpenBao in dev mode: the transit engine and the `evidence` key ([ADR 0016](../../docs/adr/0016-hosting-and-environments.md)). In memory, so keys reset on restart | `127.0.0.1:8200` |
-| `s3-init`, `openbao-init` | One-shot jobs: the evidence bucket with object lock, and the transit key. Safe to re-run | — |
+| `s3-init`, `openbao-init`, `api-init` | One-shot jobs: the evidence bucket with object lock, the transit key, and the `app` tables with the [demo companies](../../demo/README.md). Safe to re-run | — |
 
 The indexer joins the stack when it's built ([M1 build plan](../../docs/m1-build-plan.md), PR 6).
 

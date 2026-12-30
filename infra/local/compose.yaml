@@ -112,6 +112,39 @@ services:
     environment:
       TX_BUILDER_NODE: ${NODE_HOST_PORT:-tsuriai.jp:4013}
 
+  # One-shot: the app database's tables, then the demo's fictional companies. The file is
+  # mounted, never built into an image, so a live system has none of them.
+  api-init:
+    build:
+      context: ../..
+      dockerfile: services/api/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres
+      DB_NAME: gajufreight
+      DB_USER: gf_api
+      DB_PASSWORD: ${API_DB_PASSWORD:?run infra/local/init-env.sh}
+      DEMO_MODE: ${DEMO_MODE:-1}
+      DEPLOYMENT_FILE: /deployment.json
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        set -e
+        python -m gajufreight_api.admin migrate
+        if [ "$$DEMO_MODE" = 1 ]; then
+          python -m gajufreight_api.admin load-demo /companies.json
+        fi
+    volumes:
+      - ../../contracts/deployments/testnet.json:/deployment.json:ro
+      - ../../demo/companies.json:/companies.json:ro
+    read_only: true
+    tmpfs: [/tmp]
+    healthcheck:
+      disable: true
+    restart: "no"
+
   api:
     build:
       context: ../..
@@ -124,6 +157,8 @@ services:
       s3-init:
         condition: service_completed_successfully
       openbao-init:
+        condition: service_completed_successfully
+      api-init:
         condition: service_completed_successfully
     # Read by the API as its features land (M1 build plan, PRs 6–13).
     environment:
