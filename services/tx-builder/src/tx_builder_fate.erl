@@ -6,7 +6,7 @@
 %%% hash blake2b((manifest, consignee)) is formed.
 -module(tx_builder_fate).
 
--export([hash/1, decode_events/2, decode_call/2, decode_value/2, payload/1, topic/1]).
+-export([hash/1, decode_events/2, decode_call/2, decode_value/2, payload/2, topic/1]).
 
 %% Parts: [#{contract_name, function, argument, value}].
 hash(Parts) ->
@@ -46,7 +46,7 @@ topic(Name) ->
 decode(#{<<"address">> := Address, <<"topics">> := [First | Indexed], <<"data">> := Data}, ByTopic) ->
     case maps:find(First, ByTopic) of
         {ok, {Event, Types}} ->
-            #{event => Event, address => Address, fields => fields(Types, Indexed, payload(Data))};
+            #{event => Event, address => Address, fields => fields(Types, Indexed, payload(Data, Data))};
         error ->
             #{event => null, address => Address, fields => []}
     end.
@@ -61,10 +61,11 @@ word(<<"hash">>, Word) -> <<"#", (binary:encode_hex(<<Word:256>>, lowercase))/bi
 word(<<"bool">>, Word) -> Word =/= 0;
 word(_, Word) -> Word.
 
-payload(Data) ->
+%% Encoded text, or the default if it can't be read.
+payload(Data, Default) ->
     case gmser_api_encoder:safe_decode(contract_bytearray, Data) of
         {ok, Bytes} -> text(Bytes);
-        _ -> Data
+        _ -> Default
     end.
 
 %% A call's function and arguments by name, from the call data of its transaction. Events

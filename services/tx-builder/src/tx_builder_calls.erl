@@ -86,7 +86,7 @@ outcome({ok, #{"results" := [#{"call_obj" := Call}]}}, Returns) ->
     case Type of
         "ok" -> outcome(Gas, decoded(Returns, Value, null), null);
         "revert" -> outcome(Gas, null, decoded(string, Value, <<"reverted">>));
-        "error" -> outcome(Gas, null, tx_builder_fate:payload(to_binary(Value)))
+        "error" -> outcome(Gas, null, tx_builder_fate:payload(to_binary(Value), <<"reverted">>))
     end;
 outcome({ok, #{"results" := [#{"result" := "error", "reason" := Reason}]}}, _) ->
     outcome(null, null, to_binary(string:trim(lists:last(string:split(Reason, ":")))));
