@@ -90,5 +90,6 @@ class Companies:
             # Replaced, not updated one by one: two may have swapped wallets.
             ids = [row["id"] for row in rows]
             connection.execute(delete(COMPANY).where(COMPANY.c.id.in_(ids)))
-            connection.execute(insert(COMPANY), rows)
+            if rows:  # given none, SQLAlchemy would insert one blank row
+                connection.execute(insert(COMPANY), rows)
         return len(rows)
