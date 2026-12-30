@@ -18,6 +18,12 @@ DEMO_MODE=1 uv run uvicorn gajufreight_api.main:app --reload --no-access-log   #
 | `DEPLOYMENT_FILE` | `contracts/deployments/testnet.json` | Which Platform to follow, and from which height |
 | `DATA_DIR` | `.data` (`/data` in the image) | Where goods, evidence and delivery codes are kept. The API won't start if other accounts on the machine can open it. **Back it up:** the chain holds only their hashes |
 
+## API documentation
+
+Swagger is at `/docs` on the running API (http://localhost:8000/docs), and its OpenAPI file is at `/openapi.json`. It covers every endpoint, field and refusal, with an example you can send from the page.
+
+Tests fail if an endpoint is added without its description, field text, example or list of refusal statuses, or if a refusal code is explained nowhere. They can't tell whether a code is listed on the right endpoint, so check that by hand. Describe a field in the text under it, and list refusals with `refusals()` ([`api_docs.py`](src/gajufreight_api/api_docs.py)). The page's own scripts come from a public CDN, so it needs an internet connection.
+
 ## Booking steps
 
 Each one builds a transaction, tries it on the chain, and returns it for one wallet to sign. **The contract decides** who may do what and when: a call it would refuse is never offered for signing, and its own [error code](../../docs/contract-interface.md) comes back instead. The one exception is an offer's terms: the contracts check those only at booking, when it's too late to change them, so the API refuses bad ones first, with the same codes, when they're offered and again when they're accepted.
@@ -55,6 +61,7 @@ Errors, besides the contract's:
 | `NOT_AGREED` | 409 | No offer has been accepted |
 | `INSUFFICIENT_FUNDS` | 409 | The signer can't cover the amount plus the most the call could cost (its whole gas limit, about 0.005 Gaju, although far less is charged) |
 | `DELIVERY_CODE_LOCKED` | 409 | Five wrong codes |
+| `TRANSACTION_IN_PROGRESS` | 409 | The signer's last transaction isn't in a block yet |
 | `CALL_REFUSED` | 409 | The chain would refuse the call without giving a code |
 | `ALTERED_DOCUMENT` | 500 | A stored document no longer matches its hash |
 
@@ -70,7 +77,7 @@ Errors, besides the contract's:
 
 States: `waiting` → `submitted` → `included` → `final`, or `replaced`, `expired` or `rejected`. `rejected` means the node refused every attempt for about a minute: testnet can refuse a valid transaction for a few seconds, so it is posted again until then. One that may have reached the network is followed until it is mined or expires, never rejected. A block can still be dropped while a request is `included`, so it can go back to `submitted`, and is posted again.
 
-Errors are `{"code": …}`: `UNKNOWN_REQUEST` (404), `ALREADY_ANSWERED` (409), `REQUEST_CLOSED` (410), `ANSWER_TOO_LARGE` (413), `WRONG_ANSWER`, `MALFORMED`, `TX_CHANGED`, `BAD_SIGNATURE` (400) and `CHAIN_UNAVAILABLE` (503).
+Errors are `{"code": …}`: `UNKNOWN_REQUEST` (404), `ALREADY_ANSWERED` and `TRANSACTION_IN_PROGRESS` (409), `REQUEST_CLOSED` (410), `ANSWER_TOO_LARGE` (413), `WRONG_ANSWER`, `MALFORMED`, `TX_CHANGED`, `BAD_SIGNATURE` (400) and `CHAIN_UNAVAILABLE` (503).
 
 **The link's token is a secret**, so access logs stay off and our own logs name requests by `id` only.
 

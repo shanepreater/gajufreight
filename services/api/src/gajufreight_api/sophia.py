@@ -36,7 +36,10 @@ def is_account(value: str) -> bool:
         return False
     body = number.to_bytes(36)  # the 32-byte key, then 4 bytes of checksum
     checksum = hashlib.sha256(hashlib.sha256(body[:32]).digest()).digest()[:4]
-    return body[32:] == checksum
+    # Each leading zero byte is written as one "1", so an extra "1" is a mistake too.
+    ones = len(value) - len("ak_") - len(value.removeprefix("ak_").lstrip("1"))
+    zeros = len(body) - len(body.lstrip(b"\0"))
+    return body[32:] == checksum and ones == zeros
 
 
 def digest(value: str) -> Literal:

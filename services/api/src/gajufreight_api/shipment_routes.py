@@ -5,12 +5,16 @@ Role filters come with sign-in (#81, #82): until then these exist only in the de
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, Path, Request
 
+from gajufreight_api.api_docs import INVALID, Documented, refusals
 from gajufreight_api.chain_reader import Reading
 from gajufreight_api.errors import ApiError
 from gajufreight_api.shipments import Shipment, ShipmentSummary, shipments_from
+
+ShipmentId = Annotated[str, Path(description="The quote request's `ct_…` address")]
+CATCHING_UP = {503: "`NOT_READ_YET`: still reading the chain, so try again shortly"}
+UNKNOWN = {404: "`UNKNOWN_SHIPMENT`"}
 
 router = APIRouter(prefix="/shipments", tags=["shipments"])
 
@@ -48,12 +52,15 @@ class ShipmentStore:
         raise ApiError("UNKNOWN_SHIPMENT", 404)
 
 
-class ShipmentList(BaseModel):
+class ShipmentList(Documented):
     """The shipments, and how much of the chain they account for."""
 
     shipments: list[ShipmentSummary]
+    """Newest request first."""
     height: int
-    read_to: int  # below ``height`` while the reader is catching up
+    """Chain's key-block height."""
+    read_to: int
+    """Height read so far; below `height` while catching up."""
 
 
 def get_store(request: Request) -> ShipmentStore:
@@ -65,7 +72,7 @@ def get_store(request: Request) -> ShipmentStore:
 StoreDependency = Annotated[ShipmentStore, Depends(get_store)]
 
 
-@router.get("")
+@router.get("", responses=refusals(CATCHING_UP))
 def list_shipments(store: StoreDependency) -> ShipmentList:
     """List every shipment, newest request first."""
     reading, shipments = store.latest()
@@ -76,7 +83,7 @@ def list_shipments(store: StoreDependency) -> ShipmentList:
     )
 
 
-@router.get("/{shipment_id}")
-def get_shipment(shipment_id: str, store: StoreDependency) -> Shipment:
+@router.get("/{shipment_id}", responses=refusals(UNKNOWN | INVALID | CATCHING_UP))
+def get_shipment(shipment_id: ShipmentId, store: StoreDependency) -> Shipment:
     """Return one shipment with its offers, terms and timeline."""
     return store.find(shipment_id)

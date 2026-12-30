@@ -67,6 +67,7 @@ def test_anything_else_is_a_mistake_of_ours(value: object) -> None:
         ("ak_" + "z" * 60, False),  # more than 36 bytes
         ("ak_" + "1" * 50, False),
         ("", False),
+        (ACCOUNT.replace("ak_", "ak_1"), False),
     ],
 )
 def test_a_mistyped_account_is_noticed(value: str, real: bool) -> None:
