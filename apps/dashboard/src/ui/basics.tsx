@@ -1,0 +1,89 @@
+import type { ReactNode } from 'react';
+import { ApiError } from '../api/client.ts';
+import { type MessageId, T, knownMessage, useText } from './language.tsx';
+
+export type IconName =
+  | 'ship' | 'truck' | 'door' | 'crane' | 'box' | 'check' | 'clock' | 'lock' | 'alert' | 'cross'
+  | 'file' | 'shield' | 'copy' | 'open' | 'back' | 'pen' | 'offline' | 'coin';
+
+/** Decoration beside a word, never on its own. */
+export const Icon = ({ name }: { name: IconName }) => (
+  <span className={`icon i-${name}`} aria-hidden="true" />
+);
+
+export type Tone = 'info' | 'warn' | 'error' | 'success';
+export const Tile = ({ name, tone }: { name: IconName; tone?: Tone }) => (
+  <span className={`tile ${tone ?? ''}`}><Icon name={name} /></span>
+);
+
+export type BadgeTone = 'pending' | 'final' | 'ok' | 'warn' | 'error' | 'money' | 'custody' | '';
+export const Badge = ({ tone, children }: { tone: BadgeTone; children: ReactNode }) => (
+  <span className={`badge ${tone}`}>{children}</span>
+);
+
+export function Fact({ label, children }: { label: MessageId; children: ReactNode }) {
+  return <div><dt><T id={label} /></dt><dd>{children}</dd></div>;
+}
+
+export function Loading({ id }: { id: MessageId }) {
+  return (
+    <>
+      <p className="sr-only" role="status"><T id={id} /></p>
+      <div className="card stack" aria-hidden="true">
+        <span className="skeleton w-1/3" />
+        <span className="skeleton h-10 w-full" />
+        <span className="skeleton h-10 w-full" />
+      </div>
+    </>
+  );
+}
+
+const codeOf = (error: Error) => (error instanceof ApiError ? error.code : error.message);
+
+/** An error's plain words. The code shows only when we have none for it. */
+export function ErrorText({ error }: { error: Error }) {
+  const code = codeOf(error);
+  return <T id={knownMessage(`error.${code}`, 'error.other')} values={{ code }} />;
+}
+
+/** Nothing can be shown: what happened, and one next step. */
+export function Problem({ error, retry }: { error: Error; retry: () => void }) {
+  return (
+    <div className="alert error" role="alert">
+      <Icon name="alert" />
+      <div><strong><T id="problem.title" /></strong><p><ErrorText error={error} /></p></div>
+      <button className="btn" type="button" onClick={retry}><T id="action.tryAgain" /></button>
+    </div>
+  );
+}
+
+/** What's on the page still stands, but it isn't being refreshed. */
+export function OutOfDate({ since, retry }: { since: string; retry: () => void }) {
+  return (
+    <div className="alert warn" role="status">
+      <Icon name="offline" />
+      <div>
+        <strong><T id="stale.title" /></strong>
+        <p><T id="stale.text" values={{ time: since }} /></p>
+      </div>
+      <button className="btn" type="button" onClick={retry}><T id="action.tryAgain" /></button>
+    </div>
+  );
+}
+
+export function Help({ id, title, children }: { id: string; title: MessageId; children: ReactNode }) {
+  const text = useText();
+  return (
+    <>
+      <button className="help" type="button" popoverTarget={id}
+        aria-label={text('help.about', { topic: text(title) })} />
+      <div className="help-pop" id={id} popover="auto">
+        <h3><T id={title} /></h3>
+        {children}
+        <button className="btn" type="button" popoverTarget={id} popoverTargetAction="hide">
+          <T id="action.close" />
+        </button>
+      </div>
+    </>
+  );
+}

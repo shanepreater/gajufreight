@@ -1,0 +1,80 @@
+import { useQuery } from '@tanstack/react-query';
+import type { z } from 'zod';
+import { mode } from '#mode';
+import { companyList, goods, shipmentDetail, shipmentList, signingStatus } from './schemas.ts';
+
+const REFRESH_MS = 5000;
+
+/** Why a call failed: the API's own code, or UNREACHABLE when there was no answer from it. */
+export class ApiError extends Error {
+  constructor(readonly code: string) {
+    super(code);
+  }
+}
+
+export async function call<T extends z.ZodType>(
+  schema: T,
+  path: string,
+  body?: unknown,
+): Promise<z.output<T>> {
+  let response: Response;
+  let answer: unknown;
+  try {
+    response = await mode.fetch(`/api${path}`, {
+      signal: AbortSignal.timeout(30_000),
+      ...(body !== undefined && {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      }),
+    });
+    answer = await response.json();
+  } catch {
+    throw new ApiError('UNREACHABLE');
+  }
+  if (!response.ok) {
+    const code = (answer as { code?: unknown } | null)?.code;
+    throw new ApiError(typeof code === 'string' ? code : 'UNREACHABLE');
+  }
+  const checked = schema.safeParse(answer);
+  if (!checked.success) throw new ApiError('UNEXPECTED_ANSWER');
+  return checked.data;
+}
+
+export const useCompanies = () =>
+  useQuery({
+    queryKey: ['companies'],
+    queryFn: () => call(companyList, '/companies'),
+    staleTime: Infinity,
+  });
+
+export const useShipments = () =>
+  useQuery({
+    queryKey: ['shipments'],
+    queryFn: () => call(shipmentList, '/shipments'),
+    refetchInterval: REFRESH_MS,
+  });
+
+export const useShipment = (id: string) =>
+  useQuery({
+    queryKey: ['shipments', id],
+    queryFn: () => call(shipmentDetail, `/shipments/${encodeURIComponent(id)}`),
+    refetchInterval: REFRESH_MS,
+  });
+
+export const useGoods = (id: string) =>
+  useQuery({
+    queryKey: ['goods', id],
+    queryFn: () => call(goods, `/shipments/${encodeURIComponent(id)}/goods`),
+    staleTime: Infinity,
+  });
+
+const ENDED = new Set(['final', 'replaced', 'expired', 'rejected']);
+
+/** Follows a signing request until nothing more can happen to it. */
+export const useSigning = (id: string) =>
+  useQuery({
+    queryKey: ['signing', id],
+    queryFn: () => call(signingStatus, `/signing-requests/${encodeURIComponent(id)}`),
+    refetchInterval: ({ state }) => (ENDED.has(state.data?.state ?? '') ? false : 2000),
+  });
