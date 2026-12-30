@@ -8,7 +8,7 @@ import { EventText } from '../ui/event.tsx';
 import { useFormat } from '../ui/format.ts';
 import { type MessageId, T, useText } from '../ui/language.tsx';
 import { PageHead } from '../ui/shell.tsx';
-import { type Todo, isMine, openOffers, packageCount, statusShown, todo } from '../ui/shipment.ts';
+import { type Todo, isMine, maySee, openOffers, packageCount, statusShown, todo } from '../ui/shipment.ts';
 
 const TODO_LOOK: Record<Todo, { icon: IconName; tone?: Tone }> = {
   confirm: { icon: 'clock', tone: 'warn' },
@@ -171,7 +171,7 @@ function All({ shipments }: { shipments: ShipmentSummary[] }) {
                       ) : <T id="money.none" />}
                     </Cell>
                     <Cell label="column.latest">
-                      {latest && (
+                      {latest && maySee(latest, me) && (
                         <>
                           <EventText entry={latest} shipment={shipment} /><br />
                           <small>{dateTime(latest.time)}</small>

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Shipment } from '../src/api/schemas.ts';
 import { shipmentDetail } from '../src/api/schemas.ts';
 import { gajuText, heightAtTime, timeOfHeight } from '../src/ui/format.ts';
-import { isMine, openOffers, paymentParts, route, statusShown, todo } from '../src/ui/shipment.ts';
+import { isMine, maySee, openOffers, paymentParts, route, statusShown, todo } from '../src/ui/shipment.ts';
 import { height, newWorld, shown } from '../src/practice/world.ts';
 import type { Player } from '../src/ui/company.tsx';
 import companies from '../../../demo/companies.json';
@@ -92,6 +92,15 @@ describe('payments', () => {
     expect(statusShown(paidOut).id).toBe('status.Released');
   });
 
+  it.each([
+    ['Refunded', false, 'status.Refunding', 'pending'],
+    ['Refunded', true, 'status.Refunded', ''],
+    ['Resolved', false, 'status.Resolved', 'pending'],
+    ['Resolved', true, 'status.Resolved', 'final'],
+  ] as const)('%s with final %s does not look settled too soon', (status, final, id, tone) => {
+    expect(statusShown({ ...paidOut, status, final })).toEqual({ id, tone });
+  });
+
   it('are rounded on the running total, as the contract does', () => {
     const agreed = moving.agreed && {
       ...moving.agreed, price: 101n,
@@ -120,5 +129,18 @@ describe('the route', () => {
   it('ends when delivered', () => {
     expect(now(paidOut)).toBeUndefined();
     expect(route(paidOut).every(({ reached }) => reached)).toBe(true);
+  });
+});
+
+describe("rivals' offers", () => {
+  const entry = (event: string, details: Record<string, string>) =>
+    ({ event, details, caller: 'ak_x', tx_hash: 'th_x', height: 1, time: 1, final: true });
+
+  it.each(['Quoted', 'Countered', 'Declined'])('%s is for the shipper and that forwarder', (event) => {
+    const forNordhaven = entry(event, { invitee: nordhaven.wallet });
+    expect([aroha, nordhaven, tasman].map((me) => maySee(forNordhaven, me))).toEqual([true, true, false]);
+  });
+  it('leave the rest of the story to everyone', () => {
+    expect(maySee(entry('QuoteCreated', {}), tasman)).toBe(true);
   });
 });

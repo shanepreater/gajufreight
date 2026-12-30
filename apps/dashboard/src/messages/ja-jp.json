@@ -66,6 +66,7 @@
   "status.Released": "支払い済み",
   "status.Releasing": "支払い処理中",
   "status.Refunded": "返金済み",
+  "status.Refunding": "返金処理中",
   "status.Resolved": "仲裁人が裁定済み",
   "shipments.title": "輸送一覧",
   "shipments.all": "すべての輸送",

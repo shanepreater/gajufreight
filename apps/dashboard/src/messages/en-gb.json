@@ -66,6 +66,7 @@
   "status.Released": "Paid out",
   "status.Releasing": "Payment releasing",
   "status.Refunded": "Refunded",
+  "status.Refunding": "Refund on its way",
   "status.Resolved": "Decided by the arbiters",
   "shipments.title": "My shipments",
   "shipments.all": "All shipments",

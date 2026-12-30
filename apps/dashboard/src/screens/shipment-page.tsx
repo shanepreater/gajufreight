@@ -7,7 +7,7 @@ import { EventText, isRepeat } from '../ui/event.tsx';
 import { shortAddress, timeOfHeight, useFormat } from '../ui/format.ts';
 import { T, useText } from '../ui/language.tsx';
 import { PageHead } from '../ui/shell.tsx';
-import { type PartState, packageCount, paymentParts, route, statusShown } from '../ui/shipment.ts';
+import { type PartState, packageCount, paymentParts, route, statusShown, maySee } from '../ui/shipment.ts';
 
 export function ShipmentPage() {
   const { id = '' } = useParams();
@@ -88,7 +88,9 @@ function Payment({ shipment }: { shipment: Shipment }) {
   const text = useText();
   const { money, settled_money: settled, agreed } = shipment;
   const paid = settled?.paid ?? 0n;
-  const releasing = (money?.paid ?? 0n) - paid;
+  const elsewhere = settled ? settled.refunded + settled.arbiters : 0n;
+  // Out of the contract, but not final yet.
+  const releasing = money ? money.price - money.held - paid - elsewhere : 0n;
   return (
     <section className="card" aria-labelledby="payment">
       <div className="row spread mb-3">
@@ -106,9 +108,9 @@ function Payment({ shipment }: { shipment: Shipment }) {
                 <Op sign={'+'} />
               </>
             )}
-            {money.refunded + money.arbiters > 0n && (
+            {elsewhere > 0n && (
               <>
-                <div><dt><T id="payment.elsewhere" /></dt><dd>{gaju(money.refunded + money.arbiters)}</dd></div>
+                <div><dt><T id="payment.elsewhere" /></dt><dd>{gaju(elsewhere)}</dd></div>
                 <Op sign={'+'} />
               </>
             )}
@@ -166,9 +168,9 @@ function Quotes({ shipment }: { shipment: Shipment }) {
 }
 
 function Timeline({ shipment }: { shipment: Shipment }) {
-  const { nameOf } = useCast();
+  const { me, nameOf } = useCast();
   const { dateTime, number } = useFormat();
-  const shown = shipment.timeline.filter((entry) => !isRepeat(entry)).reverse();
+  const shown = shipment.timeline.filter((entry) => !isRepeat(entry) && maySee(entry, me)).reverse();
   return (
     <section className="card" aria-labelledby="timeline">
       <h2 id="timeline"><T id="timeline.title" /></h2>

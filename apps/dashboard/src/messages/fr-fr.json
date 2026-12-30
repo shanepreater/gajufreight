@@ -66,6 +66,7 @@
   "status.Released": "Payée",
   "status.Releasing": "Paiement en cours",
   "status.Refunded": "Remboursée",
+  "status.Refunding": "Remboursement en cours",
   "status.Resolved": "Tranchée par les arbitres",
   "shipments.title": "Mes expéditions",
   "shipments.all": "Toutes les expéditions",

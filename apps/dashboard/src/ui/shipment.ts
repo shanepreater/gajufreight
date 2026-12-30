@@ -1,5 +1,5 @@
 /** What a shipment's facts mean on screen. No wording here: only which message to use. */
-import type { Consignment, ShipmentSummary, Shipment, Status } from '../api/schemas.ts';
+import type { Consignment, ShipmentSummary, Shipment, Status, TimelineEntry } from '../api/schemas.ts';
 import type { BadgeTone } from './basics.tsx';
 import type { Player } from './company.tsx';
 import type { MessageId } from './language.tsx';
@@ -20,9 +20,13 @@ export const STATUS_TONE: Record<Status, BadgeTone> = {
   Resolved: 'final',
 };
 
-/** "Paid out" waits for the money to be final. Until then it's still being released. */
+/** An end waits to be final before it looks like one: until then its money is still moving. */
 export function statusShown({ status, final }: ShipmentSummary): { id: MessageId; tone: BadgeTone } {
-  if (status === 'Released' && !final) return { id: 'status.Releasing', tone: 'pending' };
+  if (!final) {
+    if (status === 'Released') return { id: 'status.Releasing', tone: 'pending' };
+    if (status === 'Refunded') return { id: 'status.Refunding', tone: 'pending' };
+    if (status === 'Resolved') return { id: 'status.Resolved', tone: 'pending' };
+  }
   return { id: `status.${status}`, tone: STATUS_TONE[status] };
 }
 
@@ -39,6 +43,12 @@ export function isMine(shipment: ShipmentSummary, { wallet, role }: Player): boo
   }
   return shipment.escrow !== null && (shipment.agreed?.attestors.includes(wallet) ?? false);
 }
+
+const NEGOTIATION = new Set(['Quoted', 'Countered', 'Declined']);
+
+/** A forwarder's app doesn't tell it about rivals' offers (HLD §6.8), though all are public on-chain. */
+export const maySee = ({ event, details }: TimelineEntry, { role, wallet }: Player) =>
+  role !== 'forwarder' || !NEGOTIATION.has(event) || details.invitee === wallet;
 
 export const openOffers = ({ offers }: ShipmentSummary, height: number) =>
   offers.filter(({ terms, declined, valid_until }) => terms && !declined && (valid_until ?? 0) >= height);

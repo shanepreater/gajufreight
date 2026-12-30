@@ -6,7 +6,7 @@ import { ApiError, useShipments, useSigning } from '../api/client.ts';
 import type { SigningStatus } from '../api/schemas.ts';
 import { ErrorText, Fact, Icon, type IconName, OutOfDate, Tile, type Tone } from '../ui/basics.tsx';
 import { placeId, useCast } from '../ui/company.tsx';
-import { timeOfHeight, useFormat } from '../ui/format.ts';
+import { shortAddress, timeOfHeight, useFormat } from '../ui/format.ts';
 import { type MessageId, T, useText } from '../ui/language.tsx';
 import { PageHead } from '../ui/shell.tsx';
 import { packageCount } from '../ui/shipment.ts';
@@ -74,7 +74,9 @@ function SignPanel({ step, request }: Prepared) {
   return (
     <>
       <PageHead title={text(`sign.${step.kind}.title`)}
-        lead={<T id="sign.as" values={{ company: <strong className="text-ink">{nameOf(request.signer)}</strong> }} />} />
+        lead={<T id="sign.as" values={{
+          company: <><strong className="text-ink">{nameOf(request.signer)}</strong> <span className="mono">{shortAddress(request.signer)}</span></>,
+        }} />} />
       {signing.error && !lost && (
         <OutOfDate since={format.time(signing.dataUpdatedAt || Date.now())} retry={() => void signing.refetch()} />
       )}

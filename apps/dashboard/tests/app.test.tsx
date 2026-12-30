@@ -6,9 +6,13 @@ import { App } from '../src/app.tsx';
 import { Wallet } from '../src/ui/wallet.tsx';
 import { LanguageProvider } from '../src/ui/language.tsx';
 import { stageOf } from '../src/screens/sign.tsx';
-import type { SigningStatus } from '../src/api/schemas.ts';
+import type { Shipment, SigningStatus } from '../src/api/schemas.ts';
+import companies from '../../../demo/companies.json';
 
 const answer = mode.fetch;
+const found = (name: string) => companies.find((each) => each.name.startsWith(name));
+const tasman = found('Tasman')?.id ?? '';
+const nordhaven = found('Nordhaven')?.wallet ?? '';
 beforeEach(() => {
   mode.fetch = answer;
 });
@@ -63,6 +67,7 @@ it('sends a request for quotes, from the form to final', async () => {
   await user.click(screen.getByRole('button', { name: 'Send to 3 forwarders' }));
   expect(await screen.findByRole('heading', { name: 'Send your request for quotes' })).toBeVisible();
   expect(screen.getByText('No payment now')).toBeVisible();
+  expect(screen.getByText(/^ak_2PC…/)).toBeVisible(); // to compare with the wallet
   expect(screen.getByText('3 packages, 120 × 100 × 150 cm, 450 kg each')).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Sign for me' }));
   expect(await screen.findByText('Signed and on its way')).toBeVisible();
@@ -147,6 +152,51 @@ it('hides other forwarders\' quotes from a forwarder', async () => {
   await user.selectOptions(screen.getByRole('combobox', { name: 'Act as' }), 'Tasman Freight Forwarding · Forwarder');
   await waitFor(() => expect(screen.queryByText('2,250 木')).toBeNull());
   expect(screen.getByText('2,100 木')).toBeVisible();
+});
+
+/** Practice mode's answers, with each shipment changed on the way. */
+const changed = (path: string, change: (shipment: Shipment) => Shipment) => {
+  mode.fetch = async (asked, init) => {
+    const response = await answer(asked, init);
+    if (!asked.startsWith(path)) return response;
+    const body = (await response.json()) as Shipment & { shipments?: Shipment[] };
+    return Response.json(body.shipments ? { ...body, shipments: body.shipments.map(change) } : change(body));
+  };
+};
+const countered = (shipment: Shipment): Shipment => {
+  const entry = {
+    event: 'Countered', details: { invitee: nordhaven, price: '1900000000000000000000' }, caller: shipment.shipper,
+    tx_hash: 'th_countered', height: 9, time: Date.now(), final: true,
+  };
+  return { ...shipment, latest: entry, timeline: [...(shipment.timeline ?? []), entry] };
+};
+
+it('hides a counter-offer to another forwarder, on both screens', async () => {
+  sessionStorage.setItem('gf-company', tasman);
+  changed('/api/shipments', countered);
+  open();
+  await userEvent.click((await screen.findAllByRole('link', { name: /^GF-/ }))[0] as HTMLElement);
+  await screen.findByRole('heading', { name: "What's happened" });
+  expect(screen.queryByText(/1,900/)).toBeNull();
+  await userEvent.click(screen.getAllByRole('link', { name: 'My shipments' })[0] as HTMLElement);
+  await screen.findByRole('table');
+  expect(screen.queryByText(/1,900/)).toBeNull();
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Act as' }), 'Aroha Home Goods · Shipper');
+  expect((await screen.findAllByText(/1,900/)).length).toBeGreaterThan(0);
+});
+
+it('shows a refund as releasing until it is final', async () => {
+  const puck = (gaju: number) => `${gaju}${'0'.repeat(18)}`;
+  const before = { price: puck(3000), held: puck(2400), paid: puck(600), refunded: '0', arbiters: '0', fee: '0' };
+  changed('/api/shipments/', (shipment) => ({
+    ...shipment, status: 'Refunded', final: false,
+    settled_money: before, money: { ...before, held: '0', refunded: puck(2400) },
+  }) as unknown as Shipment);
+  open();
+  await userEvent.click((await screen.findAllByRole('link', { name: /^GF-/ }))[2] as HTMLElement);
+  expect(await screen.findByText('Refund on its way')).toBeVisible();
+  expect(screen.getByText('Releasing').closest('div')).toHaveTextContent('2,400 木');
+  expect(screen.queryByText('Refunded or paid to arbiters')).toBeNull();
 });
 
 const status = (state: SigningStatus['state'], succeeded: boolean | null = null): SigningStatus => ({
