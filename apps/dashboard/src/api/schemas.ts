@@ -108,6 +108,13 @@ export const goods = z.object({
   packages: z.array(z.object({ id: z.string(), contents: z.string() })),
   deliver_to: z.string(),
 });
+export const feeTerms = z.object({
+  fee_bps: z.int(),
+  min_fee: puck,
+  cap_bps: z.int(),
+  bond_bps: z.int(),
+  confirm_window: z.int(),
+});
 export const toSign = z.object({
   id: z.string(),
   signer: z.string(),
@@ -115,6 +122,7 @@ export const toSign = z.object({
   amount: puck,
   network_fee: puck,
   expires_at: z.int(),
+  platform_fee: z.object({ amount: puck, rate_bps: z.int(), minimum: puck }).nullable(),
 });
 export const signingStatus = z.object({
   state: z.enum(['waiting', 'submitted', 'included', 'final', 'replaced', 'expired', 'rejected']),
@@ -130,6 +138,9 @@ export type Status = (typeof STATUSES)[number];
 export type ShipmentSummary = z.output<typeof summary>;
 export type Shipment = z.output<typeof shipmentDetail>;
 export type TimelineEntry = z.output<typeof timelineEntry>;
+export type Offer = z.output<typeof offer>;
+export type Dispute = z.output<typeof dispute>;
+export type FeeTerms = z.output<typeof feeTerms>;
 export type ToSign = z.output<typeof toSign>;
 export type SigningStatus = z.output<typeof signingStatus>;
 
@@ -140,4 +151,20 @@ export interface NewRequest {
   consignment: Consignment;
   dispute: z.output<typeof dispute>;
   goods: { packages: string[]; deliver_to: string };
+}
+
+/** What a forwarder sends to offer a price. */
+export interface NewQuote {
+  signer: string;
+  price: string;
+  schedule: { location: string; pct: number }[];
+  deadline: number;
+  attestors: string[];
+  valid_until: number;
+}
+
+/** The offer the shipper saw. The contract refuses it if it has changed since. */
+export interface Acceptance {
+  forwarder: string;
+  terms_hash: string;
 }

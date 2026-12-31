@@ -7,6 +7,7 @@ import { NotFound } from './screens/not-found.tsx';
 import { RequestQuotes } from './screens/request-quotes.tsx';
 import { ShipmentPage } from './screens/shipment-page.tsx';
 import { Sign } from './screens/sign.tsx';
+import { StepPage } from './screens/step-page.tsx';
 import { CastProvider } from './ui/company.tsx';
 import { LanguageProvider } from './ui/language.tsx';
 import { CompanyMenu, Shell } from './ui/shell.tsx';
@@ -33,6 +34,9 @@ function Screens() {
           <Route path="/" element={<MyShipments />} />
           <Route path="/request-quotes" element={<RequestQuotes />} />
           <Route path="/shipments/:id" element={<ShipmentPage />} />
+          <Route path="/shipments/:id/quote" element={<StepPage key="quote" step="quote" />} />
+          <Route path="/shipments/:id/book" element={<StepPage key="book" step="book" />} />
+          <Route path="/shipments/:id/confirm" element={<StepPage key="confirm" step="confirm" />} />
           <Route path="/sign" element={<Sign />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

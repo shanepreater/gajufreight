@@ -2,34 +2,16 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { mode } from '#mode';
-import { App } from '../src/app.tsx';
 import { Wallet } from '../src/ui/wallet.tsx';
 import { LanguageProvider } from '../src/ui/language.tsx';
 import { stageOf } from '../src/screens/sign.tsx';
 import type { Shipment, SigningStatus } from '../src/api/schemas.ts';
-import companies from '../../../demo/companies.json';
+import { answer, changed, event, idOf, inMenu, instead, open, refuse, walletOf } from './helpers.tsx';
 
-const answer = mode.fetch;
-const found = (name: string) => companies.find((each) => each.name.startsWith(name));
-const tasman = found('Tasman')?.id ?? '';
-const nordhaven = found('Nordhaven')?.wallet ?? '';
+const [tasman, nordhaven] = [idOf('Tasman'), walletOf('Nordhaven')];
 beforeEach(() => {
   mode.fetch = answer;
 });
-/** Practice mode answers everything except the paths given. */
-const instead = (answers: Record<string, () => Promise<Response> | Response>) => {
-  mode.fetch = vi.fn((path: string, init?: RequestInit) => {
-    const other = Object.entries(answers).find(([part]) => path.includes(part));
-    return other ? Promise.resolve(other[1]()) : answer(path, init);
-  });
-};
-const open = (path = '/') => {
-  window.history.replaceState(null, '', path);
-  return render(<App />);
-};
-/** A choice in the menu. jsdom can't open popovers, so it stays hidden; the browser tests open it. */
-const inMenu = (name: string | RegExp) => screen.getByRole('button', { name, hidden: true });
-const refuse = (code: string, status: number) => () => Response.json({ code }, { status });
 
 it('always says it is practice, and offers no way to hide it', async () => {
   open();
@@ -61,24 +43,6 @@ it('changes language, and remembers it', async () => {
   expect(document.documentElement.lang).toBe('ja-JP');
   expect(localStorage.getItem('gf-language')).toBe('ja-JP');
 });
-
-it('sends a request for quotes, from the form to final', async () => {
-  const user = userEvent.setup();
-  open('/request-quotes');
-  await screen.findByText(/^block /); // the height is needed to set the deadline
-  await user.click(screen.getByRole('button', { name: 'Send to 3 forwarders' }));
-  expect(await screen.findByRole('heading', { name: 'Send your request for quotes' })).toBeVisible();
-  expect(screen.getByText('No payment now')).toBeVisible();
-  expect(screen.getByText(/^ak_2PC…/)).toBeVisible(); // to compare with the wallet
-  expect(screen.getByText(/^About \d+ \w+ \d{4}, \d\d:\d\d \S+$/)).toBeVisible(); // the last part is the time zone
-  expect(screen.getByText('3 packages, 120 × 100 × 150 cm, 450 kg each')).toBeVisible();
-  await user.click(screen.getByRole('button', { name: 'Sign for me' }));
-  expect(await screen.findByText('Signed and on its way')).toBeVisible();
-  expect(await screen.findByText('Your request is sent', undefined, { timeout: 12_000 })).toBeVisible();
-  await user.click(await screen.findByRole('link', { name: 'View the shipment' }));
-  expect(await screen.findByText('Not on its way yet')).toBeVisible();
-  expect(await screen.findByText('Table lamps')).toBeVisible();
-}, 20_000);
 
 it('says what to fix before anything is sent', async () => {
   const user = userEvent.setup();
@@ -153,22 +117,13 @@ it('says when the list is still being read from the chain', async () => {
 it('hides other forwarders\' quotes from a forwarder', async () => {
   const user = userEvent.setup();
   open();
-  await user.click(within(await screen.findByRole('list')).getByRole('link', { name: 'View the shipment' }));
+  await user.click(within(await screen.findByRole('list')).getByRole('link', { name: 'Compare quotes' }));
   expect(await screen.findByText('2,250 木')).toBeVisible();
   await user.click(inMenu('Tasman Freight Forwarding Forwarder'));
   await waitFor(() => expect(screen.queryByText('2,250 木')).toBeNull());
   expect(screen.getByText('2,100 木')).toBeVisible();
 });
 
-/** Practice mode's answers, with each shipment changed on the way. */
-const changed = (path: string, change: (shipment: Shipment) => Shipment) => {
-  mode.fetch = async (asked, init) => {
-    const response = await answer(asked, init);
-    if (!asked.startsWith(path)) return response;
-    const body = (await response.json()) as Shipment & { shipments?: Shipment[] };
-    return Response.json(body.shipments ? { ...body, shipments: body.shipments.map(change) } : change(body));
-  };
-};
 const countered = (shipment: Shipment): Shipment => {
   const entry = {
     event: 'Countered', details: { invitee: nordhaven, price: '1900000000000000000000' }, caller: shipment.shipper,
@@ -223,7 +178,7 @@ it.each([
 });
 
 it('opens the live wallet by link only', () => {
-  const request = { id: '1', signer: 'ak_a', link: 'grid://localhost:8000/1/d/grids/x', amount: 0n, network_fee: 1n, expires_at: 1 };
+  const request = { id: '1', signer: 'ak_a', link: 'grid://localhost:8000/1/d/grids/x', amount: 0n, network_fee: 1n, expires_at: 1, platform_fee: null };
   render(<LanguageProvider><Wallet request={request} /></LanguageProvider>);
   expect(screen.getByRole('link', { name: 'Open in GajuDesk' })).toHaveAttribute('href', request.link);
 });
@@ -239,10 +194,6 @@ it('never shows a forwarder what a rival quoted', async () => {
   open();
   expect((await screen.findAllByText('New request to quote')).length).toBe(2);
   expect(screen.queryByText(/2,[12]50 木|2,100 木/)).toBeNull();
-});
-
-const event = (name: string, details: Record<string, string>, final = true) => ({
-  event: name, details, caller: nordhaven, tx_hash: 'th_same', height: 9, time: Date.now(), final,
 });
 
 it('tells the end of a dispute and a refund in words, one row for each payment', async () => {
@@ -263,48 +214,16 @@ it('tells the end of a dispute and a refund in words, one row for each payment',
   expect(problems).not.toHaveBeenCalled(); // React complains about rows with the same key
 });
 
-it('keeps the link to a new shipment after its next event, and stops asking once it is lost', async () => {
-  const user = userEvent.setup();
-  let asked = 0;
-  let quoted = false;
-  let lost = false;
-  mode.fetch = async (path, init) => {
-    if (path.startsWith('/api/signing-requests/')) {
-      asked += 1;
-      if (lost) return refuse('UNKNOWN_REQUEST', 404)();
-    }
-    const response = await answer(path, init);
-    if (path !== '/api/shipments' || init?.method === 'POST' || !quoted) return response;
-    const body = (await response.json()) as { shipments: Shipment[] };
-    return Response.json({ ...body, shipments: body.shipments.map((each) => ({ ...each, latest: event('Quoted', {}) })) });
-  };
-  open('/request-quotes');
-  await screen.findByText(/^block /);
-  await user.click(screen.getByRole('button', { name: 'Send to 3 forwarders' }));
-  await user.click(await screen.findByRole('button', { name: 'Sign for me' }));
-  await screen.findByRole('link', { name: 'View the shipment' }, { timeout: 12_000 });
-  quoted = true;
-  await new Promise((done) => setTimeout(done, 5500)); // past the list's next refresh
-  expect(screen.getByRole('link', { name: 'View the shipment' })).toBeVisible();
-
-  await user.click(screen.getByRole('link', { name: 'Request quotes' }));
-  await screen.findByText(/^block /);
-  await user.click(screen.getByRole('button', { name: 'Send to 3 forwarders' }));
-  await screen.findByRole('button', { name: 'Sign for me' });
-  lost = true;
-  await screen.findByText(/lost track/, undefined, { timeout: 5000 });
-  const before = asked;
-  await new Promise((done) => setTimeout(done, 2500));
-  expect(asked).toBe(before);
-}, 40_000);
-
 it("doesn't show a company someone else's shipment", async () => {
   const user = userEvent.setup();
   open();
   await user.click((await screen.findAllByRole('link', { name: /^GF-/ }))[2] as HTMLElement); // Tasman won it
   expect(await screen.findByText('Glassware')).toBeVisible();
-  await user.click(inMenu('Nordhaven Logistics Forwarder'));
-  expect(await screen.findByText('Nordhaven Logistics has no part in this shipment.')).toBeVisible();
+  await user.click(inMenu('Nordhaven Logistics Forwarder')); // invited, but not chosen
+  expect(await screen.findByText(/chose another quote/)).toBeVisible();
+  expect(screen.queryByText('Glassware')).toBeNull();
+  await user.click(inMenu('Kiwa Global Logistics Forwarder'));
+  expect(await screen.findByText('Kiwa Global Logistics has no part in this shipment.')).toBeVisible();
   expect(screen.queryByText('Glassware')).toBeNull();
   expect(screen.queryByText(/木/)).toBeNull();
 });

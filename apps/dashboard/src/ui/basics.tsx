@@ -63,6 +63,15 @@ export function Problem({ error, retry }: { error: Error; retry: () => void }) {
   );
 }
 
+/** One step was refused; the page stays as it was. */
+export function Refusal({ error }: { error: Error }) {
+  return (
+    <div className="alert error" role="alert">
+      <Icon name="alert" /><div><strong><T id="problem.title" /></strong><p><ErrorText error={error} /></p></div>
+    </div>
+  );
+}
+
 /** What's on the page still stands, but it isn't being refreshed. */
 export function OutOfDate({ since, retry }: { since: string; retry: () => void }) {
   return (

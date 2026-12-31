@@ -9,7 +9,7 @@ async function scripts(mode: string) {
 }
 
 // Only in the practice module, its pretend chain and the demo's companies.
-const PRACTICE_ONLY = ['gf-practice-1', 'gf-stretched', 'Aroha Home Goods'];
+const PRACTICE_ONLY = ['gf-practice-2', 'gf-stretched', 'Aroha Home Goods'];
 
 it('leaves practice mode out of the normal build', async () => {
   const [normal, practice] = [await scripts('production'), await scripts('practice')];

@@ -1,0 +1,191 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, expect, it } from 'vitest';
+import { mode } from '#mode';
+import type { Shipment } from '../src/api/schemas.ts';
+import { load } from '../src/practice/world.ts';
+import { answer, changed, idOf, instead, open, refuse, walletOf } from './helpers.tsx';
+
+const actAs = (name: string) => sessionStorage.setItem('gf-company', idOf(name));
+/** The samples: 0 paid out, 1 on its way, 2 with two quotes in, 3 new. */
+const sample = (index: number) => load().shipments[index]?.id ?? '';
+const PUCK = '0'.repeat(18);
+
+beforeEach(() => {
+  mode.fetch = answer;
+});
+
+it('works out the fee and the stages as the forwarder types a price', async () => {
+  const user = userEvent.setup();
+  actAs('Tasman');
+  open(`/shipments/${sample(3)}/quote`);
+  expect(await screen.findByText(/^If you win, you're paid the full 3,000 木, and you pay 30 木/)).toBeVisible();
+  expect(screen.getByText(/fee is 30 木: 1% of the price/)).toBeVisible();
+  expect(screen.getByRole('table')).toHaveTextContent(/600 木.*900 木.*1,500 木/);
+  const price = screen.getByLabelText('Price, 木');
+  const type = async (text: string) => { await user.clear(price); await user.type(price, text); };
+  await type('3');
+  expect(screen.getByText(/fee is 0.3 木: 10% of the price, the most it can ever be/)).toBeVisible();
+  await type('50');
+  expect(screen.getByText(/fee is 1 木: the lowest we charge, as 1% of the price would be less/)).toBeVisible();
+  await type('12,34');
+  expect(screen.getByText('Enter a price to see GajuFreight\'s fee.')).toBeVisible();
+  expect(screen.getByRole('table')).not.toHaveTextContent('木');
+});
+
+it('says what to fix before a quote is sent', async () => {
+  const user = userEvent.setup();
+  actAs('Tasman');
+  open(`/shipments/${sample(3)}/quote`);
+  const price = await screen.findByLabelText('Price, 木');
+  await user.clear(price);
+  await user.clear(screen.getByLabelText('Share of payment 2, %'));
+  await user.type(screen.getByLabelText('Share of payment 2, %'), '81');
+  await user.click(screen.getByRole('button', { name: 'Send quote' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('2 things to fix');
+  expect(price).toHaveAccessibleDescription(/Enter a price above 0/);
+  expect(screen.getByLabelText('Share of payment 2, %')).toHaveAccessibleDescription('These add up to more than 100%');
+});
+
+it('sends exactly the terms shown, and says what the forwarder will pay', async () => {
+  const user = userEvent.setup();
+  actAs('Tasman');
+  const id = sample(3);
+  open(`/shipments/${id}/quote`);
+  await user.click(await screen.findByRole('button', { name: 'Send quote: 3,000 木' }));
+  expect(await screen.findByRole('heading', { level: 1, name: 'Send your quote to Aroha Home Goods' })).toBeVisible();
+  expect(screen.getByText('You pay GajuFreight\'s 30 木 fee when you confirm', { exact: false })).toBeVisible();
+  const { action } = load().requests[0] ?? {};
+  expect(action).toMatchObject({
+    kind: 'quote', shipment: id,
+    body: {
+      signer: walletOf('Tasman'), price: `3000${PUCK}`,
+      schedule: [{ location: 'CNYTN', pct: 20 }, { location: 'NLRTM', pct: 30 }],
+      attestors: [walletOf('Yantian'), walletOf('Maasvlakte'), walletOf('Brabant')],
+    },
+  });
+  await user.click(screen.getByRole('button', { name: 'Sign for me' }));
+  expect(await screen.findByText('Your quote is sent', undefined, { timeout: 12_000 })).toBeVisible();
+  expect(screen.getByText(/^Next it's Aroha Home Goods/)).toBeVisible();
+  await user.click(screen.getByRole('link', { name: 'View the shipment' }));
+  expect(await screen.findByText(/Aroha Home Goods can accept this/)).toBeVisible();
+  expect(screen.queryByRole('link', { name: 'Prepare a quote' })).toBeNull();
+}, 20_000);
+
+it('never offers a day later than the shipper asked for as that same day', async () => {
+  const user = userEvent.setup();
+  actAs('Tasman');
+  const id = sample(3);
+  const latest = load().shipments[3]?.request.consignment.deliver_by ?? 0;
+  open(`/shipments/${id}/quote`);
+  const by = await screen.findByLabelText('Deliver by');
+  const day = new Date(Date.now() + (latest - Math.floor(Date.now() / 180_000)) * 180_000).toLocaleDateString('sv');
+  await user.clear(by);
+  await user.type(by, day);
+  await user.click(screen.getByRole('button', { name: /^Send quote: / }));
+  await screen.findByRole('button', { name: 'Sign for me' });
+  expect(load().requests[0]?.action).toMatchObject({ body: { deadline: latest } });
+});
+
+it('lets the shipper compare quotes and accept one', async () => {
+  const user = userEvent.setup();
+  const id = sample(2);
+  open(`/shipments/${id}`);
+  const tasman = await screen.findByRole('article', { name: 'Quote from Tasman Freight Forwarding' });
+  expect(within(tasman).getByText('420 木')).toBeVisible();
+  expect(within(tasman).getByText('2 days before it\'s needed')).toBeVisible();
+  expect(screen.getByRole('article', { name: 'Quote from Nordhaven Logistics' })).toHaveTextContent('2,250 木');
+  await user.click(await within(tasman).findByRole('button', { name: 'Accept 2,100 木' }));
+  expect(await screen.findByRole('heading', { level: 1, name: 'Accept the quote from Tasman Freight Forwarding' })).toBeVisible();
+  expect(screen.getByText('It can\'t be undone.', { exact: false })).toBeVisible();
+  expect(load().requests[0]?.action).toMatchObject({ kind: 'accept', body: { forwarder: walletOf('Tasman') } });
+});
+
+it('offers nothing to accept once a quote has expired, been declined or been countered', async () => {
+  changed('/api/shipments/', (shipment) => ({
+    ...shipment,
+    offers: shipment.offers.map((offer, index) => ({
+      ...offer, ...(index === 0 ? { valid_until: 1 } : { countered_price: `1900${PUCK}` }),
+    })),
+  }) as unknown as Shipment);
+  open(`/shipments/${sample(2)}`);
+  expect(await screen.findByText('Expired')).toBeVisible();
+  expect(screen.getByText('You asked for 1,900 木')).toBeVisible();
+  expect(screen.queryByRole('button', { name: /^Accept/ })).toBeNull();
+});
+
+it('points out an account we don\'t know among those who release money', async () => {
+  changed('/api/shipments/', (shipment) => ({
+    ...shipment,
+    offers: shipment.offers.map((offer, index) => (index === 0 && offer.terms
+      ? { ...offer, terms: { ...offer.terms, attestors: [walletOf('Yantian'), 'ak_stranger1234567'], replace: [walletOf('Marine'), walletOf('Kiwa')] } } : offer)),
+  }));
+  open(`/shipments/${sample(2)}`);
+  const [first, second] = await screen.findAllByRole('article');
+  expect(first).toHaveTextContent('Includes an account we don\'t know');
+  expect(first).toHaveTextContent('Swaps Marine Surveyors Guild for Kiwa Global Logistics');
+  expect(second).not.toHaveTextContent('don\'t know');
+});
+
+it('explains when the terms changed before they were accepted', async () => {
+  const user = userEvent.setup();
+  instead({ '/accept': refuse('TERMS_CHANGED', 409) });
+  open(`/shipments/${sample(2)}`);
+  await user.click(await screen.findByRole('button', { name: 'Accept 2,100 木' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('The terms changed before you accepted');
+  expect(screen.getByRole('button', { name: 'Accept 2,100 木' })).toBeEnabled();
+});
+
+const agreed = (shipment: Shipment): Shipment => ({
+  ...shipment, status: 'Agreed', forwarder: walletOf('Tasman'), agreed: shipment.offers[0]?.terms ?? null,
+});
+
+it('shows every agreed term before the price is locked', async () => {
+  changed('/api/shipments', agreed);
+  open(`/shipments/${sample(2)}/book`);
+  expect(await screen.findByRole('heading', { level: 1, name: 'Book with Tasman Freight Forwarding' })).toBeVisible();
+  const terms = screen.getByRole('region', { name: 'What you agreed' });
+  expect(terms).toHaveTextContent(/2,100 木.*420 木.*630 木.*1,050 木/);
+  expect(terms).toHaveTextContent('Yantian Terminal Services, Maasvlakte Port Services and Brabant Road Haulage');
+  expect(terms).toHaveTextContent('2 of 3 arbiters');
+  expect(within(terms).queryByRole('textbox')).toBeNull(); // nothing to edit
+  expect(await screen.findByText('Bookshelves', { exact: false })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Book and lock 2,100 木' })).toBeEnabled();
+});
+
+const booked = (height: number) => (shipment: Shipment): Shipment => ({
+  ...agreed(shipment), status: 'Unconfirmed',
+  timeline: [{ event: 'Booked', details: {}, caller: '', tx_hash: 'th_b', height, time: 0, final: true }],
+});
+
+it('tells the forwarder what confirming costs, and until when', async () => {
+  actAs('Tasman');
+  const now = Math.floor(Date.now() / 180_000);
+  changed('/api/shipments', booked(now));
+  open(`/shipments/${sample(2)}/confirm`);
+  expect(await screen.findByRole('button', { name: 'Confirm and pay 21 木' })).toBeEnabled();
+  expect(screen.getByText(/The 21 木 fee isn't returned/)).toBeVisible();
+  expect(screen.getByText(`block ${(now + 480).toLocaleString('en-GB')}`)).toBeVisible();
+});
+
+it('offers no confirmation once the time has passed', async () => {
+  actAs('Tasman');
+  changed('/api/shipments', booked(Math.floor(Date.now() / 180_000) - 482));
+  open(`/shipments/${sample(2)}/confirm`);
+  expect(await screen.findByText('The time to confirm has passed')).toBeVisible();
+  expect(screen.queryByRole('button', { name: /^Confirm/ })).toBeNull();
+});
+
+it('opens each step only for the company whose turn it is', async () => {
+  open(`/shipments/${sample(3)}/quote`); // as the shipper
+  expect(await screen.findByText('Aroha Home Goods has nothing to do here now.')).toBeVisible();
+  await waitFor(() => expect(screen.queryByLabelText('Price, 木')).toBeNull());
+});
+
+it('still shows a fee it couldn\'t look up as unknown, not as nothing', async () => {
+  actAs('Tasman');
+  instead({ '/fees': refuse('CHAIN_UNAVAILABLE', 503) });
+  open(`/shipments/${sample(3)}/quote`);
+  expect(await screen.findByText(/We couldn't look up GajuFreight's fee/, undefined, { timeout: 4000 })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Send quote: 3,000 木' })).toBeEnabled();
+});

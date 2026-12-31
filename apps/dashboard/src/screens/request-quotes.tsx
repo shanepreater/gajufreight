@@ -1,13 +1,12 @@
 import { type FormEvent, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
 import { useShipments } from '../api/client.ts';
 import type { NewRequest } from '../api/schemas.ts';
 import { Badge, ErrorText, Fact, Help, Icon } from '../ui/basics.tsx';
 import { placeId, useCast } from '../ui/company.tsx';
-import { BLOCK_MS, heightAtTime, useFormat } from '../ui/format.ts';
+import { BLOCK_MS, endOfDay, heightAtTime, isoDay, useFormat } from '../ui/format.ts';
 import { type MessageId, T, useText } from '../ui/language.tsx';
 import { PageHead } from '../ui/shell.tsx';
-import { type Step, prepare } from './sign-step.ts';
+import { useSend } from './sign-step.ts';
 
 const PLACES = ['CNYTN', 'CNNGB', 'NLRTM', 'NLTLB', 'GBFXT', 'NZAKL'];
 const INCOTERMS = ['EXW', 'FCA', 'FAS', 'FOB', 'CFR', 'CIF', 'CPT', 'CIP', 'DAP', 'DPU', 'DDP'];
@@ -33,9 +32,6 @@ interface Form {
   invited: string[];
 }
 type Problems = Partial<Record<string, MessageId>>;
-
-const isoDay = (ms: number) => new Date(ms).toLocaleDateString('sv'); // yyyy-mm-dd, local time
-const endOfDay = (day: string) => new Date(`${day}T23:59`).getTime();
 
 /** The sizes as numbers, or NaN where they aren't. `read` knows the language's decimal mark. */
 type Sizes = Record<(typeof SIZES)[number], number>;
@@ -73,7 +69,7 @@ export function RequestQuotes() {
   const { me, companies, nameOf } = useCast();
   const text = useText();
   const format = useFormat();
-  const navigate = useNavigate();
+  const { send: sendStep, sending, refusal, setRefusal } = useSend();
   const height = useShipments().data?.height;
   const forwarders = companies.filter(({ kinds, wallet }) => kinds.includes('forwarder') && wallet);
   const panel = companies.flatMap(({ kinds, wallet }) => (kinds.includes('arbiter') && wallet ? [wallet] : []));
@@ -91,8 +87,6 @@ export function RequestQuotes() {
     invited: forwarders.flatMap(({ wallet }) => wallet ?? []),
   }));
   const [problems, setProblems] = useState<Problems>({});
-  const [sending, setSending] = useState(false);
-  const [refusal, setRefusal] = useState<Error | null>(null);
   const alert = useRef<HTMLDivElement>(null);
   const set = (change: Partial<Form>) => setForm((before) => ({ ...before, ...change }));
   const place = (code: string) => text(placeId(code), { code });
@@ -140,14 +134,7 @@ export function RequestQuotes() {
       dispute: { panel, ...DISPUTE },
       goods: { packages: contents, deliver_to: `${form.name}, ${form.address}` },
     };
-    const step: Step = { kind: 'request', path: '/shipments', body };
-    setSending(true);
-    try {
-      await navigate('/sign', { state: await prepare(step) });
-    } catch (error) {
-      setRefusal(error as Error);
-      setSending(false);
-    }
+    await sendStep({ kind: 'request', body });
   };
 
   /** A field's error, tied to it for screen readers. */
