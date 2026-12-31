@@ -93,7 +93,8 @@ function Where({ shipment }: { shipment: Shipment }) {
   const stops = route(shipment);
   const place = (code: string) => text(placeId(code), { code });
   const at = stops.find(({ now }) => now);
-  const next = at && !STOPPED.has(shipment.status) ? stops[stops.indexOf(at) + 1] : undefined;
+  // Before the first scan, the next stop is where it starts.
+  const next = at && !STOPPED.has(shipment.status) ? (at.reached ? stops[stops.indexOf(at) + 1] : at) : undefined;
   return (
     <section className="card" aria-labelledby="where">
       <h2 id="where">

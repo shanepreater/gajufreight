@@ -54,7 +54,7 @@ it('sends exactly the terms shown, and says what the forwarder will pay', async 
   open(`/shipments/${id}/quote`);
   await user.click(await screen.findByRole('button', { name: 'Send quote: 3,000 木' }));
   expect(await screen.findByRole('heading', { level: 1, name: 'Send your quote to Aroha Home Goods' })).toBeVisible();
-  expect(screen.getByText('You pay GajuFreight\'s 30 木 fee when you confirm', { exact: false })).toBeVisible();
+  expect(screen.getByText(/fee is 30 木: 1% of the price/)).toHaveTextContent('You pay it when you confirm the job');
   const { action } = load().requests[0] ?? {};
   expect(action).toMatchObject({
     kind: 'quote', shipment: id,

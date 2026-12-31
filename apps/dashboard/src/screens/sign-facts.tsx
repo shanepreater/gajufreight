@@ -67,8 +67,7 @@ function DealFacts({ step, request }: { step: DealStep; request: ToSign }) {
           <Fact label="terms.validUntil"><BlockTime height={step.body.valid_until} /></Fact>
           {fee && (
             <Fact label="sign.quote.ifYouWin">
-              <T id="sign.quote.fee" values={{ amount: gaju(fee.amount) }} />
-              <small><FeeReason fee={fee} price={price} /></small>
+              <FeeText fee={fee} price={price} /> <small><T id="sign.quote.fee" /></small>
             </Fact>
           )}
         </>
@@ -88,7 +87,8 @@ function DealFacts({ step, request }: { step: DealStep; request: ToSign }) {
         <>
           {paidWhen}
           <Fact label="terms.confirmers"><Confirmers wallets={terms.attestors} /></Fact>
-          <Fact label="sign.book.back"><T id="sign.book.backText" /> <BlockTime height={terms.deadline} /></Fact>
+          <Fact label="sign.book.back"><T id="sign.book.backText" /></Fact>
+          {deadline}
         </>
       );
     case 'confirm':
@@ -114,12 +114,7 @@ type Fee = NonNullable<ToSign['platform_fee']>;
 
 /** The fee and why it's that much. */
 export function FeeText({ fee, price }: { fee: Fee; price: bigint }) {
-  const { gaju } = useFormat();
-  return <><T id="fee.is" values={{ amount: gaju(fee.amount) }} /> <FeeReason fee={fee} price={price} /></>;
-}
-
-function FeeReason({ fee, price }: { fee: Fee; price: bigint }) {
-  const { number } = useFormat();
+  const { gaju, number } = useFormat();
   const { id, pct } = feeReason(fee, price);
-  return <T id={id} values={{ pct: number(pct) }} />;
+  return <T id={id} values={{ amount: gaju(fee.amount), pct: number(pct) }} />;
 }

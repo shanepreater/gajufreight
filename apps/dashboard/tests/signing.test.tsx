@@ -25,6 +25,7 @@ it('sends a request for quotes, from the form to final', async () => {
   expect(await screen.findByText('Your request is sent', undefined, { timeout: 12_000 })).toBeVisible();
   await user.click(await screen.findByRole('link', { name: 'View the shipment' }));
   expect(await screen.findByText('Not on its way yet')).toBeVisible();
+  expect(screen.getByText('Next: Yantian')).toBeVisible();
   expect(await screen.findByText('Table lamps')).toBeVisible();
 }, 20_000);
 

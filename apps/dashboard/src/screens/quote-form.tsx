@@ -137,7 +137,7 @@ export function QuoteFormPage({ shipment, height }: { shipment: Shipment; height
       )}
       {refusal && <Refusal error={refusal} />}
       {asked !== null && <p className="alert info"><T id="quote.countered" values={{ shipper, amount: format.gaju(asked) }} /></p>}
-      <div className="grid items-start lg:grid-cols-[1.6fr_1fr]">
+      <div className="grid items-start lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
         <form className="stack" noValidate aria-label={text('quote.form')} onSubmit={submit}>
           <section className="card" aria-labelledby="price-title">
             <h2 id="price-title"><T id="quote.price.title" /></h2>
@@ -193,7 +193,7 @@ export function QuoteFormPage({ shipment, height }: { shipment: Shipment; height
                   {form.stages.map(({ location, pct }, index) => (
                     <tr key={index}>
                       <td data-label={text('quote.when')}>
-                        <div>
+                        <div className="sm:min-w-44">
                           <label className="sr-only" htmlFor={`location-${index}`}><T id="quote.stage.when" values={{ number: index + 1 }} /></label>
                           <select id={`location-${index}`} value={location} {...wrong(`location-${index}`)}
                             onChange={({ target }) => setStage(index, { location: target.value })}>
@@ -206,7 +206,7 @@ export function QuoteFormPage({ shipment, height }: { shipment: Shipment; height
                       </td>
                       <td data-label={text('quote.confirmedBy')}><div>{ports.find(({ place }) => place === location)?.name}</div></td>
                       <td data-label={text('quote.share')}>
-                        <div>
+                        <div className="sm:max-w-32">
                           <label className="sr-only" htmlFor={`pct-${index}`}><T id="quote.stage.share" values={{ number: index + 1 }} /></label>
                           <input id={`pct-${index}`} inputMode="numeric" value={pct} {...wrong(`pct-${index}`)}
                             onChange={({ target }) => setStage(index, { pct: target.value })} />
@@ -223,7 +223,7 @@ export function QuoteFormPage({ shipment, height }: { shipment: Shipment; height
                   <tr>
                     <td data-label={text('quote.when')}><div><T id="payment.onDelivery" /></div></td>
                     <td data-label={text('quote.confirmedBy')}>
-                      <div>
+                      <div className="sm:min-w-52">
                         <label className="sr-only" htmlFor="delivery"><T id="quote.delivery" /></label>
                         <select id="delivery" value={form.delivery} onChange={({ target }) => set({ delivery: target.value })}>
                           {drivers.map(({ wallet, name }) => <option key={wallet} value={wallet}>{name}</option>)}
