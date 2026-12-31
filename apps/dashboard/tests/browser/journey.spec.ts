@@ -28,17 +28,24 @@ async function arrived(page: Page) {
   expect(box?.y).toBeGreaterThanOrEqual((bar?.y ?? 0) + (bar?.height ?? 0));
 }
 
-/** Nothing runs off the screen, and the practice banner is on it. Keeps a picture in each colour scheme. */
+/** Nothing runs off the screen, and the practice markers stay on its edges. Keeps a picture in each colour scheme. */
 async function check(page: Page, info: TestInfo, screen: string) {
   await expect(page.locator('.practice-bar')).toBeInViewport();
   const extra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(extra, `${screen} is wider than the screen`).toBeLessThanOrEqual(0);
-  await page.evaluate(() => window.scrollTo(0, 0)); // or the bar is pictured halfway down
+  const height = await page.evaluate(() => { window.scrollTo(0, document.body.scrollHeight); return document.documentElement.scrollHeight; });
+  const size = page.viewportSize() ?? { width: 0, height: 0 };
+  expect(await page.locator('.practice-frame').boundingBox(), `${screen}: the frame isn't on the edges`).toEqual({ x: 0, y: 0, ...size });
+  await expect(page.locator('.practice-bar')).toBeInViewport({ ratio: 1 });
+  // Pictured in a window as tall as the page: the frame is drawn for the window, not the page.
+  await page.setViewportSize({ ...size, height: Math.max(height, size.height) });
+  await page.evaluate(() => window.scrollTo(0, 0));
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
     await expect(page.locator('.app-head').getByRole('link', { name: 'GajuFreight', exact: true })).toBeVisible();
     await page.screenshot({ path: info.outputPath(`${screen}-${colorScheme}.png`), fullPage: true, animations: 'disabled' });
   }
+  await page.setViewportSize(size);
 }
 
 for (const { name, locale, words, stretched } of RUNS) {
