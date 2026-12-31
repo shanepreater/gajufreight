@@ -25,7 +25,7 @@ export function Shell({ children, company }: { children: ReactNode; company?: Re
         </Link>
         {!mode.practice && <span className="env"><T id="env.testnet" /></span>}
         <nav className="app-nav" aria-label={text('nav.main')}>
-          <NavLink to="/" end><T id="shipments.title" /></NavLink>
+          <NavLink to="/" end>{company ? <ListTitle /> : <T id="shipments.title" />}</NavLink>
           {company && <RequestLink />}
         </nav>
         {company ?? <Menu />}
@@ -35,6 +35,9 @@ export function Shell({ children, company }: { children: ReactNode; company?: Re
     </>
   );
 }
+
+/** What this company's own list is called: a customer has deliveries, not shipments. */
+const ListTitle = () => <T id={useCast().me.role === 'consignee' ? 'track.title' : 'shipments.title'} />;
 
 const RequestLink = () =>
   useCast().me.role === 'shipper' && <NavLink to="/request-quotes"><T id="request.title" /></NavLink>;
@@ -136,7 +139,7 @@ export function PageHead({ title, back, badge, lead, children }: PageHeadProps) 
     <>
       <title>{text(app, { page: title })}</title>
       {back && (
-        <Link className="crumb" to="/"><Icon name="back" /> <T id="shipments.title" /></Link>
+        <Link className="crumb" to="/"><Icon name="back" /> <ListTitle /></Link>
       )}
       <div className="page-head">
         <div>

@@ -10,6 +10,7 @@ import { type MessageId, T, useText } from '../ui/language.tsx';
 import { PageHead } from '../ui/shell.tsx';
 import { TODO_PAGE, type Todo, isMine, maySee, openOffers, packageCount, statusShown, todo } from '../ui/shipment.ts';
 import { RouteText } from '../ui/terms.tsx';
+import { Deliveries } from './deliveries.tsx';
 
 const TODO_LOOK: Record<Todo, { icon: IconName; tone?: Tone }> = {
   confirm: { icon: 'clock', tone: 'warn' },
@@ -31,7 +32,9 @@ const lowest = (offers: ShipmentSummary['offers']) =>
   offers.flatMap(({ terms }) => terms?.price ?? []).reduce<bigint | undefined>(
     (least, each) => (least === undefined || each < least ? each : least), undefined);
 
-export function MyShipments() {
+export const MyShipments = () => (useCast().me.role === 'consignee' ? <Deliveries /> : <CompanyShipments />);
+
+function CompanyShipments() {
   const { me } = useCast();
   const { data, error, refetch, dataUpdatedAt } = useShipments();
   const format = useFormat();

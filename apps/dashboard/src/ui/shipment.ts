@@ -42,6 +42,7 @@ export function isMine(shipment: ShipmentSummary, { wallet, role }: Player): boo
       ? shipment.forwarder === wallet
       : shipment.offers.some(({ forwarder }) => forwarder === wallet);
   }
+  if (role === 'consignee') return false; // the chain doesn't say who receives: see deliveries.tsx
   return shipment.escrow !== null && (shipment.agreed?.attestors.includes(wallet) ?? false);
 }
 
@@ -58,12 +59,16 @@ export const openOffers = ({ offers }: ShipmentSummary, height: number) =>
 
 export type Todo = 'quotesIn' | 'book' | 'quote' | 'confirm' | 'scanIn' | 'deliver';
 
+const isMoving = ({ status }: ShipmentSummary) => status === 'Funded' || status === 'InTransit';
+const nextStage = ({ agreed }: ShipmentSummary) => agreed?.schedule.find(({ paid }) => !paid);
+
+/** Every scan-in on the way is done, so what's left is the delivery. */
+export const isOut = (shipment: ShipmentSummary) => isMoving(shipment) && shipment.agreed !== null && !nextStage(shipment);
+
 /** What this company has to do next on a shipment, if anything. */
 export function todo(shipment: ShipmentSummary, me: Player, height: number): Todo | null {
   if (!isMine(shipment, me)) return null;
-  const { status, agreed } = shipment;
-  const moving = status === 'Funded' || status === 'InTransit';
-  const next = agreed?.schedule.find(({ paid }) => !paid);
+  const { status } = shipment;
   switch (me.role) {
     case 'shipper':
       if (status === 'Agreed') return 'book';
@@ -75,15 +80,17 @@ export function todo(shipment: ShipmentSummary, me: Player, height: number): Tod
       return asking && mine && !mine.declined && (!mine.terms || mine.countered_price !== null) ? 'quote' : null;
     }
     case 'port':
-      return moving && next?.location === me.place ? 'scanIn' : null;
+      return isMoving(shipment) && nextStage(shipment)?.location === me.place ? 'scanIn' : null;
     case 'delivery':
-      return moving && !next ? 'deliver' : null;
+      return isOut(shipment) ? 'deliver' : null;
+    case 'consignee':
+      return null; // never signs or pays (ADR 0022)
   }
 }
 
 /** The page where each thing is done, after the shipment's own address. */
 export const TODO_PAGE: Record<Todo, string> = {
-  quotesIn: '', quote: '/quote', book: '/book', confirm: '/confirm', scanIn: '', deliver: '',
+  quotesIn: '', quote: '/quote', book: '/book', confirm: '/confirm', scanIn: '/scan-in', deliver: '/deliver',
 };
 
 export type PartState = 'paid' | 'releasing' | 'held' | 'unpaid';
@@ -117,6 +124,12 @@ export function sharesOf(price: bigint, schedule: { location: string; pct: numbe
     return { place, pct, amount, reached };
   });
 }
+
+/** What the next scan-in or the delivery pays. */
+export const nextPayment = ({ price, schedule }: Terms) => {
+  const paid = schedule.filter((stage) => stage.paid).length;
+  return sharesOf(price, schedule)[paid]?.amount ?? 0n;
+};
 
 /** The agreed price as it's paid, stage by stage. A stage is paid only once that is final. */
 export function paymentParts({ agreed, money, settled_money: settled, status }: ShipmentSummary): PaymentPart[] {

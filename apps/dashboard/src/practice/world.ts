@@ -4,11 +4,11 @@
  * someone using the screens can run into.
  */
 import companies from '../../../../demo/companies.json';
-import type { Acceptance, NewQuote, NewRequest } from '../api/schemas.ts';
+import type { Acceptance, NewCheckpoint, NewDelivery, NewQuote, NewRequest } from '../api/schemas.ts';
 import { BLOCK_MS } from '../ui/format.ts';
-import { feeOn, stakeOn } from '../ui/shipment.ts';
+import { feeOn, sharesOf, stakeOn } from '../ui/shipment.ts';
 
-const STORED = 'gf-practice-2'; // raise the number when the shape changes
+const STORED = 'gf-practice-3'; // raise the number when the shape changes
 const INCLUDED_MS = 1500;
 const FINAL_MS = 6000;
 const DAY = 86_400_000;
@@ -39,13 +39,18 @@ interface PracticeShipment {
   request: NewRequest;
   requestedAt: number;
   events: PracticeEvent[];
+  /** The customer's, from booking on. */
+  code: string | null;
+  wrongCodes: number;
 }
 /** One thing a company can sign, and what it sends to ask for it. */
 export type Action =
   | { kind: 'request'; body: NewRequest }
   | { kind: 'quote'; shipment: string; body: NewQuote }
   | { kind: 'accept'; shipment: string; body: Acceptance }
-  | { kind: 'book' | 'confirm'; shipment: string };
+  | { kind: 'book' | 'confirm'; shipment: string }
+  | { kind: 'scan-in'; shipment: string; body: NewCheckpoint }
+  | { kind: 'deliver'; shipment: string; body: NewDelivery & { code?: string } };
 interface PracticeRequest {
   id: string;
   signer: string;
@@ -78,7 +83,7 @@ class Player {
   constructor(readonly shipment: PracticeShipment, private time: number, private readonly tx?: string) {}
 
   static open(request: NewRequest, time: number, tx?: string): Player {
-    const player = new Player({ id: address('ct'), request, requestedAt: time, events: [] }, time, tx);
+    const player = new Player({ id: address('ct'), request, requestedAt: time, events: [], code: null, wrongCodes: 0 }, time, tx);
     player.add(request.signer, [['QuoteCreated', { requester: request.signer }]]);
     return player;
   }
@@ -108,6 +113,7 @@ class Player {
 
   book(): this {
     const { signer } = this.shipment.request;
+    this.shipment.code = String(crypto.getRandomValues(new Uint32Array(1))[0] ?? 0).padStart(6, '0').slice(-6);
     this.add(signer, [['Booked', { payee: agreedIn(this.shipment).forwarder }], ['EscrowBooked', { payer: signer }]]);
     return this;
   }
@@ -122,18 +128,22 @@ class Player {
     return this;
   }
 
-  scanIn(port: string, location: string, amount: bigint): this {
+  /** Pays the next stage, if this is its place (release_milestone). */
+  scanIn(port: string, location: string): this {
+    const { terms: { price, schedule } } = agreedIn(this.shipment);
+    const next = sharesOf(BigInt(price), schedule)[stagesPaid(this.shipment)];
     this.add(port, [
       ['CheckpointAdded', { attestor: port, kind: 'ScanIn', location }],
-      ['MilestonePaid', { location, amount: amount.toString() }],
+      ...(next?.place === location ? [['MilestonePaid', { location, amount: next.amount.toString() }] as [string, Record<string, string>]] : []),
     ]);
     return this;
   }
 
-  deliver(driver: string): this {
+  /** Without the code or a package, the last payment waits (confirm_delivery). */
+  deliver(driver: string, proven: boolean): this {
     this.add(driver, [
       ['CheckpointAdded', { attestor: driver, kind: 'Delivery', location: 'DELIVERED' }],
-      ['StatusChanged', { status: 'Released' }],
+      ['StatusChanged', { status: proven ? 'Released' : 'Delivered' }],
     ]);
     return this;
   }
@@ -141,6 +151,8 @@ class Player {
 
 const offerFrom = ({ events }: PracticeShipment, forwarder: string | undefined) =>
   events.findLast(({ event, caller }) => event === 'Quoted' && caller === forwarder);
+
+const stagesPaid = ({ events }: PracticeShipment) => events.filter(({ event }) => event === 'MilestonePaid').length;
 
 /** Who won, and on what terms. Asked only once an offer has been accepted. */
 function agreedIn(shipment: PracticeShipment): { forwarder: string; terms: PracticeTerms } {
@@ -178,7 +190,6 @@ export function newWorld(now: number): World {
     deadline: height(now + days * DAY),
     attestors: [yantian, maasvlakte, brabant],
   });
-  const stage = ({ price }: PracticeTerms, pct: number) => (BigInt(price) * BigInt(pct)) / 100n;
 
   const first = terms(1200n, -5);
   const HOUR = 3_600_000;
@@ -186,14 +197,14 @@ export function newWorld(now: number): World {
   const paidOut = Player.open(request(['Desk lamps'], -5), now - 50 * DAY)
     .after(DAY).quote(tasman, first, quotesEnd)
     .after(DAY).accept(tasman).after(HOUR).book().after(HOUR).confirm()
-    .after(3 * DAY).scanIn(yantian, 'CNYTN', stage(first, 20))
-    .after(26 * DAY).scanIn(maasvlakte, 'NLRTM', stage(first, 30))
-    .after(3 * DAY).deliver(brabant);
+    .after(3 * DAY).scanIn(yantian, 'CNYTN')
+    .after(26 * DAY).scanIn(maasvlakte, 'NLRTM')
+    .after(3 * DAY).deliver(brabant, true);
   const second = terms(3000n, 24);
   const moving = Player.open(request(['Glassware', 'Table lamps', 'Cushions'], 24), now - 14 * DAY)
     .after(DAY).quote(tasman, second, quotesEnd)
     .after(DAY).accept(tasman).after(HOUR).book().after(HOUR).confirm()
-    .after(4 * DAY).scanIn(yantian, 'CNYTN', stage(second, 20));
+    .after(4 * DAY).scanIn(yantian, 'CNYTN');
   const quoted = Player.open(request(['Bookshelves', 'Mirrors'], 35), now - 2 * DAY)
     .after(6 * HOUR).quote(tasman, terms(2100n, 33), quotesEnd)
     .after(HOUR).quote(nordhaven, terms(2250n, 31), quotesEnd + 100);
@@ -240,6 +251,10 @@ function refusalOf(world: World, action: Action, signer: string, now: number): s
       const booked = found.events.find(({ event }) => event === 'Booked');
       return height(booked?.time ?? 0) + FEES.confirm_window < height(now) ? 'CONFIRM_EXPIRED' : null;
     }
+    case 'scan-in':
+    case 'deliver':
+      if (status !== 'Funded' && status !== 'InTransit') return 'BAD_STATE';
+      return agreedIn(found).terms.attestors.includes(signer) ? null : 'UNAUTHORIZED';
   }
 }
 
@@ -248,6 +263,7 @@ function costOf(world: World, action: Action): { signer: string; amount: bigint;
   if (action.kind === 'request' || action.kind === 'quote') {
     return { signer: action.body.signer, amount: 0n, ...(action.kind === 'quote' && { feeFrom: BigInt(action.body.price) }) };
   }
+  if (action.kind === 'scan-in' || action.kind === 'deliver') return { signer: action.body.signer, amount: 0n };
   const found = world.shipments.find(({ id }) => id === action.shipment);
   const shipper = found?.request.signer ?? '';
   if (action.kind === 'accept' || !found?.events.some(({ event }) => event === 'Accepted')) return { signer: shipper, amount: 0n };
@@ -257,6 +273,21 @@ function costOf(world: World, action: Action): { signer: string; amount: bigint;
     : { signer: forwarder, amount: stakeOn(price, FEES), feeFrom: price };
 }
 
+const isLabelled = ({ request }: PracticeShipment, label: string) =>
+  request.goods.packages.some((_, index) => label === `P${index + 1}`);
+
+/** What the API checks before a scan is signed, as the chain never sees the labels or the code. */
+function notProven(world: World, action: Action): string | null {
+  if (action.kind !== 'scan-in' && action.kind !== 'deliver') return null;
+  const found = world.shipments.find(({ id }) => id === action.shipment);
+  if (!found || !action.body.packages.every((label) => isLabelled(found, label))) return 'UNKNOWN_PACKAGE';
+  if (action.kind === 'scan-in' || action.body.code === undefined) return null;
+  if (found.wrongCodes >= 5) return 'DELIVERY_CODE_LOCKED';
+  if (action.body.code === found.code) return null;
+  found.wrongCodes += 1;
+  return 'WRONG_DELIVERY_CODE';
+}
+
 /** Opens a signing request, or returns why it's refused. It changes nothing until it's signed. */
 export function open(world: World, action: Action, now: number) {
   const { signer, amount, feeFrom } = costOf(world, action);
@@ -264,6 +295,8 @@ export function open(world: World, action: Action, now: number) {
   if (world.requests.some((each) => each.signer === signer && each.signedAt !== null && !each.done)) return 'TRANSACTION_IN_PROGRESS';
   const refusal = refusalOf(world, action, signer, now);
   if (refusal) return refusal;
+  const unproven = notProven(world, action);
+  if (unproven) return unproven;
   for (const each of world.requests) {
     if (each.signer === signer && each.signedAt === null) each.replaced = true;
   }
@@ -321,6 +354,12 @@ function play(world: World, action: Action, time: number, tx: string) {
     case 'accept': player.accept(action.body.forwarder); break;
     case 'book': player.book(); break;
     case 'confirm': player.confirm(); break;
+    case 'scan-in': player.scanIn(action.body.signer, action.body.location); break;
+    case 'deliver': {
+      const { signer, packages, code } = action.body;
+      player.deliver(signer, code !== undefined && new Set(packages).size === found.request.goods.packages.length);
+      break;
+    }
   }
 }
 
@@ -373,14 +412,12 @@ export function shown(shipment: PracticeShipment, now: number) {
       declined: false,
     };
   });
-  let stagesPaid = 0;
   for (const { event, details } of events) {
     if (event === 'Quoted') status = 'Quoted';
     if (event === 'Accepted') [status, forwarder] = ['Agreed', details.invitee ?? null];
     if (event === 'Booked') status = 'Unconfirmed';
     if (event === 'StatusChanged') status = details.status ?? status;
     if (event === 'CheckpointAdded' && details.kind === 'ScanIn') status = 'InTransit';
-    if (event === 'MilestonePaid') stagesPaid += 1;
   }
   const accepted = offerFrom(shipment, forwarder ?? undefined)?.terms;
   const timeline = events.map(({ event, details, caller, tx, time }) => ({
@@ -395,7 +432,7 @@ export function shown(shipment: PracticeShipment, now: number) {
     forwarder,
     consignment: request.consignment,
     offers,
-    agreed: accepted ? withPaid(accepted, stagesPaid) : null,
+    agreed: accepted ? withPaid(accepted, stagesPaid(shipment)) : null,
     money: accepted ? moneyAfter(events, accepted.price) : null,
     settled_money: accepted ? moneyAfter(events.filter((event) => isFinal(event, now)), accepted.price) : null,
     requested_at: requestedAt,
@@ -406,8 +443,8 @@ export function shown(shipment: PracticeShipment, now: number) {
   };
 }
 
-const withPaid = (terms: PracticeTerms, stagesPaid: number) => ({
+const withPaid = (terms: PracticeTerms, paid: number) => ({
   ...terms,
-  schedule: terms.schedule.map((stage, index) => ({ ...stage, paid: index < stagesPaid })),
+  schedule: terms.schedule.map((stage, index) => ({ ...stage, paid: index < paid })),
   replace: null,
 });

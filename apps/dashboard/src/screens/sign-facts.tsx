@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import type { ToSign } from '../api/schemas.ts';
 import { Fact } from '../ui/basics.tsx';
-import { useCast } from '../ui/company.tsx';
+import { placeId, useCast } from '../ui/company.tsx';
 import { useFormat } from '../ui/format.ts';
-import { type MessageId, T } from '../ui/language.tsx';
+import { type MessageId, T, useText } from '../ui/language.tsx';
 import { feeReason } from '../ui/shipment.ts';
 import { BlockTime, Confirmers, DisputeRules, LoadText, PaidWhen, RouteText, Swap } from '../ui/terms.tsx';
 import type { DealStep, Step } from './sign-step.ts';
@@ -25,7 +25,9 @@ export function SignAmount({ step, request }: { step: Step; request: ToSign }) {
   const [label, amount]: [MessageId, ReactNode] =
     step.kind === 'request' ? ['sign.youPay', <T id="sign.noPayment" />]
       : step.kind === 'quote' || step.kind === 'accept' ? [`sign.${step.kind}.amount`, gaju(step.terms.price)]
-        : [`sign.${step.kind}.amount`, gaju(request.amount)];
+        : step.kind === 'scanIn' ? ['sign.scanIn.amount', gaju(step.pays)]
+          : step.kind === 'deliver' ? [step.proven ? 'sign.deliver.amount' : 'sign.held.amount', gaju(step.pays)]
+            : [`sign.${step.kind}.amount`, gaju(request.amount)];
   return (
     <div className="card fill">
       <p className="muted m-0 text-sm font-semibold"><T id={label} /></p>
@@ -51,7 +53,9 @@ function RequestFacts({ body: { invited, consignment, dispute } }: Extract<Step,
 }
 
 function DealFacts({ step, request }: { step: DealStep; request: ToSign }) {
-  const { gaju } = useFormat();
+  const { duration, gaju, list, number } = useFormat();
+  const { nameOf } = useCast();
+  const text = useText();
   const { terms } = step;
   const { price } = terms;
   const fee = request.platform_fee;
@@ -107,6 +111,25 @@ function DealFacts({ step, request }: { step: DealStep; request: ToSign }) {
           <Fact label="terms.confirmBy"><BlockTime height={step.confirmBy} /></Fact>
         </>
       );
+    case 'scanIn':
+    case 'deliver': {
+      const place = step.kind === 'scanIn' ? step.body.location : step.shipment.consignment.destination;
+      const { packages, note } = step.body;
+      return (
+        <>
+          <Fact label="sign.paidTo">{nameOf(step.forwarder)}</Fact>
+          <Fact label="sign.where">{text(placeId(place), { code: place })}</Fact>
+          <Fact label="packages.title">
+            <T id="sign.packages" values={{ here: number(packages.length), total: number(step.total) }} /> <small>{list(packages)}</small>
+          </Fact>
+          {step.kind === 'deliver' && <Fact label="deliver.code"><T id={step.hasCode ? 'sign.deliver.matched' : 'sign.deliver.notGiven'} /></Fact>}
+          {step.kind === 'deliver' && !step.proven && (
+            <Fact label="sign.held.when"><T id="sign.held.whenText" values={{ time: duration(step.challenge) }} /></Fact>
+          )}
+          {note && <Fact label="scan.note">{note}</Fact>}
+        </>
+      );
+    }
   }
 }
 

@@ -6,7 +6,7 @@ import { type MessageId, knownMessage } from './language.tsx';
 import { shortAddress } from './format.ts';
 
 /** The companies with screens so far. */
-const ROLES = ['shipper', 'forwarder', 'port', 'delivery'] as const;
+const ROLES = ['shipper', 'forwarder', 'port', 'delivery', 'consignee'] as const;
 export type Role = (typeof ROLES)[number];
 export type Player = Company & { wallet: string; role: Role };
 

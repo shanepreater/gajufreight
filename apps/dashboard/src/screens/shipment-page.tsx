@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router';
-import { useGoods, useShipment, useShipments } from '../api/client.ts';
+import { useShipment, useShipments } from '../api/client.ts';
 import type { Shipment, Status } from '../api/schemas.ts';
 import { Badge, type BadgeTone, Fact, Icon, Loading, OutOfDate, Problem } from '../ui/basics.tsx';
 import { placeId, useCast } from '../ui/company.tsx';
@@ -11,6 +11,8 @@ import {
   type PartState, TODO_PAGE, isMine, maySee, packageCount, paymentParts, route, statusShown, todo,
 } from '../ui/shipment.ts';
 import { BlockTime, Confirmers, DisputeRules } from '../ui/terms.tsx';
+import { Delivery } from './deliveries.tsx';
+import { Packages } from './packages.tsx';
 import { Quotes } from './quotes.tsx';
 
 export function ShipmentPage() {
@@ -28,6 +30,7 @@ export function ShipmentPage() {
       </>
     );
   }
+  if (me.role === 'consignee') return <Delivery shipment={shipment} />;
   // As the list does: another company's shipment isn't shown here, though the chain is public (HLD §6.8).
   if (!isMine(shipment, me)) {
     return (
@@ -163,6 +166,7 @@ function Payment({ shipment }: { shipment: Shipment }) {
         {agreed && <div className="total"><dt><T id="payment.price" /></dt><dd>{gaju(agreed.price)}</dd></div>}
       </dl>
       {!money && <p className="muted"><T id="payment.notBooked" /></p>}
+      {shipment.status === 'Delivered' && <p className="alert warn"><Icon name="clock" /> <T id="payment.waiting" /></p>}
       <ol className="payments" aria-label={text('payment.schedule')}>
         {paymentParts(shipment).map(({ place, pct, amount, state }) => (
           <li key={place ?? 'delivery'} className={PART[state].row} style={{ flexGrow: pct }}>
@@ -209,25 +213,6 @@ function Timeline({ shipment }: { shipment: Shipment }) {
           </li>
         ))}
       </ol>
-    </section>
-  );
-}
-
-function Packages({ id }: { id: string }) {
-  const { data: goods } = useGoods(id);
-  if (!goods) return null; // requested somewhere else, so only its hash is known here
-  return (
-    <section className="card" aria-labelledby="packages">
-      <h2 id="packages"><T id="packages.title" /></h2>
-      <ul className="scan-list">
-        {goods.packages.map((each) => (
-          <li key={each.id}>
-            <Icon name="box" />
-            <span className="grow"><strong className="mono">{each.id}</strong><br />{each.contents}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="text-sm"><T id="packages.deliverTo" values={{ address: goods.deliver_to }} /></p>
     </section>
   );
 }
