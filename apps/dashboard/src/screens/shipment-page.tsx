@@ -1,13 +1,17 @@
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { useGoods, useShipment, useShipments } from '../api/client.ts';
 import type { Shipment, Status } from '../api/schemas.ts';
 import { Badge, type BadgeTone, Fact, Icon, Loading, OutOfDate, Problem } from '../ui/basics.tsx';
 import { placeId, useCast } from '../ui/company.tsx';
 import { EventText, isRepeat } from '../ui/event.tsx';
-import { shortAddress, timeOfHeight, useFormat } from '../ui/format.ts';
+import { shortAddress, useFormat } from '../ui/format.ts';
 import { T, useText } from '../ui/language.tsx';
 import { PageHead } from '../ui/shell.tsx';
-import { type PartState, packageCount, paymentParts, isMine, maySee, route, statusShown } from '../ui/shipment.ts';
+import {
+  type PartState, TODO_PAGE, isMine, maySee, packageCount, paymentParts, route, statusShown, todo,
+} from '../ui/shipment.ts';
+import { BlockTime, Confirmers, DisputeRules } from '../ui/terms.tsx';
+import { Quotes } from './quotes.tsx';
 
 export function ShipmentPage() {
   const { id = '' } = useParams();
@@ -29,7 +33,11 @@ export function ShipmentPage() {
     return (
       <>
         <PageHead title={shipment.code} back />
-        <p className="alert info"><T id="shipment.notYours" values={{ company: me.name }} /></p>
+        <p className="alert info">
+          {shipment.offers.some(({ forwarder }) => forwarder === me.wallet)
+            ? <T id="shipment.notChosen" values={{ shipper: nameOf(shipment.shipper) }} />
+            : <T id="shipment.notYours" values={{ company: me.name }} />}
+        </p>
       </>
     );
   }
@@ -42,8 +50,10 @@ export function ShipmentPage() {
           count: packageCount(shipment.consignment), shipper: nameOf(shipment.shipper),
         }} />} />
       {error && <OutOfDate since={format.time(dataUpdatedAt)} retry={retry} />}
+      <NextStep shipment={shipment} />
+      {!shipment.agreed && <Quotes shipment={shipment} />}
       <Where shipment={shipment} />
-      {shipment.agreed ? <Payment shipment={shipment} /> : <Quotes shipment={shipment} />}
+      {shipment.agreed && <Payment shipment={shipment} />}
       <div className="grid items-start lg:grid-cols-[1.6fr_1fr]">
         <Timeline shipment={shipment} />
         <div className="stack">
@@ -52,6 +62,25 @@ export function ShipmentPage() {
         </div>
       </div>
     </>
+  );
+}
+
+/** What this company has to do now, and the way there. Comparing quotes happens on this page. */
+function NextStep({ shipment }: { shipment: Shipment }) {
+  const { me, nameOf } = useCast();
+  const height = useShipments().data?.height;
+  const next = height === undefined ? null : todo(shipment, me, height);
+  if (!next || !TODO_PAGE[next]) return null;
+  const names = { forwarder: nameOf(shipment.forwarder ?? ''), shipper: nameOf(shipment.shipper), count: 0 };
+  return (
+    <div className="alert info" role="status">
+      <Icon name="pen" />
+      <div>
+        <strong><T id={`todo.${next}.title`} values={names} /></strong>
+        <p><T id={`todo.${next}.text`} values={{ ...names, packages: packageCount(shipment.consignment) }} /></p>
+      </div>
+      <Link className="btn primary" to={`/shipments/${shipment.id}${TODO_PAGE[next]}`}><T id={`todo.${next}.action`} /></Link>
+    </div>
   );
 }
 
@@ -64,7 +93,8 @@ function Where({ shipment }: { shipment: Shipment }) {
   const stops = route(shipment);
   const place = (code: string) => text(placeId(code), { code });
   const at = stops.find(({ now }) => now);
-  const next = at && !STOPPED.has(shipment.status) ? stops[stops.indexOf(at) + 1] : undefined;
+  // Before the first scan, the next stop is where it starts.
+  const next = at && !STOPPED.has(shipment.status) ? (at.reached ? stops[stops.indexOf(at) + 1] : at) : undefined;
   return (
     <section className="card" aria-labelledby="where">
       <h2 id="where">
@@ -149,36 +179,6 @@ function Payment({ shipment }: { shipment: Shipment }) {
   );
 }
 
-function Quotes({ shipment }: { shipment: Shipment }) {
-  const { me, nameOf } = useCast();
-  const { gaju, date } = useFormat();
-  const height = useShipments().data?.height;
-  // A forwarder's app shows it only its own quote (HLD §6.8), though all are public on-chain.
-  const shown = shipment.offers.filter(({ forwarder }) => me.role === 'shipper' || forwarder === me.wallet);
-  return (
-    <section className="card" aria-labelledby="quotes">
-      <h2 id="quotes"><T id="quotes.title" /></h2>
-      <ul className="scan-list">
-        {shown.map(({ forwarder, terms, declined, valid_until: until }) => (
-          <li key={forwarder}>
-            <Icon name="truck" />
-            <span className="grow">
-              <strong>{nameOf(forwarder)}</strong><br />
-              <small>
-                {declined ? <T id="quotes.declined" />
-                  : !terms || until === null || height === undefined ? <T id="quotes.waiting" />
-                    : until < height ? <T id="quotes.expired" />
-                      : <T id="quotes.validUntil" values={{ date: date(timeOfHeight(until, height)) }} />}
-              </small>
-            </span>
-            {terms && !declined && <strong className="amount">{gaju(terms.price)}</strong>}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 function Timeline({ shipment }: { shipment: Shipment }) {
   const { me, nameOf } = useCast();
   const { dateTime, number } = useFormat();
@@ -234,8 +234,6 @@ function Packages({ id }: { id: string }) {
 
 function TermsCard({ shipment }: { shipment: Shipment }) {
   const { nameOf } = useCast();
-  const { deadline, number, list } = useFormat();
-  const height = useShipments().data?.height;
   const { agreed, consignment, dispute } = shipment;
   const by = agreed?.deadline ?? consignment.deliver_by;
   return (
@@ -245,21 +243,9 @@ function TermsCard({ shipment }: { shipment: Shipment }) {
         <Fact label="terms.from">{nameOf(shipment.shipper)}</Fact>
         {shipment.forwarder && <Fact label="terms.forwarder">{nameOf(shipment.forwarder)}</Fact>}
         <Fact label="terms.incoterm">{consignment.incoterm}</Fact>
-        {by !== null && height !== undefined && (
-          <Fact label="terms.deliverBy">
-            <T id="terms.about" values={{ time: deadline(timeOfHeight(by, height)) }} />
-            <small><T id="terms.block" values={{ height: number(by) }} /></small>
-          </Fact>
-        )}
-        {agreed && <Fact label="terms.confirmers">{list(agreed.attestors.map(nameOf))}</Fact>}
-        <Fact label="terms.dispute">
-          <T id="terms.disputeText" values={{
-            quorum: number(dispute.quorum),
-            panel: number(dispute.panel.length),
-            pct: number(dispute.fallback),
-          }} />
-          <small>{list(dispute.panel.map(nameOf))}</small>
-        </Fact>
+        {by !== null && <Fact label="terms.deliverBy"><BlockTime height={by} /></Fact>}
+        {agreed && <Fact label="terms.confirmers"><Confirmers wallets={agreed.attestors} /></Fact>}
+        <Fact label="terms.dispute"><DisputeRules dispute={dispute} /></Fact>
       </dl>
     </section>
   );

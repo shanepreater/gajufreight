@@ -3,12 +3,13 @@ import { Link } from 'react-router';
 import { useShipments } from '../api/client.ts';
 import type { ShipmentSummary } from '../api/schemas.ts';
 import { Badge, type IconName, Loading, OutOfDate, Problem, Tile, type Tone } from '../ui/basics.tsx';
-import { placeId, useCast } from '../ui/company.tsx';
+import { useCast } from '../ui/company.tsx';
 import { EventText } from '../ui/event.tsx';
 import { useFormat } from '../ui/format.ts';
 import { type MessageId, T, useText } from '../ui/language.tsx';
 import { PageHead } from '../ui/shell.tsx';
-import { type Todo, isMine, maySee, openOffers, packageCount, statusShown, todo } from '../ui/shipment.ts';
+import { TODO_PAGE, type Todo, isMine, maySee, openOffers, packageCount, statusShown, todo } from '../ui/shipment.ts';
+import { RouteText } from '../ui/terms.tsx';
 
 const TODO_LOOK: Record<Todo, { icon: IconName; tone?: Tone }> = {
   confirm: { icon: 'clock', tone: 'warn' },
@@ -72,16 +73,8 @@ function Empty() {
   );
 }
 
-function Route({ shipment }: { shipment: ShipmentSummary }) {
-  const text = useText();
-  const { origin, destination } = shipment.consignment;
-  return (
-    <T id="shipment.route" values={{
-      from: text(placeId(origin), { code: origin }),
-      to: text(placeId(destination), { code: destination }),
-    }} />
-  );
-}
+const Route = ({ shipment: { consignment } }: { shipment: ShipmentSummary }) =>
+  <RouteText from={consignment.origin} to={consignment.destination} />;
 
 function Queue({ shipments, height }: { shipments: ShipmentSummary[]; height: number }) {
   const { me, nameOf } = useCast();
@@ -124,7 +117,7 @@ function Queue({ shipments, height }: { shipments: ShipmentSummary[]; height: nu
                   <>{gaju(price)} <small className="block"><T id={amount} /></small></>
                 )}
               </span>
-              <Link className="btn" to={`/shipments/${shipment.id}`}><T id="action.view" /></Link>
+              <Link className="btn" to={`/shipments/${shipment.id}${TODO_PAGE[next]}`}><T id={`todo.${next}.action`} /></Link>
             </li>
           );
         })}

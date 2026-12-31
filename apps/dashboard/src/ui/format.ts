@@ -19,6 +19,18 @@ export function decimalFrom(typed: string, mark: string): number {
   return /^(\d+\.?\d*|\.\d+)$/.test(plain) ? Number(plain) : NaN;
 }
 
+/** An amount of Gaju someone typed, such as `3,000.5`, exactly in puck. Null if it isn't one above 0. */
+export function puckFrom(typed: string, mark: string, group: string): bigint | null {
+  // `normalize` also turns the thin spaces French groups digits with into plain ones.
+  const [whole = '', part = '', ...more] = typed.normalize('NFKC').trim().split(mark);
+  const [first = '', ...groups] = whole.split(group.normalize('NFKC'));
+  // `1,50` is a slip, not 150, so a separator counts only between groups of three.
+  const isWhole = groups.length === 0 ? /^\d{0,12}$/.test(first) : /^\d{1,3}$/.test(first) && groups.every((each) => /^\d{3}$/.test(each));
+  if (more.length > 0 || groups.length > 3 || !isWhole || !/^\d{0,18}$/.test(part)) return null;
+  const puck = BigInt(first + groups.join('') + part.padEnd(PUCK_DIGITS, '0'));
+  return puck > 0n ? puck : null;
+}
+
 /** Everything that depends on the language, in one place. */
 export function useFormat() {
   const intl = useIntl();
@@ -27,6 +39,8 @@ export function useFormat() {
     text('amount', {
       amount: new Intl.NumberFormat(intl.locale, options).format(gajuText(puck)),
     });
+  const partOf = (part: 'decimal' | 'group', otherwise: string) =>
+    intl.formatNumberToParts(12_345.6).find(({ type }) => type === part)?.value ?? otherwise;
   return {
     /** The exact amount, to the last puck. */
     gaju: (puck: bigint) => gaju(puck, { maximumFractionDigits: PUCK_DIGITS }),
@@ -40,9 +54,16 @@ export function useFormat() {
       day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
     }),
     time: (ms: number) => intl.formatDate(ms, { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }),
+    /** How long a number of blocks takes, such as `3 days`. An estimate, as every time worked out from blocks is. */
+    duration: (blocks: number) => {
+      const hours = (blocks * BLOCK_MS) / 3_600_000;
+      const [value, unit] = hours >= 24 ? [hours / 24, 'day'] as const : hours >= 1 ? [hours, 'hour'] as const : [hours * 60, 'minute'] as const;
+      return intl.formatNumber(value, { style: 'unit', unit, unitDisplay: 'long', maximumFractionDigits: 1 });
+    },
     number: (value: number) => intl.formatNumber(value),
     typed: (text: string) =>
-      decimalFrom(text, intl.formatNumberToParts(1.5).find(({ type }) => type === 'decimal')?.value ?? '.'),
+      decimalFrom(text, partOf('decimal', '.')),
+    typedGaju: (text: string) => puckFrom(text, partOf('decimal', '.'), partOf('group', ',')),
     list: (items: string[]) => intl.formatList(items, { type: 'conjunction' }),
   };
 }
@@ -51,6 +72,10 @@ export const timeOfHeight = (height: number, current: number, now = Date.now()) 
   now + (height - current) * BLOCK_MS;
 export const heightAtTime = (ms: number, current: number, now = Date.now()) =>
   current + Math.floor((ms - now) / BLOCK_MS);
+
+/** As a date field holds it: yyyy-mm-dd, in local time. */
+export const isoDay = (ms: number) => new Date(ms).toLocaleDateString('sv');
+export const endOfDay = (day: string) => new Date(`${day}T23:59`).getTime();
 
 /** `ak_2Fx…9Qw`: enough to compare by eye. */
 export const shortAddress = (address: string) => `${address.slice(0, 6)}…${address.slice(-3)}`;

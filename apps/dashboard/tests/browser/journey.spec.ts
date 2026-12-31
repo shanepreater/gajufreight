@@ -10,16 +10,42 @@ const RUNS = [
   { name: 'text a third longer', locale: 'en-GB', words: english, stretched: true },
 ];
 
-/** Nothing runs off the screen, and the practice banner is on it. Keeps a picture in each colour scheme. */
+/** Whatever the browser complains about. */
+function watch(page: Page): string[] {
+  const problems: string[] = [];
+  page.on('console', (message) => {
+    if (['error', 'warning'].includes(message.type())) problems.push(message.text());
+  });
+  page.on('pageerror', (error) => problems.push(error.message));
+  return problems;
+}
+
+/** After a link is followed, the new page's title can be seen: the practice bar isn't over it. */
+async function arrived(page: Page) {
+  const title = page.getByRole('heading', { level: 1 });
+  await expect(title).toBeFocused();
+  const [bar, box] = [await page.locator('.practice-bar').boundingBox(), await title.boundingBox()];
+  expect(box?.y).toBeGreaterThanOrEqual((bar?.y ?? 0) + (bar?.height ?? 0));
+}
+
+/** Nothing runs off the screen, and the practice markers stay on its edges. Keeps a picture in each colour scheme. */
 async function check(page: Page, info: TestInfo, screen: string) {
   await expect(page.locator('.practice-bar')).toBeInViewport();
   const extra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(extra, `${screen} is wider than the screen`).toBeLessThanOrEqual(0);
+  const height = await page.evaluate(() => { window.scrollTo(0, document.body.scrollHeight); return document.documentElement.scrollHeight; });
+  const size = page.viewportSize() ?? { width: 0, height: 0 };
+  expect(await page.locator('.practice-frame').boundingBox(), `${screen}: the frame isn't on the edges`).toEqual({ x: 0, y: 0, ...size });
+  await expect(page.locator('.practice-bar')).toBeInViewport({ ratio: 1 });
+  // Pictured in a window as tall as the page: the frame is drawn for the window, not the page.
+  await page.setViewportSize({ ...size, height: Math.max(height, size.height) });
+  await page.evaluate(() => window.scrollTo(0, 0));
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
     await expect(page.locator('.app-head').getByRole('link', { name: 'GajuFreight', exact: true })).toBeVisible();
     await page.screenshot({ path: info.outputPath(`${screen}-${colorScheme}.png`), fullPage: true, animations: 'disabled' });
   }
+  await page.setViewportSize(size);
 }
 
 for (const { name, locale, words, stretched } of RUNS) {
@@ -27,11 +53,7 @@ for (const { name, locale, words, stretched } of RUNS) {
     test.use({ locale });
 
     test('from the list to a request that is final', async ({ page }, info) => {
-      const problems: string[] = [];
-      page.on('console', (message) => {
-        if (['error', 'warning'].includes(message.type())) problems.push(message.text());
-      });
-      page.on('pageerror', (error) => problems.push(error.message));
+      const problems = watch(page);
       if (stretched) await page.addInitScript(() => sessionStorage.setItem('gf-stretched', '1'));
 
       await page.goto('/');
@@ -51,10 +73,9 @@ for (const { name, locale, words, stretched } of RUNS) {
       await expect(languages).toBeHidden();
       await expect(menu).toBeFocused();
 
-
       await page.getByRole('table').getByRole('link').nth(2).click();
       await expect(page.locator('.timeline li').first()).toBeVisible();
-      await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+      await arrived(page);
       await check(page, info, '2-shipment');
 
       await page.goto('/request-quotes');
@@ -74,6 +95,70 @@ for (const { name, locale, words, stretched } of RUNS) {
       await page.getByRole('link', { name: words['action.view'] }).click();
       await expect(page.locator('.timeline li').first()).toBeVisible();
       await check(page, info, '7-new-shipment');
+      expect(problems).toEqual([]);
+    });
+
+    test('from a quote to a confirmed booking', async ({ page }, info) => {
+      const problems = watch(page);
+      if (stretched) await page.addInitScript(() => sessionStorage.setItem('gf-stretched', '1'));
+      const menu = page.locator('.app-menu > button');
+      const become = async (company: string) => {
+        await menu.click();
+        await page.locator('.menu-panel').getByRole('button', { name: company }).click();
+        await expect(menu).toContainText(company);
+      };
+      const act = (label: string) => page.locator('.queue').getByRole('link', { name: label }).last().click();
+      /** Signs, waits until it's final, and goes where the page leads next. */
+      const signIt = async (kind: 'quote' | 'accept' | 'book' | 'confirm', next: string) => {
+        const button = page.getByRole('button', { name: words['practice.sign'] });
+        await expect(button).toBeVisible();
+        await arrived(page);
+        await check(page, info, `sign-${kind}`);
+        await button.click();
+        await page.clock.fastForward(7000); // past the block and to final, which the first test waits for
+        await expect(page.getByRole('heading', { name: words[`sign.${kind}.done`] })).toBeVisible({ timeout: 20_000 });
+        await page.getByRole('link', { name: next }).last().click();
+      };
+
+      test.setTimeout(60_000); // 22 full-page pictures
+      await page.clock.install();
+      await page.goto('/');
+      await become('Tasman');
+      await act(words['todo.quote.action']);
+      await expect(page.locator('#price')).toBeVisible();
+      await expect(page.locator('form')).toContainText('30');
+      await check(page, info, '1-quote');
+      // From a little way down, where the next page's title would be just under the practice bar.
+      await page.evaluate(() => window.scrollTo(0, window.innerWidth < 640 ? 180 : 115));
+      await page.locator('form button[type=submit]').evaluate((button: HTMLElement) => button.click());
+      await signIt('quote', words['action.view']);
+      await expect(page.getByRole('article')).toBeVisible();
+      await arrived(page);
+      await check(page, info, '2-quoted');
+
+      await become('Aroha');
+      await expect(page.getByRole('article').getByRole('button')).toBeVisible();
+      await check(page, info, '3-compare');
+      await page.getByRole('article').getByRole('button').click();
+      await signIt('accept', words['todo.book.action']);
+      const pay = page.getByRole('complementary').getByRole('button');
+      await expect(pay).toBeEnabled();
+      await expect(page.getByRole('region', { name: words['book.goods'] }).locator('.mono')).toHaveCount(4);
+      await arrived(page);
+      await check(page, info, '4-book');
+      await pay.click();
+      await signIt('book', words['action.view']);
+      await expect(page.locator('.timeline li').first()).toBeVisible();
+      await check(page, info, '5-booked');
+
+      await become('Tasman');
+      await page.locator('.alert').getByRole('link', { name: words['todo.confirm.action'] }).click();
+      await expect(pay).toBeEnabled();
+      await check(page, info, '6-confirm');
+      await pay.click();
+      await signIt('confirm', words['action.view']);
+      await expect(page.locator('.page-head .badge')).toContainText(words['status.Funded']);
+      await check(page, info, '7-confirmed');
       expect(problems).toEqual([]);
     });
   });

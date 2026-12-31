@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Shipment } from '../src/api/schemas.ts';
 import { shipmentDetail } from '../src/api/schemas.ts';
-import { gajuText, heightAtTime, timeOfHeight } from '../src/ui/format.ts';
-import { isMine, maySee, openOffers, paymentParts, route, statusShown, todo } from '../src/ui/shipment.ts';
+import { gajuText, heightAtTime, puckFrom, timeOfHeight } from '../src/ui/format.ts';
+import { feeOn, feeReason, isMine, maySee, openOffers, paymentParts, route, stakeOn, statusShown, todo } from '../src/ui/shipment.ts';
 import { height, newWorld, shown } from '../src/practice/world.ts';
 import type { Player } from '../src/ui/company.tsx';
 import companies from '../../../demo/companies.json';
@@ -151,4 +151,52 @@ describe("rivals' offers", () => {
   it('leave the rest of the story to everyone', () => {
     expect(maySee(entry('QuoteCreated', {}), tasman)).toBe(true);
   });
+});
+
+const GAJU = 10n ** 18n;
+it.each([
+  ['3000', '.', ',', 3000n * GAJU],
+  ['3,000', '.', ',', 3000n * GAJU],
+  ['1,234,567.5', '.', ',', 12_345_675n * GAJU / 10n],
+  ['0.000000000000000001', '.', ',', 1n],
+  ['３０００', '.', ',', 3000n * GAJU],
+  ['3\u202f000,5', ',', '\u202f', 30_005n * GAJU / 10n],
+  ['3 000', ',', '\u202f', 3000n * GAJU],
+  ['3,000', ',', '\u202f', 3n * GAJU], // in French the comma is the decimal mark
+  ['3,00', '.', ',', null], // a slip, not 300
+  ['3.000', ',', '\u202f', null],
+  ['0.0000000000000000001', '.', ',', null],
+  ['0', '.', ',', null],
+  ['-3', '.', ',', null],
+  ['3e3', '.', ',', null],
+  ['1.2.3', '.', ',', null],
+  ['', '.', ',', null],
+])('reads the price %j (decimal %j, groups %j) exactly', (typed, mark, group, expected) => {
+  expect(puckFrom(typed, mark, group)).toBe(expected);
+});
+
+const FEES = { fee_bps: 100, min_fee: GAJU, cap_bps: 1000, bond_bps: 0, confirm_window: 480 };
+// The same table as the API's test_the_fee_is_worked_out_as_the_contract_does.
+it.each([
+  [9n, 0n, 'fee.rate'],
+  [10n, 1n, 'fee.cap'],
+  [10n * GAJU - 1n, GAJU - 1n, 'fee.cap'],
+  [10n * GAJU, GAJU, 'fee.minimum'],
+  [100n * GAJU, GAJU, 'fee.rate'],
+  [100n * GAJU + 100n, GAJU + 1n, 'fee.rate'],
+  [3000n * GAJU, 30n * GAJU, 'fee.rate'],
+])('works out the fee on %s puck, and why', (price, fee, why) => {
+  expect(feeOn(price, FEES)).toBe(fee);
+  expect(stakeOn(price, FEES)).toBe(fee);
+  expect(feeReason({ amount: fee, rate_bps: 100, minimum: GAJU }, price).id).toBe(why);
+});
+
+it('stakes more than the fee when the platform asks for it', () => {
+  expect(stakeOn(3000n * GAJU, { ...FEES, bond_bps: 500 })).toBe(150n * GAJU);
+});
+
+it('a forwarder answers a counter-offer, which the shipper cannot accept over', () => {
+  const countered = { ...quoted, offers: quoted.offers.map((offer) => ({ ...offer, countered_price: 1n })) };
+  expect(todo(countered, tasman, height(NOW))).toBe('quote');
+  expect(todo(countered, aroha, height(NOW))).toBeNull();
 });

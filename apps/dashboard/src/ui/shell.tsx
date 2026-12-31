@@ -125,7 +125,10 @@ interface PageHeadProps {
 export function PageHead({ title, back, badge, lead, children }: PageHeadProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    if ((window.history.state as { idx?: number } | null)?.idx) heading.current?.focus();
+    if ((window.history.state as { idx?: number } | null)?.idx) {
+      window.scrollTo(0, 0); // focusing alone could leave the title under the practice bar
+      heading.current?.focus({ preventScroll: true });
+    }
   }, []);
   const text = useText();
   const app: MessageId = mode.practice ? 'tab.practice' : 'tab.live';

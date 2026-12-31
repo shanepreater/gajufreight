@@ -18,7 +18,7 @@ def _account(value: str) -> str:
 Address = Annotated[str, AfterValidator(_account)]
 Hash = Annotated[str, Field(pattern=HASH)]
 Label = Annotated[str, Field(pattern=TEXT)]
-Height = Annotated[int, Field(gt=0)]
+Height = Annotated[int, Field(gt=0, lt=2**53)]
 Count = Annotated[int, Field(gt=0, lt=10**9)]
 # Text, because JavaScript would round a number this large.
 PuckText = Annotated[str, Field(pattern=r"^[1-9][0-9]{0,29}$")]

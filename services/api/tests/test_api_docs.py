@@ -39,6 +39,7 @@ REFUSALS = {
     "POST /shipments/{shipment_id}/scan-in": STEP | {400, 500},
     "POST /shipments/{shipment_id}/deliver": STEP | {400, 500},
     "GET /shipments/{shipment_id}/goods": {404, 422, 500, 503},
+    "GET /shipments/{shipment_id}/fees": {404, 409, 422, 503},
 }
 POSTS = [name for name in OPERATIONS if name.startswith("POST")]
 

@@ -1,7 +1,8 @@
 /** What a shipment's facts mean on screen. No wording here: only which message to use. */
-import type { Consignment, ShipmentSummary, Shipment, Status, TimelineEntry } from '../api/schemas.ts';
+import type { Consignment, FeeTerms, ShipmentSummary, Shipment, Status, Terms, TimelineEntry, ToSign } from '../api/schemas.ts';
 import type { BadgeTone } from './basics.tsx';
 import type { Player } from './company.tsx';
+import { BLOCK_MS } from './format.ts';
 import type { MessageId } from './language.tsx';
 
 export const STATUS_TONE: Record<Status, BadgeTone> = {
@@ -30,7 +31,7 @@ export function statusShown({ status, final }: ShipmentSummary): { id: MessageId
   return { id: `status.${status}`, tone: STATUS_TONE[status] };
 }
 
-export const packageCount = ({ units }: Consignment) =>
+export const packageCount = ({ units }: Pick<Consignment, 'units'>) =>
   units.reduce((sum, { count }) => sum + count, 0);
 
 /** The shipments this company has a part in. */
@@ -50,8 +51,10 @@ const NEGOTIATION = new Set(['Quoted', 'Countered', 'Declined']);
 export const maySee = ({ event, details }: TimelineEntry, { role, wallet }: Player) =>
   role !== 'forwarder' || !NEGOTIATION.has(event) || details.invitee === wallet;
 
+/** The offers the shipper can accept now. One it has countered waits for its answer. */
 export const openOffers = ({ offers }: ShipmentSummary, height: number) =>
-  offers.filter(({ terms, declined, valid_until }) => terms && !declined && (valid_until ?? 0) >= height);
+  offers.filter(({ terms, declined, countered_price: asked, valid_until: until }) =>
+    terms && !declined && asked === null && (until ?? 0) >= height);
 
 export type Todo = 'quotesIn' | 'book' | 'quote' | 'confirm' | 'scanIn' | 'deliver';
 
@@ -69,7 +72,7 @@ export function todo(shipment: ShipmentSummary, me: Player, height: number): Tod
       if (status === 'Unconfirmed') return 'confirm';
       const mine = shipment.offers.find(({ forwarder }) => forwarder === me.wallet);
       const asking = status === 'Requested' || status === 'Quoted';
-      return asking && mine && !mine.terms && !mine.declined ? 'quote' : null;
+      return asking && mine && !mine.declined && (!mine.terms || mine.countered_price !== null) ? 'quote' : null;
     }
     case 'port':
       return moving && next?.location === me.place ? 'scanIn' : null;
@@ -78,37 +81,86 @@ export function todo(shipment: ShipmentSummary, me: Player, height: number): Tod
   }
 }
 
+/** The page where each thing is done, after the shipment's own address. */
+export const TODO_PAGE: Record<Todo, string> = {
+  quotesIn: '', quote: '/quote', book: '/book', confirm: '/confirm', scanIn: '', deliver: '',
+};
+
 export type PartState = 'paid' | 'releasing' | 'held' | 'unpaid';
-export interface PaymentPart {
+
+export interface Share {
   /** The place whose scan-in pays it, or null for the part paid on delivery. */
   place: string | null;
   pct: number;
   amount: bigint;
+  /** Everything paid once this is. */
+  reached: bigint;
+}
+export interface PaymentPart extends Omit<Share, 'reached'> {
   state: PartState;
 }
 
-/** The price as it's paid, stage by stage. A stage is paid only once that is final. */
-export function paymentParts({ agreed, money, settled_money: settled, status }: ShipmentSummary): PaymentPart[] {
-  if (!agreed) return [];
-  // `paid` says the stage itself was paid: a dispute's settlement can pay the forwarder too.
+/** How a price is paid: at each stage, then the rest on delivery. */
+export function sharesOf(price: bigint, schedule: { location: string; pct: number }[]): Share[] {
   const stages = [
-    ...agreed.schedule.map(({ location, pct, paid }) => ({ place: location as string | null, pct, paid })),
-    { place: null, pct: 100 - agreed.schedule.reduce((sum, { pct }) => sum + pct, 0), paid: status === 'Released' },
+    ...schedule.map(({ location, pct }) => ({ place: location as string | null, pct })),
+    { place: null, pct: 100 - schedule.reduce((sum, { pct }) => sum + pct, 0) },
   ];
   // Rounded on the running total, as the contract does it (release_milestone).
   let pcts = 0;
   let before = 0n;
-  return stages.flatMap(({ place, pct, paid }) => {
+  return stages.map(({ place, pct }) => {
     pcts += pct;
-    const reached = (agreed.price * BigInt(pcts)) / 100n;
+    const reached = (price * BigInt(pcts)) / 100n;
     const amount = reached - before;
     before = reached;
+    return { place, pct, amount, reached };
+  });
+}
+
+/** The agreed price as it's paid, stage by stage. A stage is paid only once that is final. */
+export function paymentParts({ agreed, money, settled_money: settled, status }: ShipmentSummary): PaymentPart[] {
+  if (!agreed) return [];
+  return sharesOf(agreed.price, agreed.schedule).flatMap(({ place, pct, amount, reached }, index) => {
+    // The schedule says a stage itself was paid: a dispute's settlement can pay the forwarder too.
+    const paid = agreed.schedule[index]?.paid ?? status === 'Released';
     const state: PartState = paid
       ? ((settled?.paid ?? 0n) >= reached ? 'paid' : 'releasing')
       : (money?.held === 0n ? 'unpaid' : 'held');
     return amount > 0n ? [{ place, pct, amount, state }] : [];
   });
 }
+
+const BPS = 10_000n; // hundredths of a percent
+const least = (a: bigint, b: bigint) => (a < b ? a : b);
+const most = (a: bigint, b: bigint) => (a > b ? a : b);
+
+/** GajuFreight's fee, as the escrow works it out (fee_due). */
+export const feeOn = (price: bigint, { fee_bps, min_fee, cap_bps }: FeeTerms) =>
+  least(most((price * BigInt(fee_bps)) / BPS, min_fee), (price * BigInt(cap_bps)) / BPS);
+
+/** What the forwarder pays to confirm: the fee, or a larger stake, of which the rest is held. */
+export const stakeOn = (price: bigint, terms: FeeTerms) =>
+  most(feeOn(price, terms), (price * BigInt(terms.bond_bps)) / BPS);
+
+/** Why the fee is what it is, so it's never just called "1%". */
+export function feeReason(
+  { amount, rate_bps, minimum }: NonNullable<ToSign['platform_fee']>, price: bigint,
+): { id: MessageId; pct: number } {
+  if (amount === (price * BigInt(rate_bps)) / BPS) return { id: 'fee.rate', pct: rate_bps / 100 };
+  if (amount === minimum) return { id: 'fee.minimum', pct: rate_bps / 100 };
+  return { id: 'fee.cap', pct: Number((amount * BPS + price / 2n) / price) / 100 };
+}
+
+/** The last block the forwarder can confirm in (confirm_by), once booked. */
+export const confirmBy = ({ timeline }: Shipment, { confirm_window: window }: FeeTerms) => {
+  const booked = timeline.findLast(({ event }) => event === 'Booked');
+  return booked ? booked.height + window : null;
+};
+
+/** How many whole days sooner than asked an offer delivers. */
+export const daysEarly = ({ deadline }: Terms, { deliver_by }: Consignment) =>
+  deliver_by === null ? 0 : Math.floor(((deliver_by - deadline) * BLOCK_MS) / 86_400_000);
 
 export interface Stop {
   place: string;

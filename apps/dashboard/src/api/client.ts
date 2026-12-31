@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import type { z } from 'zod';
 import { mode } from '#mode';
-import { companyList, goods, shipmentDetail, shipmentList, signingStatus } from './schemas.ts';
+import { companyList, feeTerms, goods, shipmentDetail, shipmentList, signingStatus } from './schemas.ts';
 
 const REFRESH_MS = 5000;
 
@@ -66,6 +66,14 @@ export const useGoods = (id: string) =>
   useQuery({
     queryKey: ['goods', id],
     queryFn: () => call(goods, `/shipments/${encodeURIComponent(id)}/goods`),
+    staleTime: Infinity,
+  });
+
+/** What the forwarder's fee is worked out from. Fixed when the quote was requested. */
+export const useFees = (id: string) =>
+  useQuery({
+    queryKey: ['fees', id],
+    queryFn: () => call(feeTerms, `/shipments/${encodeURIComponent(id)}/fees`),
     staleTime: Infinity,
   });
 

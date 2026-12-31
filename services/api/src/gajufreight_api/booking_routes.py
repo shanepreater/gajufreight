@@ -17,7 +17,7 @@ from gajufreight_api.booking_models import (
     NewRequest,
     ToSign,
 )
-from gajufreight_api.bookings import Bookings
+from gajufreight_api.bookings import Bookings, FeeTerms
 from gajufreight_api.documents import Goods
 from gajufreight_api.errors import ApiError
 from gajufreight_api.shipment_routes import UNKNOWN, ShipmentId
@@ -67,6 +67,10 @@ UNBOOKABLE = {
     "`CONFLICTED_ARBITER` (the forwarder is also one), or `BAD_ATTESTORS` or "
     f"`OVER_LIMIT` (more than the platform allows). {REFUSED[409]}"
 }
+NO_OFFER = {
+    409: "`NO_OFFER`: it has made none, or no escrow could take its terms. "
+    f"{UNBOOKABLE[409]}"
+}
 ALTERED = {500: "`ALTERED_DOCUMENT`: a stored document no longer matches its hash"}
 BookingsDependency = Annotated[Bookings, Depends(get_bookings)]
 
@@ -98,7 +102,7 @@ def quote(
     return bookings.quote(shipment_id, body)
 
 
-@router.post("/{shipment_id}/accept", responses=refusals(STEP | UNBOOKABLE))
+@router.post("/{shipment_id}/accept", responses=refusals(STEP | NO_OFFER))
 def accept(
     shipment_id: ShipmentId, body: Acceptance, bookings: BookingsDependency
 ) -> ToSign:
@@ -168,3 +172,19 @@ def deliver(
 def goods(shipment_id: ShipmentId, bookings: BookingsDependency) -> Goods:
     """Return what is kept off the chain, for the parties only once there is sign-in."""
     return bookings.goods(shipment_id)
+
+
+@router.get(
+    "/{shipment_id}/fees",
+    responses=refusals(
+        UNKNOWN
+        | INVALID
+        | {
+            409: "`CALL_REFUSED`, or the contract's own code",
+            503: "`CHAIN_UNAVAILABLE` or `NOT_READ_YET`: try again shortly",
+        }
+    ),
+)
+def fees(shipment_id: ShipmentId, bookings: BookingsDependency) -> FeeTerms:
+    """Return the fee's terms, so an app can show the fee as a price is typed."""
+    return bookings.fees(shipment_id)

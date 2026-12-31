@@ -1,10 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
 import companies from '../../../../demo/companies.json';
-import type { NewRequest, ToSign } from '../api/schemas.ts';
+import type { Acceptance, NewQuote, NewRequest, ToSign } from '../api/schemas.ts';
 import type { Mode } from '../mode.ts';
 import { Icon } from '../ui/basics.tsx';
 import { T, useText } from '../ui/language.tsx';
-import { type World, forget, height, load, open, save, shown, sign, signing, tick } from './world.ts';
+import { type Action, type World, feesAnswer, forget, height, load, open, save, shown, sign, signing, tick } from './world.ts';
 
 const answer = (body: unknown, status = 200) => Response.json(body, { status });
 const refuse = (code: string, status: number) => answer({ code }, status);
@@ -12,14 +12,14 @@ const refuse = (code: string, status: number) => answer({ code }, status);
 /** The API's endpoints, answered by the pretend chain. */
 function respond(world: World, path: string, body: unknown, now: number): Response {
   const [, , resource, id, part] = path.split('/'); // /api/shipments/ct_…/goods
-  if (resource === 'companies') return answer(companies);
+  if (resource === 'companies') return answer(companies.toSorted((a, b) => (a.name < b.name ? -1 : 1))); // the API's order
   if (resource === 'signing-requests' && id) {
     const status = signing(world, id, now);
     return status ? answer(status) : refuse('UNKNOWN_REQUEST', 404);
   }
   if (resource !== 'shipments') return refuse('NOT_IN_PRACTICE', 404);
   if (!id) {
-    if (body) return answer(open(world, body as NewRequest, now));
+    if (body) return toSign(open(world, { kind: 'request', body: body as NewRequest }, now));
     const shipments = world.shipments.map((each) => shown(each, now)).sort((a, b) => b.requested_at - a.requested_at);
     return answer({ shipments, height: height(now), read_to: height(now) });
   }
@@ -29,7 +29,19 @@ function respond(world: World, path: string, body: unknown, now: number): Respon
     const { packages, deliver_to } = found.request.goods;
     return answer({ packages: packages.map((contents, index) => ({ id: `P${index + 1}`, contents })), deliver_to });
   }
+  if (part === 'fees') return answer(feesAnswer);
+  const action = part && body !== undefined ? actionFor(part, id, body) : null;
+  if (action) return toSign(open(world, action, now));
   return part ? refuse('NOT_IN_PRACTICE', 404) : answer(shown(found, now));
+}
+
+const toSign = (opened: ReturnType<typeof open>) =>
+  typeof opened === 'string' ? refuse(opened, 409) : answer(opened);
+
+function actionFor(part: string, shipment: string, body: unknown): Action | null {
+  if (part === 'quote') return { kind: part, shipment, body: body as NewQuote };
+  if (part === 'accept') return { kind: part, shipment, body: body as Acceptance };
+  return part === 'book' || part === 'confirm' ? { kind: part, shipment } : null;
 }
 
 /** Reads and saves the world each time, so tabs acting as different companies share it. */

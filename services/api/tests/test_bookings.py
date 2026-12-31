@@ -174,7 +174,12 @@ def world(relay: Relay, tx_builder: FakeTxBuilder, tmp_path: Path) -> Iterator[W
     documents = Documents(tmp_path)
     app.state.bookings = Bookings(relay, tx_builder, store, documents, PLATFORM)
     store.publish(Reading([], 0, 9, 9))
-    tx_builder.fee_terms = {"fee_bps": 100, "min_fee": GAJU, "bond_bps": 0}
+    tx_builder.fee_terms = {
+        "fee_bps": 100,
+        "min_fee": GAJU,
+        "bond_bps": 0,
+        "confirm_window": 480,
+    }
     with TestClient(app, headers={"content-type": "application/json"}) as client:
         yield World(client, tx_builder, tmp_path)
 
@@ -357,7 +362,7 @@ def test_offers_at_the_limits_are_taken(
     [
         ({}, ARBITERS, (200, None)),
         (
-            {"schedule": [Milestone(location="CNYTN", pct=0)]},
+            {"schedule": [Milestone(location="CNYTN", pct=10)] * 2},
             ARBITERS,
             (409, "BAD_SCHEDULE"),
         ),
@@ -383,6 +388,24 @@ def test_an_offer_made_elsewhere_is_checked_before_it_is_accepted(
     body = {"forwarder": FORWARDER, "terms_hash": "#" + "a" * 64}
     status, answer = world.post(f"/{QUOTE}/accept", body)
     assert (status, answer.get("code")) == expected
+
+
+def test_an_offer_that_cannot_be_read_is_not_accepted(world: World) -> None:
+    world.go_to("quoted", height=8)
+    store: ShipmentStore = world.client.app.state.shipments  # type: ignore[attr-defined]
+    for made in store.find(QUOTE).offers:
+        made.terms = None
+    body = {"forwarder": FORWARDER, "terms_hash": "#" + "a" * 64}
+    status, answer = world.post(f"/{QUOTE}/accept", body)
+    assert (status, answer["code"]) == (409, "NO_OFFER")
+
+
+def test_fees_are_read_as_whoever_will_pay_them(world: World) -> None:
+    # A read needs a wallet that could pay for it: the shipper's may be nearly empty
+    # once its price is locked, and that mustn't stop the forwarder confirming.
+    world.go_to("booked")
+    assert world.client.get(f"/shipments/{QUOTE}/fees").status_code == 200
+    assert world.tx.reads[-1]["caller"] == FORWARDER
 
 
 def offer(change: dict[str, object]) -> dict[str, object]:
@@ -422,7 +445,7 @@ def test_a_price_is_a_whole_number_of_puck_as_text(world: World, price: object) 
 
 
 def test_accepting_names_the_exact_terms(world: World) -> None:
-    world.go_to("requested")
+    world.go_to("quoted", height=8)
     body = {"forwarder": FORWARDER, "terms_hash": "#" + "a" * 64}
     status, to_sign = world.post(f"/{QUOTE}/accept", body)
     assert (status, to_sign["signer"]) == (200, SHIPPER)
@@ -468,7 +491,7 @@ def test_steps_wait_for_the_one_before(world: World) -> None:
 
 def test_the_forwarder_confirms_with_the_bond(world: World) -> None:
     world.go_to("booked")
-    world.tx.fee_terms = {"fee_bps": 100, "min_fee": 20, "bond_bps": 500}
+    world.tx.fee_terms |= {"min_fee": 20, "bond_bps": 500}
     status, to_sign = world.post(f"/{QUOTE}/confirm")
     assert (status, to_sign["signer"], to_sign["amount"]) == (200, FORWARDER, "50")
     assert to_sign["platform_fee"] == {"amount": "20", "rate_bps": 100, "minimum": "20"}
@@ -490,8 +513,27 @@ def test_the_forwarder_confirms_with_the_bond(world: World) -> None:
     ],
 )
 def test_the_fee_is_worked_out_as_the_contract_does(price: int, fee: int) -> None:
-    terms = FeeTerms(fee_bps=100, min_fee=GAJU, bond_bps=0)
+    terms = FeeTerms(fee_bps=100, min_fee=GAJU, bond_bps=0, confirm_window=480)
     assert (terms.fee(price).amount, terms.bond(price)) == (fee, fee)
+
+
+def test_the_fees_terms_can_be_read_before_a_price_is_offered(world: World) -> None:
+    world.go_to("requested")
+    response = world.client.get(f"/shipments/{QUOTE}/fees")
+    assert (response.status_code, response.json()) == (
+        200,
+        {
+            "fee_bps": 100,
+            "min_fee": str(GAJU),
+            "cap_bps": 1000,
+            "bond_bps": 0,
+            "confirm_window": 480,
+        },
+    )
+    assert world.tx.reads[-1]["contract"] == QUOTE
+    assert world.tx.calls == []  # nothing to sign
+    missing = world.client.get(f"/shipments/{ESCROW}/fees")
+    assert (missing.status_code, missing.json()["code"]) == (404, "UNKNOWN_SHIPMENT")
 
 
 def test_a_scan_in_puts_only_the_evidence_hash_on_the_chain(world: World) -> None:

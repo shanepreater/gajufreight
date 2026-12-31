@@ -1,16 +1,16 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router';
+import { Link, Navigate, useLocation } from 'react-router';
 import { mode } from '#mode';
 import { ApiError, useShipments, useSigning } from '../api/client.ts';
 import type { SigningStatus } from '../api/schemas.ts';
-import { ErrorText, Fact, Icon, type IconName, OutOfDate, Tile, type Tone } from '../ui/basics.tsx';
-import { placeId, useCast } from '../ui/company.tsx';
+import { type IconName, OutOfDate, Refusal, Tile, type Tone } from '../ui/basics.tsx';
+import { useCast } from '../ui/company.tsx';
 import { shortAddress, timeOfHeight, useFormat } from '../ui/format.ts';
 import { type MessageId, T, useText } from '../ui/language.tsx';
 import { PageHead } from '../ui/shell.tsx';
-import { packageCount } from '../ui/shipment.ts';
-import { type Prepared, prepare } from './sign-step.ts';
+import { SignAmount, SignFacts } from './sign-facts.tsx';
+import { type Prepared, type Step, useSend } from './sign-step.ts';
 
 const FINAL_BLOCKS = 3; // key blocks on top before testnet can't drop it
 
@@ -49,81 +49,41 @@ function SignPanel({ step, request }: Prepared) {
   const text = useText();
   const format = useFormat();
   const queries = useQueryClient();
-  const navigate = useNavigate();
   const { data: list } = useShipments();
   const signing = useSigning(request.id);
   const [turnedDown, setTurnedDown] = useState(false);
   const [created, setCreated] = useState<string | null>(null);
-  const [refusal, setRefusal] = useState<Error | null>(null);
+  const { send, sending, refusal } = useSend({ replace: true });
   const lost = signing.error instanceof ApiError && signing.error.code === 'UNKNOWN_REQUEST';
   const stage = stageOf(signing.data, turnedDown, lost);
   useEffect(() => {
     void queries.invalidateQueries({ queryKey: ['shipments'] });
   }, [queries, stage]);
 
-  const { body } = step;
-  const { consignment, dispute } = body;
-  const [unit] = consignment.units;
-  const place = (code: string) => text(placeId(code), { code });
   const hash = signing.data?.tx_hash;
-  const made = hash && list?.shipments.find(({ latest }) => latest?.tx_hash === hash)?.id;
+  const made = step.kind === 'request' && hash && list?.shipments.find(({ latest }) => latest?.tx_hash === hash)?.id;
   // Kept, as the next event on the shipment, such as a quote, replaces its latest.
   if (made && made !== created) setCreated(made);
-  const again = () =>
-    prepare(step).then(
-      (state) => navigate('/sign', { state, replace: true }),
-      (error: Error) => setRefusal(error),
-    );
+  const shipment = step.kind === 'request' ? created : step.shipment.id;
+  const names = namesIn(step, nameOf);
+  // Accepting only agrees the price: booking is the shipper's own next step.
+  const next = step.kind === 'accept' && stage === 'done' ? '/book' : '';
 
   return (
     <>
-      <PageHead title={text(`sign.${step.kind}.title`)}
+      <PageHead title={text(`sign.${step.kind}.title`, names)}
         lead={<T id="sign.as" values={{
           company: <><strong className="text-ink">{nameOf(request.signer)}</strong> <span className="mono">{shortAddress(request.signer)}</span></>,
         }} />} />
       {signing.error && !lost && (
         <OutOfDate since={format.time(signing.dataUpdatedAt || Date.now())} retry={() => void signing.refetch()} />
       )}
-      {refusal && (
-        <div className="alert error" role="alert">
-          <Icon name="alert" /><div><strong><T id="problem.title" /></strong><p><ErrorText error={refusal} /></p></div>
-        </div>
-      )}
+      {refusal && <Refusal error={refusal} />}
       <div className="sign-modal">
         <div className="stack">
-          <div className="card fill">
-            <p className="muted m-0 text-sm font-semibold"><T id="sign.youPay" /></p>
-            <p className="figure">{request.amount === 0n ? <T id="sign.noPayment" /> : format.gaju(request.amount)}</p>
-          </div>
-          <p className="irreversible"><T id={`sign.${step.kind}.public`} /></p>
-          <dl className="facts">
-            <Fact label="sign.goesTo">{format.list(body.invited.map(nameOf))}</Fact>
-            <Fact label="request.fact.load">
-              {consignment.units.length === 1 && unit ? (
-                <T id="sign.load" values={{
-                  count: unit.count,
-                  size: [unit.length_mm, unit.width_mm, unit.height_mm].map((mm) => format.number(mm / 10)).join(' × '),
-                  weight: format.number(unit.weight_g / 1000),
-                }} />
-              ) : <T id="shipment.packages" values={{ count: packageCount(consignment) }} />}
-            </Fact>
-            <Fact label="request.fact.route">
-              <T id="shipment.route" values={{ from: place(consignment.origin), to: place(consignment.destination) }} />
-              <small>{consignment.incoterm}</small>
-            </Fact>
-            {consignment.deliver_by !== null && list && (
-              <Fact label="terms.deliverBy">
-                <T id="terms.about" values={{ time: format.deadline(timeOfHeight(consignment.deliver_by, list.height)) }} />
-                <small><T id="terms.block" values={{ height: format.number(consignment.deliver_by) }} /></small>
-              </Fact>
-            )}
-            <Fact label="terms.dispute">
-              <T id="terms.disputeText" values={{
-                quorum: format.number(dispute.quorum), panel: format.number(dispute.panel.length), pct: format.number(dispute.fallback),
-              }} />
-            </Fact>
-            <Fact label="sign.networkFee"><T id="sign.about" values={{ amount: format.roughGaju(request.network_fee) }} /></Fact>
-          </dl>
+          <SignAmount step={step} request={request} />
+          <p className="irreversible"><T id={`sign.${step.kind}.public`} values={names} /></p>
+          <SignFacts step={step} request={request} />
         </div>
         <aside className="stack" aria-label={text('sign.panel')}>
           {stage === 'waiting' ? (
@@ -147,16 +107,17 @@ function SignPanel({ step, request }: Prepared) {
                 <Tile name={RESULT[stage].icon} tone={RESULT[stage].tone} />
                 <div>
                   <h2 className="mt-0"><T id={stage === 'done' ? `sign.${step.kind}.done` : `sign.stage.${stage}`} /></h2>
-                  <p className="m-0"><T id={stage === 'done' ? `sign.${step.kind}.doneText` : `sign.stage.${stage}.text`} /></p>
+                  <p className="m-0"><T id={stage === 'done' ? `sign.${step.kind}.doneText` : `sign.stage.${stage}.text`} values={names} /></p>
+                  {stage === 'done' && names.next && <p><T id="sign.turn" values={{ company: names.next }} /></p>}
                 </div>
               </div>
               {stage !== 'lost' && <Stages stage={stage} blocks={blocksOnTop(signing.data, list?.height)} />}
               <div className="row">
                 {CAN_RETRY.has(stage) && (
-                  <button className="btn primary" type="button" onClick={() => void again()}><T id="sign.again" /></button>
+                  <button className="btn primary" type="button" disabled={sending} onClick={() => void send(step)}><T id="sign.again" /></button>
                 )}
-                <Link className={stage === 'done' ? 'btn primary' : 'btn'} to={created ? `/shipments/${created}` : '/'}>
-                  <T id={created ? 'action.view' : 'action.toShipments'} />
+                <Link className={stage === 'done' ? 'btn primary' : 'btn'} to={shipment ? `/shipments/${shipment}${next}` : '/'}>
+                  <T id={next ? 'todo.book.action' : shipment ? 'action.view' : 'action.toShipments'} />
                 </Link>
               </div>
             </>
@@ -165,6 +126,14 @@ function SignPanel({ step, request }: Prepared) {
       </div>
     </>
   );
+}
+
+/** The companies in a step's words, and whose turn it is after it. */
+function namesIn(step: Step, nameOf: (wallet: string) => string) {
+  if (step.kind === 'request') return { shipper: nameOf(step.body.signer), forwarder: '', next: step.body.invited.map(nameOf)[0] ?? '' };
+  const [shipper, forwarder] = [nameOf(step.shipment.shipper), nameOf(step.forwarder)];
+  const next = { quote: shipper, accept: '', book: forwarder, confirm: '' }[step.kind];
+  return { shipper, forwarder, next };
 }
 
 const blocksOnTop = (status: SigningStatus | undefined, height: number | undefined) =>
