@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { shipmentDetail } from '../src/api/schemas.ts';
 import { type Action, type World, height, newWorld, open, shown, sign, signing, tick } from '../src/practice/world.ts';
+import { BLOCK_MS } from '../src/ui/format.ts';
 import companies from '../../../demo/companies.json';
 
 const NOW = Date.UTC(2026, 11, 30, 12);
@@ -57,6 +58,33 @@ it('refuses what the contracts would', () => {
   expect(open(world, accept(hash), NOW + 40 * DAY)).toBe('OFFER_EXPIRED');
   expect(open(world, accept(hash), NOW + 29 * DAY)).toHaveProperty('id'); // the samples last a month
   expect(open(world, { kind: 'confirm', shipment: fresh.id }, NOW)).toBe('BAD_STATE');
+});
+
+it('refuses to book or confirm once the contracts would', () => {
+  const world = newWorld(NOW);
+  const { id } = seen(world, 3);
+  take(world, quoteFrom(tasman, id), NOW); // to be delivered within 20 days
+  take(world, { kind: 'accept', shipment: id, body: { forwarder: tasman, terms_hash: seen(world, 3).offers[0]?.terms_hash ?? '' } }, NOW + 5000);
+  const book: Action = { kind: 'book', shipment: id };
+  expect(open(world, book, NOW + 20 * DAY)).toBe('BAD_DEADLINE');
+  take(world, book, NOW + 10_000);
+  const confirm: Action = { kind: 'confirm', shipment: id };
+  const last = NOW + DAY; // 480 blocks
+  expect(open(world, confirm, last + BLOCK_MS)).toBe('CONFIRM_EXPIRED');
+  // Opened in time, but signed too late to be in the last block.
+  const opened = open(world, confirm, last) as { id: string };
+  sign(world, opened.id, last + BLOCK_MS);
+  tick(world, last + BLOCK_MS + 2000);
+  expect(signing(world, opened.id, last + BLOCK_MS + 2000)?.succeeded).toBe(false);
+});
+
+it('judges a step by when it was in a block, not by when the tab woke up', () => {
+  const world = newWorld(NOW);
+  const { id, offers } = seen(world, 2);
+  const accept: Action = { kind: 'accept', shipment: id, body: { forwarder: nordhaven, terms_hash: offers[1]?.terms_hash ?? '' } };
+  sign(world, (open(world, accept, NOW) as { id: string }).id, NOW);
+  tick(world, NOW + 40 * DAY); // long after the quote ended
+  expect(seen(world, 2).status).toBe('Agreed');
 });
 
 it('keeps one request for each company, and waits for its last transaction', () => {

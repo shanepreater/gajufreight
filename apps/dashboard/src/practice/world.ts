@@ -233,9 +233,13 @@ function refusalOf(world: World, action: Action, signer: string, now: number): s
       return (offer.validUntil ?? 0) < height(now) ? 'OFFER_EXPIRED' : null;
     }
     case 'book':
-      return status === 'Agreed' ? null : 'BAD_STATE';
-    case 'confirm':
-      return status === 'Unconfirmed' ? null : 'BAD_STATE';
+      if (status !== 'Agreed') return 'BAD_STATE';
+      return agreedIn(found).terms.deadline <= height(now) ? 'BAD_DEADLINE' : null;
+    case 'confirm': {
+      if (status !== 'Unconfirmed') return 'BAD_STATE';
+      const booked = found.events.find(({ event }) => event === 'Booked');
+      return height(booked?.time ?? 0) + FEES.confirm_window < height(now) ? 'CONFIRM_EXPIRED' : null;
+    }
   }
 }
 
@@ -290,9 +294,12 @@ const isExpired = ({ openedAt }: PracticeRequest, now: number) => now > openedAt
 /** Puts signed requests into effect once their pretend block has come. */
 export function tick(world: World, now: number) {
   for (const request of world.requests) {
-    if (request.done || request.signedAt === null || now < request.signedAt + INCLUDED_MS) continue;
-    request.refused = refusalOf(world, request.action, request.signer, now) !== null;
-    if (!request.refused) play(world, request.action, request.signedAt + INCLUDED_MS, request.tx);
+    if (request.done || request.signedAt === null) continue;
+    const included = request.signedAt + INCLUDED_MS;
+    if (now < included) continue;
+    // Judged as at its block: the tab may have been asleep since.
+    request.refused = refusalOf(world, request.action, request.signer, included) !== null;
+    if (!request.refused) play(world, request.action, included, request.tx);
     request.done = true;
   }
 }
