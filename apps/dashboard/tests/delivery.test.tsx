@@ -116,7 +116,8 @@ describe('delivery', () => {
     const code = codeOf(1);
     await user.type(screen.getByLabelText("Customer's 6-digit code"), `${code.slice(0, 3)} ${code.slice(3)}`);
     await user.click(screen.getByRole('button', { name: 'Deliver 3 of 3' }));
-    expect(await screen.findByText(/pays the last 1,500 木 to Tasman Freight Forwarding/)).toBeVisible();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sign the delivery' })).toBeVisible();
+    expect(screen.getByText(/pays the last 1,500 木 to Tasman Freight Forwarding/)).toBeVisible();
     expect(screen.getByText('Given by the customer, and it matches')).toBeVisible();
     expect(sent).toEqual([{ signer: walletOf('Brabant'), packages: ['P1', 'P2', 'P3'], note: 'Received by Anna', code }]);
     const kept = JSON.stringify(window.history.state, (_, value: unknown) => (typeof value === 'bigint' ? String(value) : value));
