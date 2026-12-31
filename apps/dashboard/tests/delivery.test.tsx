@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mode } from '#mode';
 import { type Action, load, open as ask, save, sign, tick } from '../src/practice/world.ts';
 import { labelFrom } from '../src/screens/package-check.tsx';
-import { answer, idOf, instead, open, refuse, walletOf } from './helpers.tsx';
+import { answer, changed, event, idOf, instead, open, refuse, walletOf } from './helpers.tsx';
 
 const actAs = (name: string) => sessionStorage.setItem('gf-company', idOf(name));
 /** The samples: 0 paid out, 1 past Yantian with 3,000 木 agreed, 2 quoted, 3 new. */
@@ -70,6 +70,7 @@ describe('scan-in', () => {
     expect(label).toBeInvalid();
     expect(screen.getByRole('button', { name: 'Scan in 1 of 3' })).toBeEnabled();
     await user.click(screen.getByRole('button', { name: 'All of them' }));
+    expect(screen.getByRole('button', { name: 'All of them' })).toHaveFocus();
     expect(screen.getByRole('button', { name: 'Scan in 3 of 3' })).toBeEnabled();
     expect(screen.queryByText('What happened?')).toBeNull();
   });
@@ -118,8 +119,9 @@ describe('delivery', () => {
     expect(screen.getByText('Given by the customer, and it matches')).toBeVisible();
     expect(sent).toEqual([{ signer: walletOf('Brabant'), packages: ['P1', 'P2', 'P3'], note: 'Received by Anna', code }]);
     const kept = JSON.stringify(window.history.state, (_, value: unknown) => (typeof value === 'bigint' ? String(value) : value));
-    expect(kept).toContain('Received by Anna'); // the step is there
+    expect(kept).toContain('P3'); // the step is there
     expect(kept).not.toContain(code);
+    expect(kept).not.toContain('Anna');
   });
 
   it('asks for all six digits before it uses up a try', async () => {
@@ -141,6 +143,10 @@ describe('delivery', () => {
     await deliver();
     expect(await screen.findByRole('alert')).toHaveTextContent("That's not the code");
     expect(code).toBeInvalid();
+    expect(code).toHaveAccessibleDescription(/That's not the code/);
+    await user.type(code, '{Backspace}');
+    expect(screen.queryByRole('alert')).toBeNull(); // not about what is typed now
+    await user.type(code, wrongCode().slice(-1));
     for (let tries = 1; tries < 5; tries += 1) {
       await deliver();
       await waitFor(() => { expect(load().shipments[1]?.wrongCodes).toBe(tries + 1); });
@@ -169,10 +175,56 @@ describe('delivery', () => {
   });
 });
 
+describe('a scan-in someone else made first', () => {
+  const toSigning = async () => {
+    actAs('Maasvlakte');
+    const user = userEvent.setup();
+    open(`/shipments/${sample(1)}/scan-in`);
+    await user.click(await screen.findByRole('button', { name: 'All of them' }));
+    await user.click(screen.getByRole('button', { name: 'Scan in 3 of 3' }));
+    await screen.findByRole('button', { name: 'Sign for me' });
+    return user;
+  };
+
+  it('is not offered again', async () => {
+    const user = await toSigning();
+    await user.click(screen.getByRole('button', { name: 'I turned it down in my wallet' }));
+    scannedAtRotterdam();
+    await user.click(screen.getByRole('link', { name: 'Make a new request' }));
+    expect(await screen.findByText(/has nothing to do here now/)).toBeVisible();
+  });
+
+  it('is recorded, but never said to have paid', async () => {
+    const user = await toSigning();
+    // Another confirmer records it, so this request still stands.
+    happened({
+      kind: 'scan-in', shipment: sample(1),
+      body: { signer: walletOf('Brabant'), location: 'NLRTM', packages: ['P1', 'P2', 'P3'], note: '' },
+    });
+    await user.click(screen.getByRole('button', { name: 'Sign for me' }));
+    expect(await screen.findByText(/this one paid nothing/, undefined, { timeout: 12_000 })).toBeVisible();
+    expect(screen.queryByText(/has been paid to/)).toBeNull();
+  }, 20_000);
+});
+
+it.each([['amount', '5'], ['signer', 'ak_other']])('offers nothing to sign when the %s is not as asked', async (field, value) => {
+  actAs('Maasvlakte');
+  mode.fetch = async (path, init) => {
+    const response = await answer(path, init);
+    return path.endsWith('/scan-in') ? Response.json({ ...(await response.json()) as object, [field]: value }) : response;
+  };
+  const user = userEvent.setup();
+  open(`/shipments/${sample(1)}/scan-in`);
+  await user.click(await screen.findByRole('button', { name: 'All of them' }));
+  await user.click(screen.getByRole('button', { name: 'Scan in 3 of 3' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent("an answer we don't understand");
+  expect(screen.queryByRole('button', { name: 'Sign for me' })).toBeNull();
+});
+
 it.each([['Maasvlakte', 'deliver'], ['Brabant', 'deliver'], ['Aroha', 'scan-in']])('does not let %s open %s out of turn', async (name, step) => {
   actAs(name); // Rotterdam is next
   open(`/shipments/${sample(1)}/${step}`);
-  await screen.findByRole('link', { name: /shipment/i });
+  expect(await screen.findByText(/has nothing to do here now/)).toBeVisible();
   expect(screen.queryByRole('checkbox')).toBeNull();
 });
 
@@ -199,9 +251,8 @@ describe('the customer', () => {
     open(`/shipments/${sample(1)}`);
     expect(await screen.findByText(shownCode())).toBeVisible();
     expect(screen.getByText('Give it to the driver once your goods are in front of you')).toBeVisible();
-    const main = document.querySelector('main');
-    expect(main).not.toHaveTextContent('木');
-    expect(main).not.toHaveTextContent(/th_|ak_/);
+    expect(document.body).not.toHaveTextContent('木');
+    expect(document.body).not.toHaveTextContent(/th_|ak_|block/i);
   });
 
   it("is told whose delivery it isn't, and sees no code", async () => {
@@ -214,6 +265,33 @@ describe('the customer', () => {
     open(`/shipments/${sample(1)}`);
     expect(await screen.findByText(/Lindqvist/, { selector: '.alert *, .alert' })).toBeVisible();
     expect(screen.queryByText(shownCode())).toBeNull();
+  });
+
+  it('is told when their goods could not be looked up, not that there are none', async () => {
+    instead({ '/goods': refuse('INTERNAL_ERROR', 500) });
+    open();
+    expect(await screen.findByRole('alert', undefined, { timeout: 5000 })).toBeVisible();
+    expect(screen.queryByText('Nothing on its way')).toBeNull();
+    mode.fetch = answer;
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findAllByRole('link', { name: 'Follow it' })).toHaveLength(2);
+  });
+
+  it('is told when the page has stopped updating', async () => {
+    open(`/shipments/${sample(1)}`);
+    await screen.findByText(/appears here when the goods/);
+    mode.fetch = () => Promise.reject(new Error('offline'));
+    expect(await screen.findByText('This may be out of date', undefined, { timeout: 12_000 })).toBeVisible();
+    expect(screen.queryByText(/money/i, { selector: 'main *' })).toBeNull();
+  }, 15_000);
+
+  it("sees the ports' scans, not one the forwarder made", async () => {
+    changed('/api/shipments', (shipment) => ({
+      ...shipment, timeline: [...shipment.timeline, { ...event('CheckpointAdded', { kind: 'ScanIn', location: 'NLRTM' }), caller: walletOf('Tasman') }],
+    }));
+    open(`/shipments/${sample(1)}`);
+    expect(await screen.findByText('Scanned in at Yantian')).toBeVisible();
+    expect(screen.queryByText('Scanned in at Rotterdam')).toBeNull();
   });
 
   it('says when the goods are not known on this computer', async () => {

@@ -124,11 +124,11 @@ function DeliverForm({ shipment, terms, goods }: MoveProps & { goods: Goods }) {
     void send({
       kind: 'deliver', shipment, forwarder, terms, pays, total: goods.packages.length, hasCode: !noCode, proven,
       challenge: shipment.dispute.challenge,
-      body: {
-        signer: me.wallet, packages: here,
-        note: [name && text('deliver.receivedBy.note', { name }), noCode && text(why)].filter(Boolean).join('. '),
-      },
-    }, noCode ? undefined : code);
+      body: { signer: me.wallet, packages: here },
+    }, {
+      note: [name && text('deliver.receivedBy.note', { name }), noCode && text(why)].filter(Boolean).join('. '),
+      ...(!noCode && { code }),
+    });
   };
   const values = { amount: gaju(pays), forwarder: nameOf(forwarder), time: duration(shipment.dispute.challenge) };
   return (
@@ -145,8 +145,8 @@ function DeliverForm({ shipment, terms, goods }: MoveProps & { goods: Goods }) {
           <div className="row"><label className="m-0" htmlFor="code"><T id="deliver.code" /></label>
             <Help id="h-code" title="deliver.code"><p><T id="deliver.code.help" /></p><p><T id="deliver.code.without" /></p></Help></div>
           <input id="code" className="mono text-2xl" inputMode="numeric" autoComplete="off" value={typed}
-            aria-invalid={incomplete || wrong || undefined} aria-describedby={incomplete ? 'code-problem' : undefined}
-            onChange={({ target }) => { setTyped(target.value); setIncomplete(false); }} />
+            aria-invalid={incomplete || wrong || undefined} aria-describedby={incomplete ? 'code-problem' : wrong ? 'refusal' : undefined}
+            onChange={({ target }) => { setTyped(target.value); setIncomplete(false); setRefusal(null); }} />
           {incomplete && <p className="field-error" id="code-problem" role="alert"><Icon name="alert" /> <T id="deliver.code.incomplete" /></p>}
         </div>
       )}
@@ -161,7 +161,7 @@ function DeliverForm({ shipment, terms, goods }: MoveProps & { goods: Goods }) {
         </div>
       )}
       <p className="irreversible mb-0"><T id={proven ? 'sign.deliver.public' : 'sign.held.public'} values={values} /></p>
-      {refusal && <Refusal error={refusal} />}
+      {refusal && <div id="refusal"><Refusal error={refusal} /></div>}
       <button className="btn primary block" type="button" disabled={sending || here.length === 0} onClick={submit}>
         {sending ? <T id="sign.preparing" /> : here.length === 0 ? <T id="scan.none" />
           : <T id="deliver.send" values={{ here: here.length, count: goods.packages.length }} />}

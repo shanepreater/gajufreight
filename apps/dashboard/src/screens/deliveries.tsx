@@ -1,9 +1,10 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { useGoods, useGoodsOf, useShipments } from '../api/client.ts';
+import { ApiError, useGoods, useGoodsOf, useShipments } from '../api/client.ts';
 import type { Goods, Shipment, ShipmentSummary, TimelineEntry } from '../api/schemas.ts';
 import { Badge, type BadgeTone, Help, Icon, Loading, OutOfDate, Problem, Tile } from '../ui/basics.tsx';
 import { placeId, type Player, useCast } from '../ui/company.tsx';
-import { endOfDay, isoDay, timeOfHeight, useFormat } from '../ui/format.ts';
+import { timeOfHeight, useFormat } from '../ui/format.ts';
 import { type MessageId, T, useText } from '../ui/language.tsx';
 import { PageHead } from '../ui/shell.tsx';
 import { isOut, packageCount } from '../ui/shipment.ts';
@@ -18,6 +19,7 @@ import { Packages } from './packages.tsx';
 const isFor = (goods: Goods | undefined, { name }: Player) => goods?.deliver_to.startsWith(name) ?? false;
 
 function progress(shipment: ShipmentSummary): { id: MessageId; tone: BadgeTone } {
+  if (isOut(shipment)) return { id: 'track.out', tone: 'custody' };
   switch (shipment.status) {
     case 'Delivered': case 'Released':
       return shipment.final ? { id: 'track.delivered', tone: 'final' } : { id: 'track.delivering', tone: 'pending' };
@@ -26,9 +28,9 @@ function progress(shipment: ShipmentSummary): { id: MessageId; tone: BadgeTone }
     case 'DisputeFlagged': case 'Disputed': case 'Resolved':
       return { id: 'track.problem', tone: 'warn' };
     case 'InTransit':
-      return isOut(shipment) ? { id: 'track.out', tone: 'custody' } : { id: 'track.onItsWay', tone: 'custody' };
+      return { id: 'track.onItsWay', tone: 'custody' };
     default:
-      return isOut(shipment) ? { id: 'track.out', tone: 'custody' } : { id: 'track.booked', tone: 'ok' };
+      return { id: 'track.booked', tone: 'ok' };
   }
 }
 
@@ -41,12 +43,15 @@ export function Deliveries() {
   const text = useText();
   const retry = () => void refetch();
   const mine = booked.filter((_, index) => isFor(goods[index]?.data, me));
+  // Goods asked for on another machine are never known here; anything else may work next time.
+  const failed = goods.filter(({ error: why }) => why && !(why instanceof ApiError && why.code === 'UNKNOWN_DOCUMENT'));
   const isLoading = !data || (mine.length === 0 && goods.some(({ isPending }) => isPending));
   return (
     <>
       <PageHead title={text('track.title')} />
-      {error && data && <OutOfDate since={format.time(dataUpdatedAt)} retry={retry} />}
-      {error && !data ? <Problem error={error} retry={retry} /> : isLoading ? <Loading id="loading.shipments" /> : mine.length === 0 ? (
+      {error && data && <OutOfDate text="stale.customer" since={format.time(dataUpdatedAt)} retry={retry} />}
+      {failed[0]?.error && <Problem error={failed[0].error} retry={() => failed.forEach((each) => void each.refetch())} />}
+      {error && !data ? <Problem error={error} retry={retry} /> : isLoading ? <Loading id="loading.shipments" /> : mine.length === 0 ? failed.length === 0 && (
         <div className="card empty">
           <Tile name="box" />
           <h2 className="m-0"><T id="track.empty.title" /></h2>
@@ -74,7 +79,7 @@ export function Deliveries() {
   );
 }
 
-export function Delivery({ shipment }: { shipment: Shipment }) {
+export function Delivery({ shipment, notice }: { shipment: Shipment; notice: ReactNode }) {
   const { me, nameOf } = useCast();
   const { data: goods, error, refetch } = useGoods(shipment.id);
   const height = useShipments().data?.height;
@@ -96,9 +101,10 @@ export function Delivery({ shipment }: { shipment: Shipment }) {
   const due = isWaiting && height !== undefined && shipment.agreed ? timeOfHeight(shipment.agreed.deadline, height) : null;
   return (
     <>
-      <PageHead title={due === null ? text(id) : text('track.due', { date: date(endOfDay(isoDay(due))) })} back
+      <PageHead title={due === null ? text(id) : text('track.due', { date: date(due) })} back
         badge={due !== null && <Badge tone={tone}><T id={id} /></Badge>}
         lead={<T id="shipment.lead" values={{ count: packageCount(shipment.consignment), shipper }} />} />
+      {notice}
       <div className="grid items-start lg:grid-cols-[1.4fr_1fr]">
         <div className="stack">
           {isOut(shipment) && goods.delivery_code && <Code code={goods.delivery_code} />}
@@ -137,7 +143,9 @@ const stepOf = ({ event, details }: TimelineEntry) => STEP[event === 'Checkpoint
 function Journey({ shipment }: { shipment: Shipment }) {
   const { dateTime } = useFormat();
   const text = useText();
-  const done = shipment.timeline.flatMap((entry) => { const id = stepOf(entry); return id ? [{ entry, id }] : []; }).reverse();
+  // The forwarder can record a scan too, which pays nothing: only the agreed confirmers' count here.
+  const counts = ({ event, caller }: TimelineEntry) => event !== 'CheckpointAdded' || shipment.agreed?.attestors.includes(caller);
+  const done = shipment.timeline.flatMap((entry) => { const id = counts(entry) && stepOf(entry); return id ? [{ entry, id }] : []; }).reverse();
   return (
     <section className="card" aria-labelledby="journey">
       <h2 id="journey"><T id="timeline.title" /></h2>

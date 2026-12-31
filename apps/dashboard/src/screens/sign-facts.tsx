@@ -114,7 +114,7 @@ function DealFacts({ step, request }: { step: DealStep; request: ToSign }) {
     case 'scanIn':
     case 'deliver': {
       const place = step.kind === 'scanIn' ? step.body.location : step.shipment.consignment.destination;
-      const { packages, note } = step.body;
+      const { packages } = step.body;
       return (
         <>
           <Fact label="sign.paidTo">{nameOf(step.forwarder)}</Fact>
@@ -126,7 +126,7 @@ function DealFacts({ step, request }: { step: DealStep; request: ToSign }) {
           {step.kind === 'deliver' && !step.proven && (
             <Fact label="sign.held.when"><T id="sign.held.whenText" values={{ time: duration(step.challenge) }} /></Fact>
           )}
-          {note && <Fact label="scan.note">{note}</Fact>}
+          {step.kind === 'scanIn' && step.body.note && <Fact label="scan.note">{step.body.note}</Fact>}
         </>
       );
     }

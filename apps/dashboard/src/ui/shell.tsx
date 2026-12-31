@@ -99,6 +99,7 @@ function Choice({ chosen, choose, children }: { chosen: boolean; choose: () => v
 }
 
 function Footer() {
+  const { me } = useCast();
   const { data, error } = useShipments();
   const format = useFormat();
   const behind = isStillReading(error) || (!data && !error) || (data && data.read_to < data.height);
@@ -111,7 +112,7 @@ function Footer() {
         <T id={mode.practice ? 'footer.practice' : 'footer.testnet'} />
         <Badge tone={tone}><T id={sync} /></Badge>
       </span>
-      {data && <span><T id="footer.block" values={{ height: format.number(data.height) }} /></span>}
+      {data && me.role !== 'consignee' && <span><T id="footer.block" values={{ height: format.number(data.height) }} /></span>}
     </footer>
   );
 }

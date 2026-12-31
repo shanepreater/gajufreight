@@ -30,7 +30,9 @@ export function ShipmentPage() {
       </>
     );
   }
-  if (me.role === 'consignee') return <Delivery shipment={shipment} />;
+  if (me.role === 'consignee') {
+    return <Delivery shipment={shipment} notice={error && <OutOfDate text="stale.customer" since={format.time(dataUpdatedAt)} retry={retry} />} />;
+  }
   // As the list does: another company's shipment isn't shown here, though the chain is public (HLD §6.8).
   if (!isMine(shipment, me)) {
     return (

@@ -37,9 +37,7 @@ export function PackageCheck({ packages, here, change }: PackageCheckProps) {
     <section className="card" aria-labelledby="check">
       <div className="row spread">
         <h2 className="m-0" id="check"><T id="scan.here" /></h2>
-        {here.length < packages.length && (
-          <button className="btn" type="button" onClick={() => { setAnswer(null); change(packages.map(({ id }) => id)); }}><T id="scan.all" /></button>
-        )}
+        <button className="btn" type="button" onClick={() => { setAnswer(null); change(packages.map(({ id }) => id)); }}><T id="scan.all" /></button>
       </div>
       <p className="counter my-3" role="status">
         <T id="scan.count" values={{ here: here.length, count: packages.length, small: (words) => <small>{words}</small> }} />
