@@ -67,6 +67,7 @@ const goodsQuery = (id: string) => queryOptions({
   queryFn: () => call(goods, `/shipments/${encodeURIComponent(id)}/goods`),
   // Nothing changes but the customer's code, which comes with the booking.
   staleTime: ({ state: { data } }) => (data?.delivery_code ? Infinity : 0),
+  refetchInterval: ({ state: { data } }) => (data && !data.delivery_code ? REFRESH_MS : false),
   // Requested on another machine, so its goods will never be known here.
   retry: (count, error) => count < 1 && !(error instanceof ApiError && error.code === 'UNKNOWN_DOCUMENT'),
 });

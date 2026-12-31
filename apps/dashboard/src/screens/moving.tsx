@@ -9,7 +9,7 @@ import { PageHead } from '../ui/shell.tsx';
 import { nextPayment } from '../ui/shipment.ts';
 import { ShipmentRef } from '../ui/terms.tsx';
 import { Choose, PackageCheck } from './package-check.tsx';
-import { useSend } from './sign-step.ts';
+import { deliveryWords, useSend } from './sign-step.ts';
 
 const MISSING = ['scan.missing.notArrived', 'scan.missing.heldBack', 'scan.missing.unreadable', 'scan.missing.other'] as const;
 const NO_CODE = ['deliver.noCode.safePlace', 'deliver.noCode.notHad'] as const;
@@ -111,6 +111,7 @@ function DeliverForm({ shipment, terms, goods }: MoveProps & { goods: Goods }) {
   const pays = nextPayment(terms);
   const isAll = here.length === goods.packages.length;
   const proven = isAll && !noCode;
+  const words = deliveryWords(pays, proven);
   const forwarder = shipment.forwarder ?? '';
   const code = codeFrom(typed);
   const wrong = refusal instanceof ApiError && refusal.code === 'WRONG_DELIVERY_CODE';
@@ -153,14 +154,14 @@ function DeliverForm({ shipment, terms, goods }: MoveProps & { goods: Goods }) {
       <button className="btn quiet px-0" type="button" onClick={() => { setNoCode(!noCode); setRefusal(null); setIncomplete(false); }}>
         <T id={noCode ? 'deliver.enterCode' : 'deliver.noCode'} />
       </button>
-      {here.length > 0 && !proven && (
+      {here.length > 0 && words === 'held' && (
         <div className="alert warn" role="status">
           <Icon name="clock" />
           <div><strong><T id={isAll ? 'deliver.held.title' : 'deliver.short.title'} values={{ ...values, here: here.length, count: goods.packages.length }} /></strong>
             <p><T id="deliver.held.text" values={values} /></p></div>
         </div>
       )}
-      <p className="irreversible mb-0"><T id={proven ? 'sign.deliver.public' : 'sign.held.public'} values={values} /></p>
+      <p className="irreversible mb-0"><T id={`sign.${words}.public`} values={values} /></p>
       {refusal && <div id="refusal"><Refusal error={refusal} /></div>}
       <button className="btn primary block" type="button" disabled={sending || here.length === 0} onClick={submit}>
         {sending ? <T id="sign.preparing" /> : here.length === 0 ? <T id="scan.none" />

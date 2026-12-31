@@ -16,7 +16,7 @@ import { Packages } from './packages.tsx';
  */
 
 /** The address is off the chain, so it's what says whose delivery it is. Sign-in replaces this. */
-const isFor = (goods: Goods | undefined, { name }: Player) => goods?.deliver_to.startsWith(name) ?? false;
+const isFor = (goods: Goods | undefined, { name }: Player) => goods?.deliver_to.startsWith(`${name}, `) ?? false;
 
 function progress(shipment: ShipmentSummary): { id: MessageId; tone: BadgeTone } {
   if (isOut(shipment)) return { id: 'track.out', tone: 'custody' };

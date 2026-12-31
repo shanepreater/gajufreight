@@ -32,8 +32,9 @@ interface Packed {
   total: number;
 }
 
-/** Which words a step uses: a delivery that isn't proven reads quite differently. */
-export const wordsFor = (step: Step) => (step.kind === 'deliver' && !step.proven ? 'held' : step.kind);
+/** Which words a delivery needs: it pays the rest, holds it back, or finds it all paid already. */
+export const deliveryWords = (pays: bigint, proven: boolean) => (pays === 0n ? 'settled' : proven ? 'deliver' : 'held');
+export const wordsFor = (step: Step) => (step.kind === 'deliver' ? deliveryWords(step.pays, step.proven) : step.kind);
 
 /** What the signing page is opened with. It's kept in the browser's history, so a reload keeps it. */
 export interface Prepared {

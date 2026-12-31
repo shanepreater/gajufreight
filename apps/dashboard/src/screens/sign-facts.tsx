@@ -6,7 +6,7 @@ import { useFormat } from '../ui/format.ts';
 import { type MessageId, T, useText } from '../ui/language.tsx';
 import { feeReason } from '../ui/shipment.ts';
 import { BlockTime, Confirmers, DisputeRules, LoadText, PaidWhen, RouteText, Swap } from '../ui/terms.tsx';
-import type { DealStep, Step } from './sign-step.ts';
+import { type DealStep, type Step, wordsFor } from './sign-step.ts';
 
 /** What this signature agrees to. GajuDesk shows only raw data, so this is where it's checked. */
 export function SignFacts({ step, request }: { step: Step; request: ToSign }) {
@@ -26,7 +26,7 @@ export function SignAmount({ step, request }: { step: Step; request: ToSign }) {
     step.kind === 'request' ? ['sign.youPay', <T id="sign.noPayment" />]
       : step.kind === 'quote' || step.kind === 'accept' ? [`sign.${step.kind}.amount`, gaju(step.terms.price)]
         : step.kind === 'scanIn' ? ['sign.scanIn.amount', gaju(step.pays)]
-          : step.kind === 'deliver' ? [step.proven ? 'sign.deliver.amount' : 'sign.held.amount', gaju(step.pays)]
+          : step.kind === 'deliver' ? [wordsFor(step) === 'held' ? 'sign.held.amount' : 'sign.deliver.amount', gaju(step.pays)]
             : [`sign.${step.kind}.amount`, gaju(request.amount)];
   return (
     <div className="card fill">
@@ -123,7 +123,7 @@ function DealFacts({ step, request }: { step: DealStep; request: ToSign }) {
             <T id="sign.packages" values={{ here: number(packages.length), total: number(step.total) }} /> <small>{list(packages)}</small>
           </Fact>
           {step.kind === 'deliver' && <Fact label="deliver.code"><T id={step.hasCode ? 'sign.deliver.matched' : 'sign.deliver.notGiven'} /></Fact>}
-          {step.kind === 'deliver' && !step.proven && (
+          {wordsFor(step) === 'held' && step.kind === 'deliver' && (
             <Fact label="sign.held.when"><T id="sign.held.whenText" values={{ time: duration(step.challenge) }} /></Fact>
           )}
           {step.kind === 'scanIn' && step.body.note && <Fact label="scan.note">{step.body.note}</Fact>}

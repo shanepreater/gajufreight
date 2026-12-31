@@ -48,8 +48,8 @@ export function StepPage({ step }: { step: Exclude<Todo, 'quotesIn'> }) {
       {step === 'quote' && <QuoteFormPage key={`${id}-${me.id}`} shipment={shipment} height={height} />}
       {step === 'book' && terms && <Book shipment={shipment} terms={terms} />}
       {step === 'confirm' && terms && <Confirm shipment={shipment} terms={terms} height={height} />}
-      {step === 'scanIn' && terms && <ScanIn shipment={shipment} terms={terms} />}
-      {step === 'deliver' && terms && <Deliver shipment={shipment} terms={terms} />}
+      {step === 'scanIn' && terms && <ScanIn key={`${id}-${me.id}`} shipment={shipment} terms={terms} />}
+      {step === 'deliver' && terms && <Deliver key={`${id}-${me.id}`} shipment={shipment} terms={terms} />}
     </>
   );
 }

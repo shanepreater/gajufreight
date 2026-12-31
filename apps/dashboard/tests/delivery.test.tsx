@@ -3,9 +3,10 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mode } from '#mode';
+import type { Shipment } from '../src/api/schemas.ts';
 import { type Action, load, open as ask, save, sign, tick } from '../src/practice/world.ts';
 import { labelFrom } from '../src/screens/package-check.tsx';
-import { answer, changed, event, idOf, instead, open, refuse, walletOf } from './helpers.tsx';
+import { answer, changed, event, idOf, inMenu, instead, open, refuse, walletOf } from './helpers.tsx';
 
 const actAs = (name: string) => sessionStorage.setItem('gf-company', idOf(name));
 /** The samples: 0 paid out, 1 past Yantian with 3,000 木 agreed, 2 quoted, 3 new. */
@@ -267,6 +268,36 @@ describe('the customer', () => {
     expect(screen.queryByText(shownCode())).toBeNull();
   });
 
+  it('is not shown a delivery to a company whose name only starts the same', async () => {
+    scannedAtRotterdam();
+    mode.fetch = async (path, init) => {
+      const response = await answer(path, init);
+      if (!path.endsWith('/goods')) return response;
+      return Response.json({ ...(await response.json()) as object, deliver_to: 'Lindqvist Retail BV Logistics, 1 Other Street' });
+    };
+    const { unmount } = open(`/shipments/${sample(1)}`);
+    expect(await screen.findByText(/Lindqvist/, { selector: '.alert *, .alert' })).toBeVisible();
+    expect(screen.queryByText(shownCode())).toBeNull();
+    unmount();
+    open();
+    expect(await screen.findByText('Nothing on its way')).toBeVisible();
+  });
+
+  it('gets a code that comes after the page was opened', async () => {
+    scannedAtRotterdam();
+    let hasCode = false;
+    mode.fetch = async (path, init) => {
+      const response = await answer(path, init);
+      if (!path.endsWith('/goods') || hasCode) return response;
+      return Response.json({ ...(await response.json()) as object, delivery_code: null });
+    };
+    open(`/shipments/${sample(1)}`);
+    await screen.findByText('Glassware');
+    expect(screen.queryByText(shownCode())).toBeNull();
+    hasCode = true;
+    expect(await screen.findByText(shownCode(), undefined, { timeout: 7000 })).toBeVisible();
+  }, 12_000);
+
   it('is told when their goods could not be looked up, not that there are none', async () => {
     instead({ '/goods': refuse('INTERNAL_ERROR', 500) });
     open();
@@ -334,3 +365,58 @@ it('says a delivery that was not proven still has its last payment locked', asyn
   expect(within(stages).getAllByRole('listitem').map(({ textContent }) => /Paid|Locked/.exec(textContent)?.[0])).toEqual(['Paid', 'Paid', 'Locked']);
   expect(screen.getByText(/The last payment waits/)).toBeVisible();
 });
+
+describe('a price paid in full before the delivery', () => {
+  const allPaid = (status: Shipment['status']) => changed('/api/shipments', (shipment) => {
+    const { agreed, money } = shipment;
+    // Amounts are text here, as the API sends them.
+    const plain = money && { ...money, held: '0' as unknown as bigint, paid: money.price };
+    return {
+      ...shipment, status, money: plain, settled_money: plain,
+      agreed: agreed && { ...agreed, schedule: [{ location: 'CNYTN', pct: 100, paid: true }] },
+    };
+  });
+
+  it('leaves no payment waiting afterwards', async () => {
+    allPaid('Delivered');
+    open(`/shipments/${sample(1)}`);
+    expect(await screen.findByRole('list', { name: 'Stage payments' })).toHaveTextContent('Paid');
+    expect(screen.queryByText(/The last payment waits/)).toBeNull();
+  });
+
+  it('is not promised again by the delivery, with the code or without', async () => {
+    allPaid('InTransit');
+    actAs('Brabant');
+    const user = userEvent.setup();
+    open(`/shipments/${sample(1)}/deliver`);
+    await user.click(await screen.findByRole('button', { name: 'All of them' }));
+    expect(screen.getByText(/has already been paid in full/)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: "They don't have the code" }));
+    expect(screen.getByText(/has already been paid in full/)).toBeVisible();
+    expect(screen.queryByText(/last payment waits/)).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Deliver 3 of 3' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sign the delivery' })).toBeVisible();
+    expect(screen.getByText(/has already been paid in full/)).toBeVisible();
+    expect(screen.queryByText(/without a dispute/)).toBeNull();
+  });
+});
+
+it.each([['scan-in', 'Maasvlakte', 'Yantian', 'port'], ['deliver', 'Brabant', 'Maasvlakte', 'delivery']])(
+  'starts %s afresh for another company', async (step, first, second, kind) => {
+    if (step === 'deliver') scannedAtRotterdam();
+    mode.fetch = async (path, init) => {
+      const response = await answer(path, init);
+      if (path !== '/api/companies') return response;
+      const body = (await response.json()) as { name: string; place: string | null; kinds: string[] }[];
+      // Two of a kind at the same place, so it's the turn of both.
+      return Response.json(body.map((each) => (each.name.startsWith(second)
+        ? { ...each, kinds: [kind], place: step === 'scan-in' ? 'NLRTM' : each.place } : each)));
+    };
+    actAs(first);
+    const user = userEvent.setup();
+    open(`/shipments/${sample(1)}/${step}`);
+    await user.click(await screen.findByRole('checkbox', { name: /P1/ }));
+    await user.click(inMenu(new RegExp(second)));
+    expect(await screen.findByRole('checkbox', { name: /P1/ })).not.toBeChecked();
+  },
+);

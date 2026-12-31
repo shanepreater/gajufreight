@@ -168,7 +168,7 @@ function Payment({ shipment }: { shipment: Shipment }) {
         {agreed && <div className="total"><dt><T id="payment.price" /></dt><dd>{gaju(agreed.price)}</dd></div>}
       </dl>
       {!money && <p className="muted"><T id="payment.notBooked" /></p>}
-      {shipment.status === 'Delivered' && <p className="alert warn"><Icon name="clock" /> <T id="payment.waiting" /></p>}
+      {shipment.status === 'Delivered' && money !== null && money.held > 0n && <p className="alert warn"><Icon name="clock" /> <T id="payment.waiting" /></p>}
       <ol className="payments" aria-label={text('payment.schedule')}>
         {paymentParts(shipment).map(({ place, pct, amount, state }) => (
           <li key={place ?? 'delivery'} className={PART[state].row} style={{ flexGrow: pct }}>
