@@ -135,6 +135,7 @@ def test_the_demo_endpoints_exist_only_when_switched_on() -> None:
         "/shipments/{shipment_id}/scan-in",
         "/shipments/{shipment_id}/deliver",
         "/shipments/{shipment_id}/goods",
+        "/shipments/{shipment_id}/fees",
     }
 
 

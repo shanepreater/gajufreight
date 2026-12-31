@@ -5,8 +5,9 @@ itself decides who may do what and when, and nobody is asked to sign a call it w
 refuse.
 """
 
-from pydantic import BaseModel, TypeAdapter
+from pydantic import TypeAdapter
 
+from gajufreight_api.api_docs import Documented
 from gajufreight_api.booking_models import (
     Acceptance,
     Evidence,
@@ -21,19 +22,31 @@ from gajufreight_api.documents import Documents, Goods, Manifest, Package
 from gajufreight_api.errors import ApiError
 from gajufreight_api.relay import Relay, check_worth_signing
 from gajufreight_api.shipment_routes import ShipmentStore
-from gajufreight_api.shipments import Milestone, Shipment, Terms
+from gajufreight_api.shipments import Milestone, Puck, Shipment, Terms
 from gajufreight_api.sophia import Literal, address, digest, some, sophia
 from gajufreight_chain.tx_builder import HashPart, TxBuilderClient
 
 FEE_CAP_BPS = 1000  # fee_due in shipment-escrow.aes: never above 10% of the price
 
 
-class FeeTerms(BaseModel):
-    """The rates fixed when the quote was requested (ADR 0018)."""
+class FeeTerms(Documented):
+    """What the forwarder pays to confirm, fixed when the quote was requested.
+
+    The fee is the price times `fee_bps`, or `min_fee` if that's more, but never above
+    `cap_bps` of the price (ADR 0018).
+    """
 
     fee_bps: int
-    min_fee: int
+    """GajuFreight's fee, in hundredths of a percent of the price."""
+    min_fee: Puck
+    """Lowest fee, in puck."""
+    cap_bps: int = FEE_CAP_BPS
+    """Most the fee can be, in hundredths of a percent of the price."""
     bond_bps: int
+    """Stake, in hundredths of a percent of the price. If it's more than the fee, the
+    forwarder pays this instead, and the difference is held."""
+    confirm_window: int
+    """Key blocks the forwarder has to confirm, from the block it was booked in."""
 
     def fee(self, price: int) -> PlatformFee:
         """Work out the fee as the escrow will (``fee_due``)."""
@@ -206,6 +219,11 @@ class Bookings:
         booked = shipment.escrow is not None
         code = self._documents.job(shipment.job).delivery_code if booked else None
         return Goods(**self._manifest(shipment).model_dump(), delivery_code=code)
+
+    def fees(self, shipment_id: str) -> FeeTerms:
+        """Return the terms this shipment's fee is worked out from."""
+        shipment = self._shipments.find(shipment_id)
+        return self._fee_terms(shipment, shipment.shipper)
 
     def _open(
         self,

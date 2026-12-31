@@ -17,7 +17,7 @@ from gajufreight_api.booking_models import (
     NewRequest,
     ToSign,
 )
-from gajufreight_api.bookings import Bookings
+from gajufreight_api.bookings import Bookings, FeeTerms
 from gajufreight_api.documents import Goods
 from gajufreight_api.errors import ApiError
 from gajufreight_api.shipment_routes import UNKNOWN, ShipmentId
@@ -168,3 +168,19 @@ def deliver(
 def goods(shipment_id: ShipmentId, bookings: BookingsDependency) -> Goods:
     """Return what is kept off the chain, for the parties only once there is sign-in."""
     return bookings.goods(shipment_id)
+
+
+@router.get(
+    "/{shipment_id}/fees",
+    responses=refusals(
+        UNKNOWN
+        | INVALID
+        | {
+            409: "`CALL_REFUSED`, or the contract's own code",
+            503: "`CHAIN_UNAVAILABLE` or `NOT_READ_YET`: try again shortly",
+        }
+    ),
+)
+def fees(shipment_id: ShipmentId, bookings: BookingsDependency) -> FeeTerms:
+    """Return the fee's terms, so an app can show the fee as a price is typed."""
+    return bookings.fees(shipment_id)
