@@ -54,6 +54,12 @@ export function useFormat() {
       day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
     }),
     time: (ms: number) => intl.formatDate(ms, { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }),
+    /** How long a number of blocks takes, such as `3 days`. An estimate, as every time worked out from blocks is. */
+    duration: (blocks: number) => {
+      const hours = (blocks * BLOCK_MS) / 3_600_000;
+      const [value, unit] = hours >= 24 ? [hours / 24, 'day'] as const : hours >= 1 ? [hours, 'hour'] as const : [hours * 60, 'minute'] as const;
+      return intl.formatNumber(value, { style: 'unit', unit, unitDisplay: 'long', maximumFractionDigits: 1 });
+    },
     number: (value: number) => intl.formatNumber(value),
     typed: (text: string) =>
       decimalFrom(text, partOf('decimal', '.')),

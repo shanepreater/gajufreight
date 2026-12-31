@@ -162,7 +162,8 @@ it('shows every agreed term before the price is locked', async () => {
   const terms = screen.getByRole('region', { name: 'What you agreed' });
   expect(terms).toHaveTextContent(/2,100 木.*420 木.*630 木.*1,050 木/);
   expect(terms).toHaveTextContent('Yantian Terminal Services, Maasvlakte Port Services and Brabant Road Haulage');
-  expect(terms).toHaveTextContent('2 of 3 arbiters');
+  expect(terms).toHaveTextContent('2 of 3 arbiters have about 3 days (1,440 blocks) to agree');
+  expect(terms).toHaveTextContent('A delivery confirmed without the code can be challenged for about 1 day (480 blocks)');
   expect(within(terms).queryByRole('textbox')).toBeNull(); // nothing to edit
   expect(await screen.findByText('Bookshelves', { exact: false })).toBeVisible();
   expect(screen.getByRole('button', { name: 'Book and lock 2,100 木' })).toBeEnabled();

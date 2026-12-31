@@ -54,15 +54,18 @@ export function Swap({ terms: { replace } }: { terms: Terms }) {
   return <Fact label="terms.arbiters"><T id="terms.swap" values={{ leaving: nameOf(leaving), joining: nameOf(joining) }} /></Fact>;
 }
 
+/** Who settles a dispute and in how long, and how long a delivery can be disputed. */
 export function DisputeRules({ dispute }: { dispute: Dispute }) {
   const { nameOf } = useCast();
-  const { list, number } = useFormat();
+  const { duration, list, number } = useFormat();
+  const { panel, quorum, window, fallback, challenge } = dispute;
   return (
     <>
       <T id="terms.disputeText" values={{
-        quorum: number(dispute.quorum), panel: number(dispute.panel.length), pct: number(dispute.fallback),
+        quorum: number(quorum), panel: number(panel.length), pct: number(fallback), time: duration(window), blocks: number(window),
       }} />
-      <small>{list(dispute.panel.map(nameOf))}</small>
+      <small>{list(panel.map(nameOf))}</small>
+      <span className="mt-1 block"><T id="terms.challenge" values={{ time: duration(challenge), blocks: number(challenge) }} /></span>
     </>
   );
 }
