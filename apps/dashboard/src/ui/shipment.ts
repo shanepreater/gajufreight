@@ -87,13 +87,6 @@ export const TODO_PAGE: Record<Todo, string> = {
 };
 
 export type PartState = 'paid' | 'releasing' | 'held' | 'unpaid';
-export interface PaymentPart {
-  /** The place whose scan-in pays it, or null for the part paid on delivery. */
-  place: string | null;
-  pct: number;
-  amount: bigint;
-  state: PartState;
-}
 
 export interface Share {
   /** The place whose scan-in pays it, or null for the part paid on delivery. */
@@ -102,6 +95,9 @@ export interface Share {
   amount: bigint;
   /** Everything paid once this is. */
   reached: bigint;
+}
+export interface PaymentPart extends Omit<Share, 'reached'> {
+  state: PartState;
 }
 
 /** How a price is paid: at each stage, then the rest on delivery. */

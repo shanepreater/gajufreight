@@ -16,12 +16,15 @@ export function StepPage({ step }: { step: 'quote' | 'book' | 'confirm' }) {
   const text = useText();
   const format = useFormat();
   const { data: shipment, error, refetch, dataUpdatedAt } = useShipment(id);
-  const height = useShipments().data?.height;
+  const list = useShipments();
+  const height = list.data?.height;
   if (!shipment || height === undefined) {
+    const problem = error ?? list.error;
+    const retry = () => { void refetch(); void list.refetch(); };
     return (
       <>
         <PageHead title={text('shipment.title')} back />
-        {error ? <Problem error={error} retry={() => void refetch()} /> : <Loading id="loading.shipment" />}
+        {problem ? <Problem error={problem} retry={retry} /> : <Loading id="loading.shipment" />}
       </>
     );
   }

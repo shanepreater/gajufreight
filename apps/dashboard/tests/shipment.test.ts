@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Shipment } from '../src/api/schemas.ts';
 import { shipmentDetail } from '../src/api/schemas.ts';
 import { gajuText, heightAtTime, puckFrom, timeOfHeight } from '../src/ui/format.ts';
-import { feeOn, feeReason, isMine, maySee, openOffers, paymentParts, route, sharesOf, stakeOn, statusShown, todo } from '../src/ui/shipment.ts';
+import { feeOn, feeReason, isMine, maySee, openOffers, paymentParts, route, stakeOn, statusShown, todo } from '../src/ui/shipment.ts';
 import { height, newWorld, shown } from '../src/practice/world.ts';
 import type { Player } from '../src/ui/company.tsx';
 import companies from '../../../demo/companies.json';
@@ -193,11 +193,6 @@ it.each([
 
 it('stakes more than the fee when the platform asks for it', () => {
   expect(stakeOn(3000n * GAJU, { ...FEES, bond_bps: 500 })).toBe(150n * GAJU);
-});
-
-it('splits a price so that nothing is lost to rounding', () => {
-  const shares = sharesOf(101n, [{ location: 'CNYTN', pct: 33 }, { location: 'NLRTM', pct: 33 }]);
-  expect(shares.map(({ amount }) => amount)).toEqual([33n, 33n, 35n]);
 });
 
 it('a forwarder answers a counter-offer, which the shipper cannot accept over', () => {

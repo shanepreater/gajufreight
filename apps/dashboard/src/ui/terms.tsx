@@ -1,4 +1,4 @@
-import type { Consignment, Dispute, Terms } from '../api/schemas.ts';
+import type { Consignment, Dispute, ShipmentSummary, Terms } from '../api/schemas.ts';
 import { useShipments } from '../api/client.ts';
 import { Badge, Fact } from './basics.tsx';
 import { placeId, useCast } from './company.tsx';
@@ -6,17 +6,19 @@ import { timeOfHeight, useFormat } from './format.ts';
 import { T, useText } from './language.tsx';
 import { packageCount, sharesOf } from './shipment.ts';
 
-/** What's paid when, a line for each. */
+/** What's paid when, a line for each. A stage's place can be any text, so one we don't know is pointed out. */
 export function PaidWhen({ terms: { price, schedule } }: { terms: Terms }) {
   const { gaju } = useFormat();
   const text = useText();
-  return sharesOf(price, schedule).filter(({ amount }) => amount > 0n).map(({ place, amount }) => (
-    <span className="block" key={place ?? 'delivery'}>
-      {place
-        ? <T id="terms.paid.stage" values={{ amount: gaju(amount), place: text(placeId(place), { code: place }) }} />
-        : <T id="terms.paid.delivery" values={{ amount: gaju(amount) }} />}
-    </span>
-  ));
+  return sharesOf(price, schedule).filter(({ amount }) => amount > 0n).map(({ place, amount }) => {
+    const id = place && placeId(place);
+    return (
+      <span className="block wrap-anywhere" key={place ?? 'delivery'}>
+        <T id={!id ? 'terms.paid.delivery' : id === 'place.other' ? 'terms.paid.unknown' : 'terms.paid.stage'}
+          values={{ amount: gaju(amount), place: id ? text(id, { code: place }) : '' }} />
+      </span>
+    );
+  });
 }
 
 /** A block as a time. The block is what counts, so it's always beside it. */
@@ -82,3 +84,7 @@ export function RouteText({ from, to }: { from: string; to: string }) {
   const text = useText();
   return <T id="shipment.route" values={{ from: text(placeId(from), { code: from }), to: text(placeId(to), { code: to }) }} />;
 }
+
+/** A shipment's code and route, under a page's title. */
+export const ShipmentRef = ({ shipment: { code, consignment } }: { shipment: ShipmentSummary }) =>
+  <T id="shipment.ref" values={{ code, route: <RouteText from={consignment.origin} to={consignment.destination} /> }} />;

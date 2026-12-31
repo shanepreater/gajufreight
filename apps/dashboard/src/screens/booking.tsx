@@ -8,7 +8,7 @@ import { useFormat } from '../ui/format.ts';
 import { type MessageId, T, useText } from '../ui/language.tsx';
 import { PageHead } from '../ui/shell.tsx';
 import { confirmBy, feeOn, stakeOn } from '../ui/shipment.ts';
-import { BlockTime, Confirmers, DisputeRules, LoadText, PaidWhen, RouteText } from '../ui/terms.tsx';
+import { BlockTime, Confirmers, DisputeRules, LoadText, PaidWhen, ShipmentRef } from '../ui/terms.tsx';
 import { GoodsFacts } from './goods.tsx';
 import { FeeText } from './sign-facts.tsx';
 import { useSend } from './sign-step.ts';
@@ -21,9 +21,7 @@ function Review({ shipment, terms, badge, title, children }: {
   const { consignment } = shipment;
   return (
     <>
-      <PageHead title={title} back badge={badge} lead={<T id="shipment.ref" values={{
-        code: shipment.code, route: <RouteText from={consignment.origin} to={consignment.destination} />,
-      }} />} />
+      <PageHead title={title} back badge={badge} lead={<ShipmentRef shipment={shipment} />} />
       <div className="grid items-start lg:grid-cols-[1.6fr_1fr]">
         <div className="stack">
           <section className="card" aria-labelledby="agreed">
@@ -93,8 +91,16 @@ export function Book({ shipment, terms }: { shipment: Shipment; terms: Terms }) 
 
 /** The forwarder commits to the job, paying the fee. */
 export function Confirm({ shipment, terms, height }: { shipment: Shipment; terms: Terms; height: number }) {
+  const text = useText();
   const fees = useFees(shipment.id);
-  if (!fees.data) return fees.error ? <Problem error={fees.error} retry={() => void fees.refetch()} /> : <Loading id="loading.shipment" />;
+  if (!fees.data) {
+    return (
+      <>
+        <PageHead title={text('confirm.title')} back lead={<ShipmentRef shipment={shipment} />} />
+        {fees.error ? <Problem error={fees.error} retry={() => void fees.refetch()} /> : <Loading id="loading.shipment" />}
+      </>
+    );
+  }
   const until = confirmBy(shipment, fees.data) ?? 0;
   return until < height
     ? <TooLate shipment={shipment} until={until} />
@@ -109,7 +115,7 @@ function ConfirmReview({ shipment, terms, fees, until }: { shipment: Shipment; t
   const [fee, stake] = [feeOn(terms.price, fees), stakeOn(terms.price, fees)];
   return (
     <Review shipment={shipment} terms={terms} title={text('confirm.title')}
-      badge={<Badge tone="ok"><T id={shipment.final ? 'confirm.locked' : 'confirm.locking'} values={{ price: gaju(terms.price) }} /></Badge>}>
+      badge={<Badge tone={shipment.final ? 'ok' : 'pending'}><T id={shipment.final ? 'confirm.locked' : 'confirm.locking'} values={{ price: gaju(terms.price) }} /></Badge>}>
       <div>
         <p className="muted m-0 text-sm font-semibold"><T id="sign.confirm.amount" /></p>
         <p className="figure">{gaju(stake)}</p>

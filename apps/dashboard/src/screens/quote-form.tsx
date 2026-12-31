@@ -2,13 +2,13 @@ import { type FormEvent, useRef, useState } from 'react';
 import { mode } from '#mode';
 import { useFees } from '../api/client.ts';
 import type { Shipment } from '../api/schemas.ts';
-import { ErrorText, Fact, Help, Icon, Refusal } from '../ui/basics.tsx';
+import { Fact, Help, Icon, Refusal } from '../ui/basics.tsx';
 import { placeId, useCast } from '../ui/company.tsx';
 import { endOfDay, heightAtTime, isoDay, timeOfHeight, useFormat } from '../ui/format.ts';
 import { type MessageId, T, useText } from '../ui/language.tsx';
 import { PageHead } from '../ui/shell.tsx';
 import { feeOn, sharesOf, stakeOn } from '../ui/shipment.ts';
-import { DisputeRules, LoadText, RouteText } from '../ui/terms.tsx';
+import { DisputeRules, LoadText, RouteText, ShipmentRef } from '../ui/terms.tsx';
 import { GoodsFacts } from './goods.tsx';
 import { FeeText } from './sign-facts.tsx';
 import { useSend } from './sign-step.ts';
@@ -67,10 +67,11 @@ export function QuoteFormPage({ shipment, height }: { shipment: Shipment; height
   const [form, setForm] = useState<QuoteForm>(() => {
     const now = Date.now();
     const sooner = last === null ? now + 35 * DAY : timeOfHeight(last, height) - 2 * DAY;
+    const delivery = Math.max(sooner, now + DAY);
     return {
       price: mode.practice ? '3000' : '3', // testnet wallets hold little
-      deliverBy: isoDay(Math.max(sooner, now + DAY)),
-      validUntil: isoDay(now + 2 * DAY),
+      deliverBy: isoDay(delivery),
+      validUntil: isoDay(Math.min(now + 2 * DAY, delivery)),
       stages: ports.slice(0, 2).map(({ place }, index) => ({ location: place, pct: START[index] ?? '' })),
       delivery: drivers[0]?.wallet ?? '',
     };
@@ -128,9 +129,7 @@ export function QuoteFormPage({ shipment, height }: { shipment: Shipment; height
   return (
     <>
       <PageHead title={text('quote.title', { shipper })} back
-        lead={<T id="shipment.ref" values={{
-          code: shipment.code, route: <RouteText from={shipment.consignment.origin} to={shipment.consignment.destination} />,
-        }} />} />
+        lead={<ShipmentRef shipment={shipment} />} />
       {found > 0 && (
         <div className="alert error" role="alert" ref={alert} tabIndex={-1}>
           <Icon name="alert" />
@@ -171,7 +170,8 @@ export function QuoteFormPage({ shipment, height }: { shipment: Shipment; height
                   </>
                 ) : fees.error ? (
                   <p className="m-0">
-                    <T id="quote.fee.unknown" /> <ErrorText error={fees.error} /> <TryAgain retry={() => void fees.refetch()} />
+                    <T id="quote.fee.unknown" />{' '}
+                    <button className="btn" type="button" onClick={() => void fees.refetch()}><T id="action.tryAgain" /></button>
                   </p>
                 ) : <p className="muted m-0"><T id="quote.fee.loading" /></p>}
             </div>
@@ -280,6 +280,3 @@ export function QuoteFormPage({ shipment, height }: { shipment: Shipment; height
     </>
   );
 }
-
-const TryAgain = ({ retry }: { retry: () => void }) =>
-  <button className="btn" type="button" onClick={retry}><T id="action.tryAgain" /></button>;

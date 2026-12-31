@@ -73,8 +73,6 @@ const walletOf = (name: string) => {
   return wallet;
 };
 
-const sum = (price: string, pct: number) => (BigInt(price) * BigInt(pct)) / 100n;
-
 /** Adds a shipment's steps, in the contracts' own events. The samples and a real person both use it. */
 class Player {
   constructor(readonly shipment: PracticeShipment, private time: number, private readonly tx?: string) {}
@@ -180,7 +178,7 @@ export function newWorld(now: number): World {
     deadline: height(now + days * DAY),
     attestors: [yantian, maasvlakte, brabant],
   });
-  const stage = ({ price }: PracticeTerms, pct: number) => sum(price, pct);
+  const stage = ({ price }: PracticeTerms, pct: number) => (BigInt(price) * BigInt(pct)) / 100n;
 
   const first = terms(1200n, -5);
   const HOUR = 3_600_000;
