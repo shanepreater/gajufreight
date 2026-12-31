@@ -59,8 +59,10 @@ export function QuoteFormPage({ shipment, height }: { shipment: Shipment; height
   const [problems, setProblems] = useState<Problems>({});
   const at = (kind: 'port' | 'delivery') =>
     companies.flatMap(({ kinds, wallet, place, name }) => (kinds.includes(kind) && wallet && place ? [{ wallet, place, name }] : []));
-  const [ports, drivers] = [at('port'), at('delivery')];
-  const { deliver_by: last } = shipment.consignment;
+  const { deliver_by: last, origin } = shipment.consignment;
+  // The API lists companies by name; the goods are scanned at the origin first.
+  const ports = at('port').sort((a, b) => Number(b.place === origin) - Number(a.place === origin));
+  const drivers = at('delivery');
   const latest = last === null ? null : isoDay(timeOfHeight(last, height));
   const [form, setForm] = useState<QuoteForm>(() => {
     const now = Date.now();

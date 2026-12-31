@@ -12,7 +12,7 @@ const refuse = (code: string, status: number) => answer({ code }, status);
 /** The API's endpoints, answered by the pretend chain. */
 function respond(world: World, path: string, body: unknown, now: number): Response {
   const [, , resource, id, part] = path.split('/'); // /api/shipments/ct_…/goods
-  if (resource === 'companies') return answer(companies);
+  if (resource === 'companies') return answer(companies.toSorted((a, b) => (a.name < b.name ? -1 : 1))); // the API's order
   if (resource === 'signing-requests' && id) {
     const status = signing(world, id, now);
     return status ? answer(status) : refuse('UNKNOWN_REQUEST', 404);
