@@ -5,7 +5,7 @@ The GajuFreight API (Python, FastAPI). It builds unsigned transactions and never
 ## Run
 
 ```sh
-docker compose -f infra/local/compose.yaml up --build -d    # the whole stack, demo on (infra/local/README.md)
+infra/local/start.sh    # the whole stack, demo on (infra/local/README.md)
 DEMO_MODE=1 uv run uvicorn gajufreight_api.main:app --reload --no-access-log   # with a tx-builder on 127.0.0.1:8790
 ```
 
@@ -99,7 +99,7 @@ Read from the chain, never stored: `chain_reader` follows the Platform and every
 
 | Request | Returns |
 | :--- | :--- |
-| `GET /shipments` | `shipments` (newest first), the chain's `height`, and `read_to`, which is lower while catching up |
+| `GET /shipments` | `shipments` (newest first, each with its `offers`, `agreed` terms and `latest` event), the chain's `height`, and `read_to`, which is lower while catching up |
 | `GET /shipments/{id}` | One shipment with its `offers`, `agreed` terms, `dispute` terms and `timeline`. The id is its quote request's address |
 
 - **`code`** is a short name for people, such as `GF-7K2M`: the last four characters of the id. Two shipments could share one, so never look one up by it.

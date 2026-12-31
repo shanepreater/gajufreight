@@ -17,6 +17,7 @@ export const ALLOWED_NAMES = new Set([
   'LICENSE',
   'SECURITY.md',
   'CODEOWNERS',
+  'Caddyfile',
   'Dockerfile',
   'pull_request_template.md',
 ]);

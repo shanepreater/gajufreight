@@ -66,6 +66,11 @@ class DemoSettings:
         if not url.hostname or not (url.scheme == "https" or local):
             raise ValueError("PUBLIC_URL must be https://<host>, or http on localhost")
 
+    @property
+    def allowed_hosts(self) -> list[str]:
+        """The names a request may use for us: this machine's, and the public one."""
+        return sorted(LOCAL_HOSTS | {str(urlsplit(self.public_url).hostname)})
+
 
 def demo_settings(environ: Mapping[str, str]) -> DemoSettings | None:
     """Read the demo's settings, or None when the demo is off."""

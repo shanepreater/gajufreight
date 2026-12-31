@@ -15,6 +15,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import OperationalError
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from gajufreight_api import (
     __version__,
@@ -121,6 +122,9 @@ def _add_demo(app: FastAPI, demo: DemoSettings) -> None:
             engine.dispose()
 
     app.router.lifespan_context = lifespan
+    # There is no sign-in, so a website that points its own name at this machine (DNS
+    # rebinding) must not be able to call us from someone's browser.
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=demo.allowed_hosts)
     app.include_router(relay_routes.router)
     app.include_router(shipment_routes.router)
     app.include_router(booking_routes.router)

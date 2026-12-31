@@ -35,3 +35,7 @@ infra/local/.env
 
 # What the demo API keeps off-chain
 .data/
+
+# Browser test output
+test-results/
+playwright-report/

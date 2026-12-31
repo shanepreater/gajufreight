@@ -164,7 +164,7 @@ The goal: SRE can monitor every service from the first commit, and the local sta
 
 1. `colima start && docker compose -f infra/local/compose.yaml up --build`. All containers are healthy, `curl localhost:8000/health` returns ok, and `localhost:8000/docs` shows the documented API. The internal services' `/openapi.json` respond from inside the network.
 2. The spec drift check and the route-documentation test pass.
-2a. Grafana on `localhost:3000` shows traces that run from an API request through the tx-builder. Every service's `/metrics` is scraped (Prometheus `up == 1`), and the dashboards and alert rules load. Stopping the indexer makes the lag alert fire. `promtool test rules` passes.
+2a. Grafana on `localhost:3002` shows traces that run from an API request through the tx-builder. Every service's `/metrics` is scraped (Prometheus `up == 1`), and the dashboards and alert rules load. Stopping the indexer makes the lag alert fire. `promtool test rules` passes.
 3. `uv run pytest -m integration` passes against the stack.
 4. The `test/m1-exit` script books, funds, scans, delivers and pays out one shipment on Groot testnet through the API's GRIDS requests only. Balances match the agreed terms.
 5. Drop the `read` schema, restart the indexer, and the read model matches its snapshot from before the drop.
@@ -188,3 +188,4 @@ Newest last. One line per session or PR: date, what moved, what's next.
 | 2026-12-29 | **Shipments are read back from the chain** (#185): status, money, offers and a timeline with transaction links, rebuilt from the Platform's creation after a restart. Checked on the shipment signed through the relay | The booking endpoints (#186) |
 | 2026-12-29 | **A shipment goes from quote to payout through the API** (#186): 8 signatures in 28 seconds on testnet with scripted wallets, the whole price paid and the fee as shown. A stranger's offer, changed terms, early booking and a wrong delivery code were refused before signing. #184 closed after a real GajuDesk signature became final | The app shell and signing panel (#187) |
 | 2026-12-30 | **Screens can show company names** (#216): the first `app` table and its migration, the demo's companies on the project owner's funded test wallets, and a short code for each shipment | The app shell and signing panel (#187) |
+| 2026-12-30 | **The app runs, and everything starts with one script** (#187): my shipments, a shipment, request quotes and signing, in three languages, with a practice mode on its own address. A request for quotes was sent from the app and signed on testnet by a scripted wallet. Browser tests against the container caught the security policy blocking a library, now fixed | Booking: quotes, comparing, paying and confirming (#188) |

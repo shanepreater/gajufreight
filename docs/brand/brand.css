@@ -32,6 +32,8 @@
   --gf-warning-surface: #FEF7E6;
   --gf-danger: #B91C1C;
   --gf-danger-surface: #FEF2F2;
+  --gf-practice: #6D28D9;
+  --gf-on-practice: #FFFFFF;
   color-scheme: light;
 }
 
@@ -56,6 +58,8 @@
     --gf-warning-surface: #422006;
     --gf-danger: #F87171;
     --gf-danger-surface: #450A0A;
+    --gf-practice: #6D28D9;
+    --gf-on-practice: #FFFFFF;
     color-scheme: dark;
   }
 }
@@ -78,6 +82,8 @@
   --gf-warning-surface: #422006;
   --gf-danger: #F87171;
   --gf-danger-surface: #450A0A;
+  --gf-practice: #6D28D9;
+  --gf-on-practice: #FFFFFF;
   color-scheme: dark;
 }
 
@@ -114,6 +120,8 @@
   --color-warning-surface: var(--gf-warning-surface);
   --color-danger: var(--gf-danger);
   --color-danger-surface: var(--gf-danger-surface);
+  --color-practice: var(--gf-practice);
+  --color-on-practice: var(--gf-on-practice);
 }
 
 @theme {
@@ -190,10 +198,29 @@
   .who { font-size: var(--text-sm); font-weight: 600; }
   .who small { font-weight: 400; }
   .env { border: 1px solid var(--gf-info); border-radius: var(--radius-pill); padding: 0.1rem 0.6rem; background: var(--gf-info-surface); color: var(--gf-info); font-size: var(--text-xs); font-weight: 700; white-space: nowrap; }
+  /* One menu at the end of the header. Its panel rolls out below, so the practice bar stays in view:
+     <div class="app-menu"><button class="btn" type="button" popovertarget="menu">…</button><div class="menu-panel" id="menu" popover>…</div></div> */
+  .app-menu { flex: 1 1 6rem; min-width: 0; margin-left: auto; text-align: right; }
+  .app-menu > .btn { anchor-name: --app-menu; max-width: 100%; }
+  .app-menu .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Under its button. A browser without anchor positioning puts it below the header instead. */
+  .menu-panel { position: absolute; position-anchor: --app-menu; inset: 9rem 1rem auto auto; inset: anchor(bottom) anchor(right) auto auto; width: min(20rem, calc(100vw - 2rem)); margin: 0.25rem 0 1rem; padding: 0.5rem; border: 1px solid var(--gf-line-strong); border-radius: var(--radius-md); background: var(--gf-panel); color: var(--gf-ink); box-shadow: 0 8px 24px rgb(17 24 39 / 0.25); text-align: left; }
+  .menu-panel h2 { margin: 0.5rem 0.75rem 0.25rem; color: var(--gf-muted); font-size: var(--text-sm); }
+  .menu-panel .menu-item { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: var(--spacing-target); padding: 0.375rem 0.75rem; border: 0; border-radius: var(--radius-md); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .menu-panel .menu-item:hover { background: var(--gf-surface); }
+  .menu-panel .menu-item > :first-child { flex: 1; }
+  .menu-panel .menu-item[aria-pressed='true'] { font-weight: 700; }
+  .menu-panel small { display: block; color: var(--gf-muted); font-weight: 400; }
   .app-nav { display: flex; gap: 0.25rem; }
   .app-nav a { display: inline-flex; align-items: center; min-height: var(--spacing-target); padding: 0 0.75rem; color: var(--gf-ink); font-size: var(--text-sm); font-weight: 600; text-decoration: none; }
   .app-nav a:hover { text-decoration: underline; }
   .app-nav a[aria-current] { box-shadow: inset 0 -3px var(--gf-accent); }
+
+  /* Practice mode: nothing is real. The bar stays in view and a frame runs round the page,
+     so no screen, or screenshot of one, can pass for the live app. Used for nothing else. */
+  .practice-bar { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; align-items: center; justify-content: space-between; padding: 0.5rem 1.25rem 0.25rem; background: var(--gf-practice); color: var(--gf-on-practice); font-size: var(--text-sm); }
+  .practice-bar .btn { border-color: var(--gf-on-practice); background: none; color: var(--gf-on-practice); }
+  .practice-frame { position: fixed; inset: 0; z-index: 30; border: 4px solid var(--gf-practice); pointer-events: none; }
 
   /* Layout helpers */
   .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
@@ -330,6 +357,7 @@
   .i-crane { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 21V5h13M6 10l7-5M16 5v6M13 11h6v5h-6zM3 21h7'/%3E%3C/svg%3E"); }
   .i-box { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10'/%3E%3C/svg%3E"); }
   .i-check { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E"); }
+  .i-down { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); }
   .i-clock { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 7v5l3 2'/%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3C/svg%3E"); }
   .i-lock { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E"); }
   .i-alert { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4l9 16H3zM12 10v4M12 17v.2'/%3E%3C/svg%3E"); }
@@ -448,6 +476,8 @@
   /* Loading: the shape of what's coming, announced once by a role="status" beside it. */
   .skeleton { display: block; height: 1rem; border-radius: var(--radius-sm); background: var(--gf-line); }
   @media (prefers-reduced-motion: no-preference) {
+    .menu-panel { transition: opacity 150ms, translate 150ms; }
+    @starting-style { .menu-panel:popover-open { opacity: 0; translate: 0 -0.5rem; } }
     .skeleton { animation: gf-breathe 1.6s ease-in-out infinite alternate; }
   }
 
@@ -460,6 +490,8 @@
 
   /* Phones: one column, full-width actions, and tables become labelled rows. */
   @media (max-width: 640px) {
+    .practice-bar { flex-wrap: nowrap; padding-inline: 1rem; }
+    .practice-bar .btn { flex: none; }
     .app-head { padding: 0.5rem 1rem; }
     .app-nav { order: 3; width: 100%; }
     .app-nav a:first-child { padding-left: 0; }

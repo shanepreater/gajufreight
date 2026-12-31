@@ -1,6 +1,6 @@
 # Local stack
 
-The whole GajuFreight backend on one laptop with one command: the `local` environment in the [deployment plan](../../docs/deployment-plan.md) (I1 [#72](https://github.com/shanepreater/gajufreight/issues/72)). The chain is Groot testnet until QPQ offer a local chain ([ADR 0014](../../docs/adr/0014-contract-toolchain.md)).
+The whole of GajuFreight on one laptop with one command: the `local` environment in the [deployment plan](../../docs/deployment-plan.md) (I1 [#72](https://github.com/shanepreater/gajufreight/issues/72)). The chain is Groot testnet until QPQ offer a local chain ([ADR 0014](../../docs/adr/0014-contract-toolchain.md)).
 
 ## Start
 
@@ -14,10 +14,12 @@ colima start --cpu 4 --memory 8
 Then, from the repo root:
 
 ```sh
-infra/local/init-env.sh                                    # once: random credentials into infra/local/.env
-docker compose -f infra/local/compose.yaml up --build -d   # first build of the tx-builder takes a few minutes
-curl localhost:8000/health                                 # {"status":"ok",...}
-open http://localhost:8000/docs                            # the API's docs
+infra/local/start.sh
+```
+
+It creates random credentials the first time, builds and starts everything, waits until it's healthy, and prints the addresses. The first build of the tx-builder takes a few minutes. Run it again after pulling changes: it keeps your data. After a restart the API reads the chain from the start, so shipments can take a few minutes to appear.
+
+```sh
 docker compose -f infra/local/compose.yaml down            # stop; add -v to delete the data too, goods and evidence included
 ```
 
@@ -25,6 +27,8 @@ docker compose -f infra/local/compose.yaml down            # stop; add -v to del
 
 | Service | What it is | From the host |
 | :--- | :--- | :--- |
+| `dashboard` | The [app](../../apps/dashboard/README.md) behind Caddy, which passes `/api` to `api` | `127.0.0.1:3000` |
+| `practice` | The app in practice mode: no wallet, network or API. Local only | `127.0.0.1:3001` |
 | `api` | [services/api](../../services/api) | `127.0.0.1:8000` |
 | `tx-builder` | [services/tx-builder](../../services/tx-builder/README.md), built for `CONTRACTS_NETWORK` | Not published: only the stack's services reach it |
 | `postgres` | PostgreSQL 17: schema `read` owned by `gf_indexer`, schema `app` owned by `gf_api`, which can only read `read` ([ADR 0013](../../docs/adr/0013-off-chain-data.md), [init-roles.sh](postgres/init-roles.sh)) | `127.0.0.1:5432` |
@@ -47,7 +51,7 @@ The indexer joins the stack when it's built ([M1 build plan](../../docs/m1-build
 | `S3_ACCESS_KEY`, `S3_SECRET_KEY` | Generated | Evidence store credentials |
 | `BAO_TOKEN` | Generated | OpenBao's dev root token |
 | `S3_BUCKET` | `evidence` | Evidence bucket |
-| `API_PORT`, `POSTGRES_PORT`, `S3_PORT`, `BAO_PORT` | `8000`, `5432`, `7070`, `8200` | Host ports, bound to 127.0.0.1 |
+| `DASHBOARD_PORT`, `PRACTICE_PORT`, `API_PORT`, `POSTGRES_PORT`, `S3_PORT`, `BAO_PORT` | `3000`, `3001`, `8000`, `5432`, `7070`, `8200` | Host ports, bound to 127.0.0.1 |
 
 ## In the cloud
 

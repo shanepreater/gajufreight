@@ -1,5 +1,5 @@
 # GajuFreight local stack (deployment plan, `local` environment; I1 #72).
-#   infra/local/init-env.sh && docker compose -f infra/local/compose.yaml up --build
+#   infra/local/start.sh
 # The chain is Groot testnet until QPQ offer a local chain (ADR 0014). Credentials come
 # from infra/local/.env, written by init-env.sh; other settings default here and can be
 # overridden there (see .env.example). Published ports bind to 127.0.0.1 only.
@@ -186,6 +186,39 @@ services:
     tmpfs: [/tmp]
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
+
+  # The app, passing /api to the API above.
+  dashboard:
+    build:
+      context: ../..
+      dockerfile: apps/dashboard/Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "127.0.0.1:${DASHBOARD_PORT:-3000}:8080"
+
+  # The same screens on a pretend chain: no wallet, network or API. Local only.
+  practice:
+    build:
+      context: ../..
+      dockerfile: apps/dashboard/Dockerfile
+      args:
+        MODE: practice
+    networks: [practice] # its own, so nothing here can reach the API
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "127.0.0.1:${PRACTICE_PORT:-3001}:8080"
+
+networks:
+  practice:
 
 volumes:
   postgres-data:
