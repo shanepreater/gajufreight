@@ -170,8 +170,8 @@ export function QuoteFormPage({ shipment, height }: { shipment: Shipment; height
                   </>
                 ) : fees.error ? (
                   <p className="m-0">
-                    <T id="quote.fee.unknown" />{' '}
-                    <button className="btn" type="button" onClick={() => void fees.refetch()}><T id="action.tryAgain" /></button>
+                    <T id="quote.fee.unknown" /> <button className="btn" type="button"
+                      onClick={() => void fees.refetch()}><T id="action.tryAgain" /></button>
                   </p>
                 ) : <p className="muted m-0"><T id="quote.fee.loading" /></p>}
             </div>
