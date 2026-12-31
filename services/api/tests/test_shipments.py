@@ -2,6 +2,7 @@
 
 import re
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -178,6 +179,48 @@ def test_an_arbiter_swap_is_shown_and_takes_effect_once_agreed() -> None:
     assert shipment.dispute.panel == ["ak_a"]
     agreed = one([*offered, event("ct_q", "Accepted", FORWARDER, "#aa")])
     assert agreed.dispute.panel == ["ak_new"]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"price": 0},
+        {"price": -1},
+        {"price": 10**30},
+        {"deadline": 2**53},
+        {"schedule": [["CNYTN", 200], ["NLRTM", -100]]},
+        {"schedule": [["CNYTN", 60], ["NLRTM", 60]]},
+        {"attestors": []},
+    ],
+)
+def test_an_offer_no_escrow_could_take_is_unreadable(change: dict[str, object]) -> None:
+    # The quote contract takes any of these from a stranger; one mustn't break the list.
+    offered = quoted()
+    assert offered.call is not None
+    offered.call.args["t"] = {
+        **cast("dict[str, object]", offered.call.args["t"]),
+        **change,
+    }
+    [mine, _] = one([requested(), offered]).offers
+    assert (mine.terms, mine.valid_until) == (None, None)
+
+
+def test_an_offer_valid_for_ever_is_unreadable() -> None:
+    offered = quoted()
+    assert offered.call is not None
+    offered.call.args["valid_until"] = 10**30
+    [mine, _] = one([requested(), offered]).offers
+    assert (mine.terms, mine.valid_until) == (None, None)
+
+
+@pytest.mark.parametrize("part", ["consignment", "dispute"])
+def test_a_request_with_absurd_numbers_is_left_out(part: str) -> None:
+    asked = requested()
+    assert asked.call is not None
+    absurd = {"consignment": {"deliver_by": 2**53}, "dispute": {"window": 2**53}}[part]
+    given = cast("dict[str, object]", asked.call.args[part])
+    asked.call.args[part] = {**given, **absurd}
+    assert project([asked, quoted()]) == []
 
 
 def test_declining_answers_the_counter() -> None:

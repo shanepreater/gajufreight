@@ -362,7 +362,7 @@ def test_offers_at_the_limits_are_taken(
     [
         ({}, ARBITERS, (200, None)),
         (
-            {"schedule": [Milestone(location="CNYTN", pct=0)]},
+            {"schedule": [Milestone(location="CNYTN", pct=10)] * 2},
             ARBITERS,
             (409, "BAD_SCHEDULE"),
         ),
@@ -388,6 +388,24 @@ def test_an_offer_made_elsewhere_is_checked_before_it_is_accepted(
     body = {"forwarder": FORWARDER, "terms_hash": "#" + "a" * 64}
     status, answer = world.post(f"/{QUOTE}/accept", body)
     assert (status, answer.get("code")) == expected
+
+
+def test_an_offer_that_cannot_be_read_is_not_accepted(world: World) -> None:
+    world.go_to("quoted", height=8)
+    store: ShipmentStore = world.client.app.state.shipments  # type: ignore[attr-defined]
+    for made in store.find(QUOTE).offers:
+        made.terms = None
+    body = {"forwarder": FORWARDER, "terms_hash": "#" + "a" * 64}
+    status, answer = world.post(f"/{QUOTE}/accept", body)
+    assert (status, answer["code"]) == (409, "NO_OFFER")
+
+
+def test_fees_are_read_as_whoever_will_pay_them(world: World) -> None:
+    # A read needs a wallet that could pay for it: the shipper's may be nearly empty
+    # once its price is locked, and that mustn't stop the forwarder confirming.
+    world.go_to("booked")
+    assert world.client.get(f"/shipments/{QUOTE}/fees").status_code == 200
+    assert world.tx.reads[-1]["caller"] == FORWARDER
 
 
 def offer(change: dict[str, object]) -> dict[str, object]:
@@ -427,7 +445,7 @@ def test_a_price_is_a_whole_number_of_puck_as_text(world: World, price: object) 
 
 
 def test_accepting_names_the_exact_terms(world: World) -> None:
-    world.go_to("requested")
+    world.go_to("quoted", height=8)
     body = {"forwarder": FORWARDER, "terms_hash": "#" + "a" * 64}
     status, to_sign = world.post(f"/{QUOTE}/accept", body)
     assert (status, to_sign["signer"]) == (200, SHIPPER)

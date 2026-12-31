@@ -135,9 +135,11 @@ class Bookings:
     def accept(self, shipment_id: str, body: Acceptance) -> ToSign:
         """Accept one offer, exactly as shown."""
         shipment = self._shipments.find(shipment_id)
-        for offer in shipment.offers:
-            if offer.forwarder == body.forwarder and offer.terms is not None:
-                self._check_bookable(shipment, body.forwarder, offer.terms)
+        offers = {offer.forwarder: offer.terms for offer in shipment.offers}
+        terms = offers.get(body.forwarder)
+        if terms is None:
+            raise ApiError("NO_OFFER", 409)
+        self._check_bookable(shipment, body.forwarder, terms)
         return self._open(
             shipment.shipper,
             "quote-request",
@@ -223,7 +225,9 @@ class Bookings:
     def fees(self, shipment_id: str) -> FeeTerms:
         """Return the terms this shipment's fee is worked out from."""
         shipment = self._shipments.find(shipment_id)
-        return self._fee_terms(shipment, shipment.shipper)
+        # The node refuses a read by a wallet too empty to pay for it. Once booked, the
+        # forwarder's confirmation mustn't depend on what the shipper has left.
+        return self._fee_terms(shipment, shipment.forwarder or shipment.shipper)
 
     def _open(
         self,
@@ -304,7 +308,7 @@ class Bookings:
         shares = [stage.pct for stage in terms.schedule]
         places = {stage.location for stage in terms.schedule}
         leaving = terms.replace[0] if terms.replace else None
-        if sum(shares) > 100 or min(shares, default=1) < 1 or len(places) < len(shares):
+        if sum(shares) > 100 or len(places) < len(shares):
             raise ApiError("BAD_SCHEDULE", 409)
         if terms.deadline <= reading.height:
             raise ApiError("BAD_DEADLINE", 409)

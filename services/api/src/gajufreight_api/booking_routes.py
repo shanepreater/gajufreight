@@ -67,6 +67,10 @@ UNBOOKABLE = {
     "`CONFLICTED_ARBITER` (the forwarder is also one), or `BAD_ATTESTORS` or "
     f"`OVER_LIMIT` (more than the platform allows). {REFUSED[409]}"
 }
+NO_OFFER = {
+    409: "`NO_OFFER`: it has made none, or no escrow could take its terms. "
+    f"{UNBOOKABLE[409]}"
+}
 ALTERED = {500: "`ALTERED_DOCUMENT`: a stored document no longer matches its hash"}
 BookingsDependency = Annotated[Bookings, Depends(get_bookings)]
 
@@ -98,7 +102,7 @@ def quote(
     return bookings.quote(shipment_id, body)
 
 
-@router.post("/{shipment_id}/accept", responses=refusals(STEP | UNBOOKABLE))
+@router.post("/{shipment_id}/accept", responses=refusals(STEP | NO_OFFER))
 def accept(
     shipment_id: ShipmentId, body: Acceptance, bookings: BookingsDependency
 ) -> ToSign:

@@ -8,7 +8,13 @@ terms too large for an event come from the call that carried them (ADR 0013).
 from collections.abc import Iterable, Sequence
 from typing import Annotated, cast
 
-from pydantic import Field, PlainSerializer, computed_field
+from pydantic import (
+    Field,
+    PlainSerializer,
+    TypeAdapter,
+    ValidationError,
+    computed_field,
+)
 
 from gajufreight_api.api_docs import Documented
 from gajufreight_api.chain_reader import ChainEvent, contract_address
@@ -16,6 +22,9 @@ from gajufreight_api.chain_reader import ChainEvent, contract_address
 # Amounts are puck (10^18 = 1 Gaju), past what JavaScript's numbers hold exactly, so
 # they leave the API as decimal strings.
 Puck = Annotated[int, PlainSerializer(str, return_type=str)]
+# Any other number, as far as JavaScript holds it exactly. Strangers can put larger ones
+# on the chain, and a page that can't read one shipment can't show the list.
+Whole = Annotated[int, Field(ge=0, lt=2**53)]
 
 # Each event's fields by name, in the contracts' order (test_shipments checks them
 # against the source). The timeline shows them, so the names are part of the API.
@@ -66,7 +75,7 @@ class Milestone(Documented):
 
     location: str
     """Place whose scan-in pays this stage."""
-    pct: int
+    pct: Annotated[int, Field(ge=1, le=100)]
     """Share of the price, in percent."""
     paid: bool = False
     """Whether it has been paid."""
@@ -75,13 +84,13 @@ class Milestone(Documented):
 class Terms(Documented):
     """What a forwarder offers, or what was agreed."""
 
-    price: Puck
+    price: Annotated[Puck, Field(gt=0, lt=10**30)]
     """Whole price, in puck."""
     schedule: list[Milestone]
     """Stages paid on the way; the rest is paid on delivery."""
-    deadline: int
+    deadline: Whole
     """Last key-block height before the shipper can claim a refund."""
-    attestors: list[str]
+    attestors: list[str] = Field(min_length=1)
     """Accounts that may record scans and the delivery."""
     replace: tuple[str, str] | None
     """Arbiter to swap: outgoing, then newcomer. Accepting the offer agrees to it."""
@@ -93,7 +102,7 @@ class Offer(Documented):
     forwarder: str
     """Invited forwarder's account."""
     terms: Terms | None = None
-    """Terms offered; null before an offer, or if they can't be read."""
+    """Terms offered; null before an offer, or if no escrow could take them."""
     valid_until: int | None = None
     """Last key-block height at which it can be accepted."""
     terms_hash: str | None = None
@@ -107,15 +116,15 @@ class Offer(Documented):
 class CargoLine(Documented):
     """Identical units, as stated on the request."""
 
-    count: int
+    count: Whole
     """How many units."""
-    length_mm: int
+    length_mm: Whole
     """Length of one unit, in millimetres."""
-    width_mm: int
+    width_mm: Whole
     """Width of one unit, in millimetres."""
-    height_mm: int
+    height_mm: Whole
     """Height of one unit, in millimetres."""
-    weight_g: int
+    weight_g: Whole
     """Weight of one unit, in grams."""
 
 
@@ -130,7 +139,7 @@ class Consignment(Documented):
     """Where it goes, as a UN/LOCODE."""
     incoterm: str
     """Agreed Incoterm, such as `FCA`."""
-    deliver_by: int | None
+    deliver_by: Whole | None
     """Latest delivery deadline an offer may have, as a key-block height."""
 
 
@@ -139,13 +148,13 @@ class Dispute(Documented):
 
     panel: list[str]
     """Arbiters' accounts."""
-    quorum: int
+    quorum: Whole
     """How many arbiters must vote the same way."""
-    window: int
+    window: Whole
     """Key blocks the arbiters have to decide."""
-    fallback: int
+    fallback: Whole
     """Percentage paid to the forwarder if they don't decide."""
-    challenge: int
+    challenge: Whole
     """Key blocks in which a delivery can be challenged."""
 
 
@@ -319,18 +328,26 @@ def _args(event: ChainEvent, function: str) -> dict[str, object] | None:
 
 
 def _requested(event: ChainEvent) -> Shipment | None:
-    """Start a shipment; None if another contract asked, so its details aren't known."""
+    """Start a shipment; None if its details aren't known or make no sense.
+
+    They aren't known if another contract asked.
+    """
     args = _args(event, "new_quote")
     if args is None:
+        return None
+    try:
+        consignment = Consignment.model_validate(args["consignment"])
+        dispute = Dispute.model_validate(args["dispute"])
+    except ValidationError:
         return None
     invited = cast("list[str]", args["invited"])
     return Shipment(
         id=contract_address(event.fields[0]),
         parent=contract_address(args["parent"]) if args["parent"] else None,
         shipper=str(event.fields[1]),
-        consignment=Consignment.model_validate(args["consignment"]),
+        consignment=consignment,
         job=str(args["job"]),
-        dispute=Dispute.model_validate(args["dispute"]),
+        dispute=dispute,
         offers=[Offer(forwarder=a) for a in dict.fromkeys(invited)],
         requested_at=event.time,
     )
@@ -344,8 +361,7 @@ def _apply_to_quote(shipment: Shipment, event: ChainEvent) -> None:
     match event.name:
         case "Quoted":
             args = _args(event, "quote")
-            offer.terms = _terms(args["t"]) if args else None
-            offer.valid_until = cast("int", args["valid_until"]) if args else None
+            offer.terms, offer.valid_until = _offered(args) if args else (None, None)
             offer.terms_hash = str(event.fields[1])
             offer.countered_price = None
             shipment.status = "Quoted"
@@ -367,11 +383,22 @@ def _apply_to_quote(shipment: Shipment, event: ChainEvent) -> None:
                 ]
 
 
-def _terms(terms: object) -> Terms:
-    given = cast("dict[str, object]", terms)
+def _offered(args: dict[str, object]) -> tuple[Terms, int] | tuple[None, None]:
+    """Return an offer's terms and last block, or neither if no escrow could take it.
+
+    The quote contract checks little of an offer, so a stranger's can hold anything.
+    """
+    given = cast("dict[str, object]", args["t"])
     schedule = cast("list[tuple[str, int]]", given["schedule"])
-    milestones = [Milestone(location=place, pct=pct) for place, pct in schedule]
-    return Terms.model_validate({**given, "schedule": milestones})
+    try:
+        stages = [Milestone(location=place, pct=pct) for place, pct in schedule]
+        terms = Terms.model_validate({**given, "schedule": stages})
+        valid_until = TypeAdapter(Whole).validate_python(args["valid_until"])
+    except ValidationError:
+        return None, None
+    if sum(stage.pct for stage in stages) > 100:
+        return None, None
+    return terms, valid_until
 
 
 def _book(shipment: Shipment, event: ChainEvent) -> None:
