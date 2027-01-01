@@ -6,8 +6,10 @@
 
 name: gajufreight
 
-# For everything we build: no privileges, and nowhere to write but /tmp and its volumes.
-x-locked-down: &locked-down
+# For everything we build: no privileges, nowhere to write but /tmp and its volumes, and a
+# few more tries if it crashes.
+x-ours: &ours
+  restart: on-failure:5
   read_only: true
   tmpfs: [/tmp]
   cap_drop: [ALL]
@@ -15,7 +17,7 @@ x-locked-down: &locked-down
 
 services:
   postgres:
-    restart: on-failure
+    restart: on-failure:5
     image: postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
     environment:
       POSTGRES_DB: gajufreight
@@ -37,8 +39,7 @@ services:
   # Builds unsigned transactions (ADR 0012). No published port: only services on this
   # network reach it. It holds no keys.
   tx-builder:
-    <<: *locked-down
-    restart: on-failure
+    <<: *ours
     build:
       context: ../..
       dockerfile: services/tx-builder/Dockerfile
@@ -50,7 +51,7 @@ services:
   # One-shot: the app database's tables, then the demo's fictional companies. The file is
   # mounted, never built into an image, so a live system has none of them.
   api-init:
-    <<: *locked-down
+    <<: *ours
     build:
       context: ../..
       dockerfile: services/api/Dockerfile
@@ -80,8 +81,7 @@ services:
     restart: "no"
 
   api:
-    <<: *locked-down
-    restart: on-failure
+    <<: *ours
     build:
       context: ../..
       dockerfile: services/api/Dockerfile
@@ -112,8 +112,7 @@ services:
 
   # The app, passing /api to the API above.
   dashboard:
-    <<: *locked-down
-    restart: on-failure
+    <<: *ours
     build:
       context: ../..
       dockerfile: apps/dashboard/Dockerfile
@@ -125,8 +124,7 @@ services:
 
   # The same screens on a pretend chain: no wallet, network or API. Local only.
   practice:
-    <<: *locked-down
-    restart: on-failure
+    <<: *ours
     build:
       context: ../..
       dockerfile: apps/dashboard/Dockerfile

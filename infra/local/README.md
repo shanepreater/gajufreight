@@ -36,11 +36,11 @@ docker compose -f infra/local/compose.yaml down            # stop; add -v to del
 
 The indexer joins the stack when it's built ([M1 build plan](../../docs/m1-build-plan.md), PR 6). So do the evidence store and the key service, with [#80](https://github.com/shanepreater/gajufreight/issues/80): nothing uses them yet.
 
-A service that crashes is restarted. What we build runs without privileges, and can write only to `/tmp` and its own volume.
+A service that crashes is restarted, up to five times in a row. After restarting Docker or the computer, run `start.sh` again. What we build runs without privileges, and can write only to `/tmp` and its own volume.
 
 ## Settings
 
-**No credential is committed.** [`init-env.sh`](init-env.sh) writes `infra/local/.env` (gitignored, owner-only) with random database passwords for this machine, and Compose refuses to start without them. The stack holds no real keys and no user keys (hard rule 1). Every other setting has a working default; to change one, add it to that `.env` ([`.env.example`](.env.example) lists them).
+**No credential is committed.** [`init-env.sh`](init-env.sh) writes `infra/local/.env` (gitignored, owner-only) with random database passwords for this machine, and Compose refuses to start without them. The stack holds no real keys and no user keys (hard rule 1). An older `.env` may still have `S3_*`, `BAO_TOKEN` and `NODE_HOST_PORT`: delete them, and set `NODE_URL` if you'd chosen a node. Every other setting has a working default; to change one, add it to that `.env` ([`.env.example`](.env.example) lists them).
 
 | Variable | Default | Meaning |
 | :--- | :--- | :--- |
