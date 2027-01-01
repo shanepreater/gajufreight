@@ -126,6 +126,20 @@ describe('delivery', () => {
     expect(kept).not.toContain('Anna');
   });
 
+  it.each([['amount', '5'], ['signer', 'ak_other']])('offers nothing to sign when the %s is not as asked', async (field, value) => {
+    const others = mode.fetch;
+    mode.fetch = async (path, init) => {
+      const response = await others(path, init);
+      return path.endsWith('/deliver') ? Response.json({ ...(await response.json()) as object, [field]: value }) : response;
+    };
+    const user = await start();
+    await user.type(screen.getByLabelText('Received by'), 'Anna');
+    await user.type(screen.getByLabelText("Customer's 6-digit code"), codeOf(1));
+    await user.click(screen.getByRole('button', { name: 'Deliver 3 of 3' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent("an answer we don't understand");
+    expect(screen.queryByRole('button', { name: 'Sign for me' })).toBeNull();
+  });
+
   it('asks for all six digits before it uses up a try', async () => {
     const sent = sentTo('/deliver');
     const user = await start();

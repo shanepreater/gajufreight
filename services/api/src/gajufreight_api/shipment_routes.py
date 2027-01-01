@@ -29,14 +29,17 @@ class ShipmentStore:
         self._read_at = 0.0
 
     def publish(self, reading: Reading) -> None:
-        """Replace what is served. One assignment, so readers never see half of it."""
-        self._read_at = monotonic()
-        if self._latest is not None:
-            before, shipments = self._latest
-            if (before.events, before.final) == (reading.events, reading.final):
-                self._latest = (reading, shipments)
-                return
-        self._latest = (reading, shipments_from(reading.events, reading.final))
+        """Replace what is served. One assignment, so readers never see half a list."""
+        before = self._latest
+        if before is not None and (before[0].events, before[0].final) == (
+            reading.events,
+            reading.final,
+        ):
+            shipments = before[1]
+        else:
+            shipments = shipments_from(reading.events, reading.final)
+        self._latest = (reading, shipments)
+        self._read_at = monotonic()  # only now: a list that fails to build isn't read
 
     def latest(self) -> tuple[Reading, list[Shipment]]:
         """Return the reading and its shipments, or a 503 before the first pass."""

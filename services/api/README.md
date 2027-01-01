@@ -99,7 +99,7 @@ Read from the chain, never stored: `chain_reader` follows the Platform and every
 
 | Request | Returns |
 | :--- | :--- |
-| `GET /shipments` | `shipments` (newest first, each with its `offers`, `agreed` terms and `latest` event), the chain's `height`, `read_to`, which is lower while catching up, and `seconds_since_read`. That's normally a few; if it climbs, the chain can't be read and the list is getting old |
+| `GET /shipments` | `shipments` (newest first, each with its `offers`, `agreed` terms and `latest` event), the chain's `height`, `read_to`, which is lower while catching up, and `seconds_since_read`. That's normally a few; if it climbs, the chain can't be read and the list is getting old. It doesn't notice a node that answers but has stopped getting new blocks ([#233](https://github.com/shanepreater/gajufreight/issues/233)) |
 | `GET /shipments/{id}` | One shipment with its `offers`, `agreed` terms, `dispute` terms and `timeline`. The id is its quote request's address |
 
 - **`code`** is a short name for people, such as `GF-7K2M`: the last four characters of the id. Two shipments could share one, so never look one up by it.

@@ -129,6 +129,8 @@ describe('when the API has stopped reading the chain', () => {
     expect(screen.getByText(/Your money is safe/)).toBeVisible();
     expect(screen.getByText('No connection')).toBeVisible();
     expect(screen.queryByText('Up to date')).toBeNull();
+    // The app asks again by itself, and asking sooner wouldn't make the API read.
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
   });
 
   it('says nothing about money to a customer', async () => {

@@ -65,7 +65,8 @@ async function prepare(step: Step, unkept?: Unkept): Promise<Prepared> {
     step.kind === 'request' ? '/shipments' : `/shipments/${encodeURIComponent(step.shipment.id)}${step.kind === 'accept' ? '/accept' : TODO_PAGE[step.kind]}`,
     'body' in step ? { ...step.body, ...unkept } : {},
   );
-  // The wallet shows only raw data, so a wrong answer stops here.
+  // The wallet shows only raw data, so an answer that isn't what was asked for stops here.
+  // Whether the transaction itself matches the answer is #91.
   const { signer, amount } = expected(step);
   if (request.signer !== signer || request.amount !== amount) throw new ApiError('UNEXPECTED_ANSWER');
   return { step, request };

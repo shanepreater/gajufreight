@@ -40,11 +40,10 @@ export function Shell({ children, company }: { children: ReactNode; company?: Re
 /** On every page, because the pages themselves still get answers. */
 function Stale() {
   const { me } = useCast();
-  const { refetch } = useShipments();
   const format = useFormat();
   const since = useStaleSince();
   return since !== null && (
-    <OutOfDate text={me.role === 'consignee' ? 'stale.customer' : 'stale.text'} since={format.time(since)} retry={() => void refetch()} />
+    <OutOfDate text={me.role === 'consignee' ? 'stale.customer' : 'stale.text'} since={format.time(since)} />
   );
 }
 

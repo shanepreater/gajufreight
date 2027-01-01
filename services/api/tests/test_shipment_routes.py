@@ -61,6 +61,23 @@ def test_says_how_long_ago_the_chain_was_read(
         assert client.get("/shipments").json()["seconds_since_read"] == 75
 
 
+def test_a_reading_that_could_not_be_worked_out_does_not_count(
+    store: ShipmentStore, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    now = 1000.0
+    monkeypatch.setattr(shipment_routes, "monotonic", lambda: now)
+    store.publish(Reading([], 0, height=9, read_to=9))
+
+    def broken(*_: object) -> None:
+        raise KeyError("bug")
+
+    monkeypatch.setattr(shipment_routes, "shipments_from", broken)
+    now += 120
+    with pytest.raises(KeyError):
+        store.publish(Reading(MOVING, 0, height=10, read_to=10))
+    assert store.seconds_since_read() == 120
+
+
 def test_an_unchanged_chain_is_not_worked_out_again(
     store: ShipmentStore,
 ) -> None:
