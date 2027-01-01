@@ -4,6 +4,7 @@ import { mode } from '#mode';
 import darkLogo from '../../../../docs/brand/logo/logo-horizontal-dark.svg';
 import logo from '../../../../docs/brand/logo/logo-horizontal.svg';
 import { useShipments } from '../api/client.ts';
+import { COMING_SOON } from '../coming-soon/parts.tsx';
 import { Badge, Icon, isStillReading } from './basics.tsx';
 import { useCast } from './company.tsx';
 import { useFormat } from './format.ts';
@@ -112,6 +113,7 @@ function Footer() {
         <T id={mode.practice ? 'footer.practice' : 'footer.testnet'} />
         <Badge tone={tone}><T id={sync} /></Badge>
       </span>
+      <Link className="btn quiet" to={COMING_SOON}><T id="soon.title" /></Link>
       {data && me.role !== 'consignee' && <span><T id="footer.block" values={{ height: format.number(data.height) }} /></span>}
     </footer>
   );
@@ -119,14 +121,17 @@ function Footer() {
 
 interface PageHeadProps {
   title: string;
-  back?: boolean;
+  /** In the browser's tab, if it says more. */
+  tab?: string;
+  /** To the company's own list, or to somewhere else. */
+  back?: boolean | { to: string; title: MessageId };
   badge?: ReactNode;
   lead?: ReactNode;
   children?: ReactNode;
 }
 
 /** Names the page, in the tab too, and moves focus to it after a link is followed. */
-export function PageHead({ title, back, badge, lead, children }: PageHeadProps) {
+export function PageHead({ title, tab = title, back, badge, lead, children }: PageHeadProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if ((window.history.state as { idx?: number } | null)?.idx) {
@@ -138,9 +143,11 @@ export function PageHead({ title, back, badge, lead, children }: PageHeadProps) 
   const app: MessageId = mode.practice ? 'tab.practice' : 'tab.live';
   return (
     <>
-      <title>{text(app, { page: title })}</title>
+      <title>{text(app, { page: tab })}</title>
       {back && (
-        <Link className="crumb" to="/"><Icon name="back" /> <ListTitle /></Link>
+        <Link className="crumb" to={back === true ? '/' : back.to}>
+          <Icon name="back" /> {back === true ? <ListTitle /> : <T id={back.title} />}
+        </Link>
       )}
       <div className="page-head">
         <div>

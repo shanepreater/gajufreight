@@ -222,5 +222,35 @@ for (const { name, locale, words, stretched } of RUNS) {
       await check(page, info, '9-customer-delivered');
       expect(problems).toEqual([]);
     });
+
+    test('through every screen that is coming soon', async ({ page }, info) => {
+      const problems = watch(page);
+      if (stretched) await page.addInitScript(() => sessionStorage.setItem('gf-stretched', '1'));
+      test.setTimeout(90_000);
+      await page.goto('/');
+      await page.locator('.app-foot').getByRole('link').click();
+      await arrived(page);
+      await check(page, info, 'soon');
+      const screens = await page.locator('.queue a').evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''));
+      expect(screens.length).toBeGreaterThan(0);
+      for (const screen of screens) {
+        await page.goto(screen);
+        await expect(page.locator('main fieldset').first()).toBeVisible();
+        const parts = await page.locator('main .app-nav a').evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''));
+        for (const part of parts) {
+          if (part !== screen) { // it opens on the first
+            await page.locator(`main .app-nav a[href="${part}"]`).click();
+            await arrived(page);
+          }
+          await expect(page.locator('main .app-nav a[aria-current]')).toHaveAttribute('href', part);
+          for (const end of [0, 1e6]) { // at the top and the bottom
+            await page.evaluate((y) => window.scrollTo(0, y), end);
+            await expect(page.locator('.soon-marker')).toBeInViewport({ ratio: 1 });
+          }
+          await check(page, info, part.slice(1).replaceAll('/', '-'));
+        }
+      }
+      expect(problems).toEqual([]);
+    });
   });
 }

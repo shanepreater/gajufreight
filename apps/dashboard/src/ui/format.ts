@@ -61,6 +61,7 @@ export function useFormat() {
       return intl.formatNumber(value, { style: 'unit', unit, unitDisplay: 'long', maximumFractionDigits: 1 });
     },
     number: (value: number) => intl.formatNumber(value),
+    percent: (value: number) => intl.formatNumber(value / 100, { style: 'percent', maximumFractionDigits: 1 }),
     typed: (text: string) =>
       decimalFrom(text, partOf('decimal', '.')),
     typedGaju: (text: string) => puckFrom(text, partOf('decimal', '.'), partOf('group', ',')),
