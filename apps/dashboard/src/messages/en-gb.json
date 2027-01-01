@@ -834,7 +834,7 @@
   "dispute.ruled.title": "The arbiters chose {theirs} to {forwarder}, {yours} to {shipper}",
   "dispute.ruled.text": "It's final, and nothing is left locked in the contract.",
   "dispute.ruled.how": "How it was paid out",
-  "dispute.ruled.deposit": "The deposit goes back to whoever raised the dispute only if they get at least half. {shipper} got {yours}, so it went to {forwarder}.",
+  "dispute.ruled.deposit": "The {deposit} put in goes back to whoever raised the dispute only if they get at least half. {shipper} got {yours}, so it went to {forwarder}.",
   "dispute.column.who": "Who",
   "dispute.column.why": "Why",
   "dispute.column.gets": "Gets",

@@ -78,7 +78,7 @@ function Deposit() {
   return (
     <section className="card stack">
       <div><h2 className="muted m-0 text-sm"><T id="dispute.deposit" /></h2><p className="figure">{deposit}</p></div>
-      <p className="m-0"><E id="dispute.deposit.text" /></p>
+      <p><E id="dispute.deposit.text" /></p>
       <Soon id="dispute.raise" look="danger" />
     </section>
   );
@@ -258,14 +258,14 @@ const Voted = () => (
 );
 
 function Ruled() {
-  const { split } = useFigures();
+  const { deposit, split } = useFigures();
   const pct = VOTES[MINE];
   return (
     <>
       <Notice tone="success" icon="scales" title="dispute.ruled.title" values={split(pct)}><T id="dispute.ruled.text" /></Notice>
       <Beside main={
         <>
-          <Payout title="dispute.ruled.how" pct={pct} votes={VOTES.length}><E id="dispute.ruled.deposit" values={split(pct)} /></Payout>
+          <Payout title="dispute.ruled.how" pct={pct} votes={VOTES.length}><E id="dispute.ruled.deposit" values={{ ...split(pct), deposit }} /></Payout>
           <WentWrong />
         </>
       }><Panel votes={VOTES} /></Beside>
@@ -317,7 +317,7 @@ export const DISPUTE: Screen = {
   icon: 'scales',
   parts: {
     raise: { name: 'dispute.raise', lead: 'dispute.raise.lead', Body: Raise },
-    reported: { name: 'dispute.flagged', ...LEAD, badge: { tone: 'warn', id: 'status.DisputeFlagged' }, Body: Flagged },
+    reported: { name: 'dispute.flagged', ...LEAD, Body: Flagged },
     deciding: { name: 'dispute.deciding', ...LEAD, badge: { tone: 'warn', id: 'status.Disputed' }, Body: Deciding },
     vote: { name: 'dispute.vote', ...CASE, badge: { tone: 'pending', id: 'dispute.vote.needed' }, Body: CastVote },
     voted: { name: 'dispute.voted', ...CASE, badge: { tone: 'ok', id: 'dispute.panel.voted' }, Body: Voted },

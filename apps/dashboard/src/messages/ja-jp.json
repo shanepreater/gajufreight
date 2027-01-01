@@ -834,7 +834,7 @@
   "dispute.ruled.title": "仲裁人の決定：{forwarder}に{theirs}、{shipper}に{yours}",
   "dispute.ruled.text": "確定済みです。コントラクトにロックされた代金は残っていません。",
   "dispute.ruled.how": "支払いの内訳",
-  "dispute.ruled.deposit": "申し立てた側が半分以上を受け取る場合に限り、申し立て時の支払いが返金されます。{shipper}の割合は{yours}だったため、{forwarder}に支払われました。",
+  "dispute.ruled.deposit": "申し立て時の{deposit}は、申し立てた側が半分以上を受け取る場合に限り返金されます。{shipper}の割合は{yours}だったため、{forwarder}に支払われました。",
   "dispute.column.who": "受取人",
   "dispute.column.why": "内訳",
   "dispute.column.gets": "受取額",

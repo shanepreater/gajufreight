@@ -834,7 +834,7 @@
   "dispute.ruled.title": "Les arbitres ont choisi {theirs} à {forwarder}, {yours} à {shipper}",
   "dispute.ruled.text": "C’est définitif, et plus rien n’est verrouillé dans le contrat.",
   "dispute.ruled.how": "Comment l’argent a été versé",
-  "dispute.ruled.deposit": "La somme versée pour ouvrir le litige ne revient à qui l’a ouvert que s’il obtient au moins la moitié. {shipper} a obtenu {yours} : elle est donc allée à {forwarder}.",
+  "dispute.ruled.deposit": "Les {deposit} versés ne reviennent à qui a ouvert le litige que s’il obtient au moins la moitié. {shipper} a obtenu {yours} : ils sont donc allés à {forwarder}.",
   "dispute.column.who": "Qui",
   "dispute.column.why": "Pourquoi",
   "dispute.column.gets": "Reçoit",

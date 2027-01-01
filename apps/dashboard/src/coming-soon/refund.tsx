@@ -28,7 +28,7 @@ function Claim({ children }: { children: ReactNode }) {
       </section>
       <section className="card stack">
         <div><h2 className="muted m-0 text-sm"><T id="refund.amount" /></h2><p className="figure">{gaju(HELD)}</p></div>
-        <p className="m-0"><E id="refund.amount.text" values={{ paid: gaju(PAID) }} /></p>
+        <p><E id="refund.amount.text" values={{ paid: gaju(PAID) }} /></p>
         {children}
       </section>
     </div>
