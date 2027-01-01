@@ -10,7 +10,7 @@ if ! docker info >/dev/null 2>&1; then
 fi
 
 ./init-env.sh
-if ! docker compose up --build --detach --wait; then
+if ! docker compose up --build --detach --wait --remove-orphans; then
   echo "It didn't start. To see why: docker compose -f infra/local/compose.yaml logs" >&2
   exit 1
 fi

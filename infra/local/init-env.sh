@@ -14,8 +14,5 @@ cat > "$ENV_FILE" <<ENV
 POSTGRES_PASSWORD=$(random)
 API_DB_PASSWORD=$(random)
 INDEXER_DB_PASSWORD=$(random)
-S3_ACCESS_KEY=gf$(openssl rand -hex 8)
-S3_SECRET_KEY=$(random)
-BAO_TOKEN=$(random)
 ENV
 echo "wrote $ENV_FILE"
