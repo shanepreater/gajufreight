@@ -154,3 +154,20 @@ def test_a_transaction_is_mined_waiting_or_unknown() -> None:
     assert client.transaction("th_unknown") is None
     with pytest.raises(NodeError, match="Invalid hash"):
         client.transaction("th_bad")
+
+
+def test_an_absurd_number_in_someones_transaction_does_not_hide_the_block(
+    make_client: Make, booking_tx: str
+) -> None:
+    # Python refuses to read more than 4,300 digits, and anyone can send a transaction.
+    absurd = "9" * 5000
+    tx = f'{{"type": "SpendTx", "ttl": {absurd}, "nonce": -3}}'
+    place = f'"hash": "{booking_tx}", "block_hash": "mh_1", "block_height": 7'
+    body = f'{{"transactions": [{{{place}, "tx": {tx}}}]}}'
+    http = httpx2.Client(
+        transport=httpx2.MockTransport(lambda _: httpx2.Response(200, text=body))
+    )
+    with NodeClient(TESTNET, http) as client:
+        [mined] = client.micro_block_transactions("mh_1").transactions
+    assert mined.block_height == 7
+    assert mined.tx == {"type": "SpendTx", "ttl": absurd, "nonce": -3}

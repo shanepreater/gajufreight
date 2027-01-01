@@ -39,7 +39,8 @@ class Network:
 TESTNET = Network(
     name="testnet",
     network_id="groot.testnet",
-    node_url="http://groot.testnet.gajumaru.io:3013/v3",
+    # Kept answering while QPQ's own host was down in late 2026 (docs/qpq-q-and-a.md).
+    node_url="http://tsuriai.jp:4013/v3",
     finality=FinalitySource.DEPTH,
     final_depth=3,
 )

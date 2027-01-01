@@ -11,6 +11,8 @@ from typing import Self
 import httpx2
 from pydantic import BaseModel, ValidationError
 
+MAX_DIGITS = 80  # a 256-bit number has up to 78, and maybe a sign
+
 
 class ServiceError(Exception):
     """A service refused a request or answered with something unusable.
@@ -67,7 +69,7 @@ class JsonClient:
             raise self.error(path, 0, str(error) or type(error).__name__) from error
         status = response.status_code
         try:
-            payload = response.json()
+            payload = response.json(parse_int=_whole_number)
         except ValueError as error:
             raise self.error(path, status, "response is not JSON") from error
         if status >= 400:
@@ -100,6 +102,15 @@ class JsonClient:
             # The body may be large or hostile: report only how many fields failed.
             reason = f"unexpected response shape ({error.error_count()} field errors)"
             raise self.error(path, status, reason) from None
+
+
+def _whole_number(digits: str) -> int | str:
+    """Read an integer, leaving one no amount or height could reach as text.
+
+    Python refuses to parse 4,300 digits or more, and anyone can put such a number in a
+    transaction: it must not make the whole answer unreadable.
+    """
+    return int(digits) if len(digits) <= MAX_DIGITS else digits
 
 
 def _reason(payload: object) -> str:
