@@ -11,6 +11,8 @@ from typing import Self
 import httpx2
 from pydantic import BaseModel, ValidationError
 
+MAX_DIGITS = 80  # a 256-bit number has up to 78, and maybe a sign
+
 
 class ServiceError(Exception):
     """A service refused a request or answered with something unusable.
@@ -67,8 +69,8 @@ class JsonClient:
             raise self.error(path, 0, str(error) or type(error).__name__) from error
         status = response.status_code
         try:
-            payload = response.json()
-        except ValueError as error:
+            payload = response.json(parse_int=_whole_number)
+        except (ValueError, RecursionError) as error:
             raise self.error(path, status, "response is not JSON") from error
         if status >= 400:
             raise self.error(path, status, _reason(payload))
@@ -102,10 +104,23 @@ class JsonClient:
             raise self.error(path, status, reason) from None
 
 
+def _whole_number(digits: str) -> int | str:
+    """Read an integer, leaving one no amount or height could reach as text.
+
+    Python refuses to parse more than 4,300 digits, and anyone can put one in a
+    transaction: it must not make the whole answer unreadable.
+    """
+    return int(digits) if len(digits) <= MAX_DIGITS else digits
+
+
 def _reason(payload: object) -> str:
-    """The node says ``reason``; the tx-builder says ``error``."""
+    """Return why, on one short line: it goes in our logs, and we didn't write it.
+
+    The node says ``reason``; the tx-builder says ``error``.
+    """
     if isinstance(payload, dict):
         for key in ("reason", "error"):
             if key in payload:
-                return str(payload[key])
+                words = " ".join(str(payload[key])[:200].split())
+                return "".join(c for c in words if c.isprintable())
     return "unexpected response"

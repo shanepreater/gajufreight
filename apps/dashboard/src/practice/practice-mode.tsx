@@ -21,7 +21,7 @@ function respond(world: World, path: string, body: unknown, now: number): Respon
   if (!id) {
     if (body) return toSign(open(world, { kind: 'request', body: body as NewRequest }, now));
     const shipments = world.shipments.map((each) => shown(each, now)).sort((a, b) => b.requested_at - a.requested_at);
-    return answer({ shipments, height: height(now), read_to: height(now) });
+    return answer({ shipments, height: height(now), read_to: height(now), seconds_since_read: 0 });
   }
   const found = world.shipments.find((each) => each.id === id);
   if (!found) return refuse('UNKNOWN_SHIPMENT', 404);

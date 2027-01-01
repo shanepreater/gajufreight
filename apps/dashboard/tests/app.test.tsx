@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mode } from '#mode';
 import { Wallet } from '../src/ui/wallet.tsx';
 import { LanguageProvider } from '../src/ui/language.tsx';
@@ -109,9 +109,44 @@ it('waits calmly, then shows the list, when the chain has not been read yet', as
 }, 15_000);
 
 it('says when the list is still being read from the chain', async () => {
-  instead({ '/api/shipments': () => Response.json({ shipments: [], height: 10, read_to: 4 }) });
+  instead({ '/api/shipments': () => Response.json({ shipments: [], height: 10, read_to: 4, seconds_since_read: 0 }) });
   open();
   expect(await screen.findByText(/still reading the chain/)).toBeVisible();
+});
+
+describe('when the API has stopped reading the chain', () => {
+  const lastRead = (seconds: number) => async (path: string, init?: RequestInit) => {
+    const response = await answer(path, init);
+    return path === '/api/shipments' ? Response.json({ ...(await response.json()) as object, seconds_since_read: seconds }) : response;
+  };
+
+  it('says so on every page', async () => {
+    mode.fetch = lastRead(600);
+    open();
+    await userEvent.click((await screen.findAllByRole('link', { name: /^GF-/ }))[0] as HTMLElement);
+    await screen.findByRole('heading', { name: "What's happened" });
+    expect(screen.getByText('This may be out of date')).toBeVisible();
+    expect(screen.getByText(/Your money is safe/)).toBeVisible();
+    expect(screen.getByText('No connection')).toBeVisible();
+    expect(screen.queryByText('Up to date')).toBeNull();
+    // The app asks again by itself, and asking sooner wouldn't make the API read.
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+  });
+
+  it('says nothing about money to a customer', async () => {
+    sessionStorage.setItem('gf-company', idOf('Lindqvist'));
+    mode.fetch = lastRead(600);
+    open();
+    expect(await screen.findByText('This may be out of date')).toBeVisible();
+    expect(screen.queryByText(/Your money/)).toBeNull();
+  });
+
+  it('says nothing for the odd slow reading', async () => {
+    mode.fetch = lastRead(60);
+    open();
+    expect(await screen.findByText('Up to date')).toBeVisible();
+    expect(screen.queryByText('This may be out of date')).toBeNull();
+  });
 });
 
 it('hides other forwarders\' quotes from a forwarder', async () => {

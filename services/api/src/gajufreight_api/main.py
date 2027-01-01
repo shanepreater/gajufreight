@@ -131,4 +131,9 @@ def _add_demo(app: FastAPI, demo: DemoSettings) -> None:
     app.include_router(company_routes.router)
 
 
+# uvicorn sets up only its own logs. Other libraries keep to warnings: the HTTP client
+# would log every request.
+logging.basicConfig(format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+logging.getLogger("gajufreight_api").setLevel(logging.INFO)
+
 app = create_app(demo_settings(os.environ))

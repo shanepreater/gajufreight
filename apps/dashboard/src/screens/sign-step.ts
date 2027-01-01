@@ -19,7 +19,8 @@ export type DealStep = {
   | { kind: 'quote'; body: NewQuote }
   | { kind: 'accept'; body: Acceptance }
   | { kind: 'book' }
-  | { kind: 'confirm'; confirmBy: number }
+  /** `stake` is what the page said confirming costs. */
+  | { kind: 'confirm'; confirmBy: number; stake: bigint }
   | { kind: 'scanIn'; body: NewCheckpoint } & Packed
   /** `proven` means the code and every package, which pays at once. */
   | { kind: 'deliver'; body: Pick<NewDelivery, 'signer' | 'packages'>; hasCode: boolean; proven: boolean; challenge: number } & Packed
@@ -45,16 +46,29 @@ export interface Prepared {
 /** Sent, but not kept with the step: the browser's history would hold the customer's code and name. */
 type Unkept = Pick<NewDelivery, 'note'> & { code?: string };
 
+/** Who signs each step, and what they pay in by signing it. */
+function expected(step: Step): { signer: string; amount: bigint } {
+  switch (step.kind) {
+    case 'accept': return { signer: step.shipment.shipper, amount: 0n };
+    case 'book': return { signer: step.shipment.shipper, amount: step.terms.price };
+    case 'confirm': return { signer: step.forwarder, amount: step.stake };
+    case 'request':
+    case 'quote':
+    case 'scanIn':
+    case 'deliver': return { signer: step.body.signer, amount: 0n };
+  }
+}
+
 async function prepare(step: Step, unkept?: Unkept): Promise<Prepared> {
   const request = await call(
     toSign,
     step.kind === 'request' ? '/shipments' : `/shipments/${encodeURIComponent(step.shipment.id)}${step.kind === 'accept' ? '/accept' : TODO_PAGE[step.kind]}`,
     'body' in step ? { ...step.body, ...unkept } : {},
   );
-  // Neither pays anything in. The wallet shows only raw data, so a wrong answer stops here.
-  if ((step.kind === 'scanIn' || step.kind === 'deliver') && (request.amount !== 0n || request.signer !== step.body.signer)) {
-    throw new ApiError('UNEXPECTED_ANSWER');
-  }
+  // The wallet shows only raw data, so an answer that isn't what was asked for stops here.
+  // Whether the transaction itself matches the answer is #91.
+  const { signer, amount } = expected(step);
+  if (request.signer !== signer || request.amount !== amount) throw new ApiError('UNEXPECTED_ANSWER');
   return { step, request };
 }
 

@@ -9,4 +9,5 @@ OUT="$HERE/_build/default"
 mkdir -p "$OUT"
 erlc -Wall -o "$OUT" "$HERE"/src/*.erl
 cp "$HERE/src/tx_builder.app.src" "$OUT/tx_builder.app"
-exec erl -noshell -pa "$OUT" $(zx_paths) -eval 'application:ensure_all_started(tx_builder)'
+# A failed start, or the service stopping later, ends the process too.
+exec erl -noshell -pa "$OUT" $(zx_paths) -eval '{ok, _} = application:ensure_all_started(tx_builder, permanent).'

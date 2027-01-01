@@ -3,9 +3,9 @@ import { Link, NavLink } from 'react-router';
 import { mode } from '#mode';
 import darkLogo from '../../../../docs/brand/logo/logo-horizontal-dark.svg';
 import logo from '../../../../docs/brand/logo/logo-horizontal.svg';
-import { useShipments } from '../api/client.ts';
+import { useShipments, useStaleSince } from '../api/client.ts';
 import { COMING_SOON } from '../coming-soon/parts.tsx';
-import { Badge, Icon, isStillReading } from './basics.tsx';
+import { Badge, Icon, OutOfDate, isStillReading } from './basics.tsx';
 import { useCast } from './company.tsx';
 import { useFormat } from './format.ts';
 import { LANGUAGES, type Language, type MessageId, T, useLanguage, useText } from './language.tsx';
@@ -31,9 +31,19 @@ export function Shell({ children, company }: { children: ReactNode; company?: Re
         </nav>
         {company ?? <Menu />}
       </header>
-      <main id="main" className="stack">{children}</main>
+      <main id="main" className="stack">{company && <Stale />}{children}</main>
       {company && <Footer />}
     </>
+  );
+}
+
+/** On every page, because the pages themselves still get answers. */
+function Stale() {
+  const { me } = useCast();
+  const format = useFormat();
+  const since = useStaleSince();
+  return since !== null && (
+    <OutOfDate text={me.role === 'consignee' ? 'stale.customer' : 'stale.text'} since={format.time(since)} />
   );
 }
 
@@ -103,10 +113,11 @@ function Footer() {
   const { me } = useCast();
   const { data, error } = useShipments();
   const format = useFormat();
+  const lost = useStaleSince() !== null;
   const behind = isStillReading(error) || (!data && !error) || (data && data.read_to < data.height);
-  const [tone, sync] = behind
+  const [tone, sync] = behind && !lost
     ? (['pending', 'sync.behind'] as const)
-    : error ? (['warn', 'sync.lost'] as const) : (['ok', 'sync.ok'] as const);
+    : error || lost ? (['warn', 'sync.lost'] as const) : (['ok', 'sync.ok'] as const);
   return (
     <footer className="app-foot">
       <span className="row">

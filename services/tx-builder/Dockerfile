@@ -38,4 +38,5 @@ EXPOSE 8790
 # bash's /dev/tcp, as the slim image has no curl or wget.
 HEALTHCHECK --interval=10s --timeout=3s --start-period=30s --retries=3 \
   CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/${TX_BUILDER_PORT} && printf 'GET /health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '\"ok\"' <&3"]
-CMD ["erl", "-noshell", "-pa", "/app/ebin", "-eval", "application:ensure_all_started(tx_builder)"]
+# A failed start, or the service stopping later, ends the container too.
+CMD ["erl", "-noshell", "-pa", "/app/ebin", "-eval", "{ok, _} = application:ensure_all_started(tx_builder, permanent)."]

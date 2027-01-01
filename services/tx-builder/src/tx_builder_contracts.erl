@@ -7,15 +7,12 @@
 
 -define(KEY, {?MODULE, contracts}).
 
-%% Compile every .aes in Dir; an undefined Dir loads none (health still answers).
-load(undefined) ->
-    persistent_term:put(?KEY, #{}),
-    ok;
+%% Compile every .aes in Dir. Having none is an error: there'd be nothing to build.
 load(Dir) ->
-    Sources = filelib:wildcard(filename:join(Dir, "*.aes")),
-    Contracts = maps:from_list([compile(Source) || Source <- Sources]),
-    persistent_term:put(?KEY, Contracts),
-    ok.
+    case filelib:wildcard(filename:join(Dir, "*.aes")) of
+        [] -> {error, {no_contracts_in, Dir}};
+        Sources -> persistent_term:put(?KEY, maps:from_list([compile(Source) || Source <- Sources]))
+    end.
 
 get(Name) ->
     case maps:find(Name, persistent_term:get(?KEY, #{})) of

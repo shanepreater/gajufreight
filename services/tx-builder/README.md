@@ -11,8 +11,8 @@ TX_BUILDER_CONTRACTS=contracts/build/testnet services/tx-builder/run.sh
 
 | Variable | Default | Meaning |
 | :--- | :--- | :--- |
-| `TX_BUILDER_CONTRACTS` | none | Directory of the network's built `.aes` sources; each is compiled at start-up |
-| `TX_BUILDER_NODE` | `tsuriai.jp:4013` (Groot testnet) | Node `host:port` |
+| `TX_BUILDER_CONTRACTS` | none | Directory of the network's built `.aes` sources; each is compiled at start-up. It won't start without any |
+| `TX_BUILDER_NODE` | `tsuriai.jp:4013` (Groot testnet) | Node, as `host:port` or `http://host:port` |
 | `TX_BUILDER_PORT` | `8790` | Port to listen on |
 | `TX_BUILDER_BIND` | `127.0.0.1` | Address to listen on. Only a container on a private network sets `0.0.0.0` |
 | `TX_BUILDER_FIXED_CHARGE_GAS` | `182600` | The fixed charge a contract call carries beyond execution gas (spike E18) |
@@ -25,7 +25,7 @@ TX_BUILDER_CONTRACTS=contracts/build/testnet services/tx-builder/run.sh
 | :--- | :--- | :--- |
 | `GET /health` | — | `status`, loaded `contracts` |
 | `POST /calls` | `contract`, `contract_name`, `function`, `args` (Sophia literals), `caller`; optional `amount`, `nonce`, `ttl`, `gas`, `dry_run` | `tx` (unsigned `tx_…`), `nonce` (from mined state), `ttl`, `dry_run_gas`, `fee_estimate` (puck), `returned`, `refusal` |
-| `POST /calls/decode` | `contract_name`, `call_data` (`cb_…`, as the node returns it) | `{function, args}`, the arguments by name: records as objects, `None` as `null` |
+| `POST /calls/decode` | `contract_name`, `call_data` (`cb_…`, as the node returns it) | `{function, args}`, the arguments by name: records as objects, `None` as `null`. Call data that can't be read, or holds a number over 256 bits, is a 400 |
 | `POST /creates` | `contract_name`, `args`, `caller`; optional as above | as above |
 | `POST /signed/check` | `unsigned`, `signed` (`tx_…`), `signer`, `network_id` | `{valid: true, tx_hash}`, or `{valid: false, reason}`: `MALFORMED`, `TX_CHANGED` or `BAD_SIGNATURE`. The relay submits nothing this refuses |
 | `POST /hash` | `parts`: `[{contract_name, function, argument, value}]` | `hash` (`#…`), the blake2b of the value's FATE serialisation; several parts hash as a tuple |

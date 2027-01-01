@@ -3,7 +3,7 @@
 -module(tx_builder_app).
 -behaviour(application).
 
--export([start/2, stop/1, config/1]).
+-export([start/2, stop/1, config/1, host_port/1]).
 
 start(_Type, _Args) ->
     ok = apply_env_overrides(),
@@ -33,7 +33,7 @@ config(Key) ->
 apply_env_overrides() ->
     Overrides = [{"TX_BUILDER_PORT", port, fun list_to_integer/1},
                  {"TX_BUILDER_BIND", bind, fun(Address) -> Address end},
-                 {"TX_BUILDER_NODE", node, fun node/1},
+                 {"TX_BUILDER_NODE", node, fun host_port/1},
                  {"TX_BUILDER_CONTRACTS", contracts_dir, fun(Dir) -> Dir end},
                  {"TX_BUILDER_FIXED_CHARGE_GAS", fixed_charge_gas, fun list_to_integer/1},
                  {"TX_BUILDER_CREATE_BASE_GAS", create_base_gas, fun list_to_integer/1},
@@ -42,6 +42,12 @@ apply_env_overrides() ->
      || {Var, Key, Parse} <- Overrides, (Value = os:getenv(Var)) =/= false],
     ok.
 
-node(HostPort) ->
-    [Host, Port] = string:split(HostPort, ":", trailing),
-    {Host, list_to_integer(Port)}.
+%% HOST:PORT, or the http://HOST:PORT/v3 our other services are set with. Hakuzaru
+%% speaks plain HTTP only, so an https address is refused.
+host_port("http://" ++ Url) ->
+    host_port(hd(string:split(Url, "/")));
+host_port(HostPort) ->
+    case re:run(HostPort, "^([^/:]+):([0-9]+)$", [{capture, all_but_first, list}]) of
+        {match, [Host, Port]} -> {Host, list_to_integer(Port)};
+        nomatch -> error({bad_node_address, HostPort, "expected HOST:PORT or http://HOST:PORT"})
+    end.

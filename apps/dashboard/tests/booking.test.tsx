@@ -1,6 +1,6 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mode } from '#mode';
 import type { Shipment } from '../src/api/schemas.ts';
 import { load } from '../src/practice/world.ts';
@@ -246,4 +246,41 @@ it('still shows a fee it couldn\'t look up as unknown, not as nothing', async ()
   open(`/shipments/${sample(3)}/quote`);
   expect(await screen.findByText(/We couldn't look up GajuFreight's fee/, undefined, { timeout: 4000 })).toBeVisible();
   expect(screen.getByRole('button', { name: 'Send quote: 3,000 木' })).toBeEnabled();
+});
+
+/** The wallet shows only raw data, so this page is where a wrong answer has to stop. */
+describe.each([
+  { step: 'request', who: 'Aroha', path: () => '/request-quotes', button: /^Send to 3 forwarders/, amount: '0' },
+  { step: 'quote', who: 'Tasman', path: () => `/shipments/${sample(3)}/quote`, button: /^Send quote: 3,000/, amount: '0' },
+  { step: 'accept', who: 'Aroha', path: () => `/shipments/${sample(2)}`, button: /^Accept 2,100/, amount: '0' },
+  { step: 'book', who: 'Aroha', path: () => `/shipments/${sample(2)}/book`, button: /^Book and lock 2,100/, amount: `2100${PUCK}` },
+  { step: 'confirm', who: 'Tasman', path: () => `/shipments/${sample(2)}/confirm`, button: /^Confirm and pay 21/, amount: `21${PUCK}` },
+  { step: 'scan-in', who: 'Maasvlakte', path: () => `/shipments/${sample(1)}/scan-in`, button: /^Scan in 3 of 3/, amount: '0' },
+])('the $step step', ({ step, who, path, button, amount }) => {
+  const asked = async (answered: { signer?: string; amount?: string }) => {
+    actAs(who);
+    const now = Math.floor(Date.now() / 180_000);
+    if (step === 'book') changed('/api/shipments', agreed);
+    if (step === 'confirm') changed('/api/shipments', booked(now));
+    const others = mode.fetch;
+    mode.fetch = (to, init) => (init?.method === 'POST' ? Promise.resolve(Response.json({
+      id: 'r1', signer: walletOf(who), link: 'grid://localhost:8000/1/d/grids/x', amount, network_fee: '1', expires_at: now + 20, platform_fee: null, ...answered,
+    })) : others(to, init));
+    const user = userEvent.setup();
+    open(path());
+    if (step === 'request') await screen.findByText(/^block /);
+    if (step === 'scan-in') await user.click(await screen.findByRole('button', { name: 'All of them' }));
+    await user.click(await screen.findByRole('button', { name: button }));
+  };
+
+  it('opens the signing page when the answer is what was asked for', async () => {
+    await asked({});
+    await waitFor(() => expect(window.location.pathname).toBe('/sign'));
+  });
+
+  it.each([{ amount: '5' }, { signer: 'ak_other' }])('offers nothing to sign when the answer says %o', async (wrong) => {
+    await asked(wrong);
+    expect(await screen.findByText(/an answer we don't understand/)).toBeVisible();
+    expect(window.location.pathname).not.toBe('/sign');
+  });
 });

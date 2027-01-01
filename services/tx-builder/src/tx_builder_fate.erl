@@ -8,6 +8,9 @@
 
 -export([hash/1, decode_events/2, decode_call/2, decode_value/2, payload/2, topic/1]).
 
+%% Sophia's integers have no limit, but readers' do: Python won't parse over 4,300 digits.
+-define(TOO_BIG, (1 bsl 256)).
+
 %% Parts: [#{contract_name, function, argument, value}].
 hash(Parts) ->
     maybe
@@ -85,7 +88,8 @@ decode_call(Name, CallData) ->
         _ -> {error, bad_call_data}
     end.
 
-%% Call data comes from the chain, where anyone can write anything, and the decoder raises.
+%% Call data comes from the chain, where anyone can write anything, and the decoder raises
+%% errors and exits.
 call_parts(CallData) ->
     maybe
         {ok, Bytes} ?= gmser_api_encoder:safe_decode(contract_bytearray, CallData),
@@ -93,15 +97,15 @@ call_parts(CallData) ->
             {tuple, {FunId, {tuple, Args}}} -> {ok, FunId, tuple_to_list(Args)};
             _ -> error
         catch
-            error:_ -> error
+            _:_ -> error
         end
     end.
 
-%% The arguments by name. One of the wrong type matches no json_value clause.
+%% The arguments by name. One of the wrong type, or too big, matches no json_value clause.
 named(ArgDefs, Args) ->
     try {ok, maps:from_list([{list_to_binary(Arg), json_value(Type, Value)}
                              || {{Arg, Type}, Value} <- lists:zip(ArgDefs, Args)])}
-    catch error:_ -> error
+    catch _:_ -> error
     end.
 
 %% What a call returned, as JSON; error if it isn't a value of that Sophia type.
@@ -109,7 +113,7 @@ decode_value(Type, Encoded) ->
     maybe
         {ok, Bytes} ?= gmser_api_encoder:safe_decode(contract_bytearray, Encoded),
         try {ok, json_value(Type, gmb_fate_encoding:deserialize(Bytes))}
-        catch error:_ -> error
+        catch _:_ -> error
         end
     else
         _ -> error
@@ -135,7 +139,8 @@ json_value(address, {address, Key}) -> gmser_api_encoder:encode(account_pubkey, 
 json_value(contract, {contract, Key}) -> gmser_api_encoder:encode(contract_pubkey, Key);
 json_value({bytes, _}, {bytes, Bytes}) -> <<"#", (binary:encode_hex(Bytes, lowercase))/binary>>;
 json_value(string, Value) -> text(Value);
-json_value(Type, Value) when is_atom(Type), (is_integer(Value) orelse is_boolean(Value)) -> Value.
+json_value(Type, Value) when is_atom(Type), is_boolean(Value) -> Value;
+json_value(Type, Value) when is_atom(Type), is_integer(Value), abs(Value) < ?TOO_BIG -> Value.
 
 %% Anyone can log or send a string that isn't text, which JSON can't carry: shown as hex.
 text(Value) ->
