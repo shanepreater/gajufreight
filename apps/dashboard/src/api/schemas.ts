@@ -102,6 +102,7 @@ export const shipmentList = z.object({
   shipments: z.array(summary),
   height: z.int(),
   read_to: z.int(),
+  seconds_since_read: z.int(),
 });
 export const shipmentDetail = summary.extend({ dispute, timeline: z.array(timelineEntry) });
 export const goods = z.object({

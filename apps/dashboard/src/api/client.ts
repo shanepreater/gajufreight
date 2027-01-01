@@ -55,6 +55,14 @@ export const useShipments = () =>
     refetchInterval: REFRESH_MS,
   });
 
+const STALE_SECONDS = 60; // the chain is read every few seconds
+
+/** When the chain was last read, if the API answers but has stopped reading it. */
+export function useStaleSince(): number | null {
+  const { data, error, dataUpdatedAt } = useShipments();
+  return data && !error && data.seconds_since_read > STALE_SECONDS ? dataUpdatedAt - data.seconds_since_read * 1000 : null;
+}
+
 export const useShipment = (id: string) =>
   useQuery({
     queryKey: ['shipments', id],

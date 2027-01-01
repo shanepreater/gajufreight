@@ -49,6 +49,18 @@ def test_lists_and_details(client: TestClient, store: ShipmentStore) -> None:
     assert shipment["timeline"][-1] == summary["latest"]
 
 
+def test_says_how_long_ago_the_chain_was_read(
+    client: TestClient, store: ShipmentStore, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    now = 1000.0
+    monkeypatch.setattr(shipment_routes, "monotonic", lambda: now)
+    for _ in range(2):  # an unchanged chain counts as read too
+        store.publish(Reading([], 0, height=9, read_to=9))
+        assert client.get("/shipments").json()["seconds_since_read"] == 0
+        now += 75.9
+        assert client.get("/shipments").json()["seconds_since_read"] == 75
+
+
 def test_an_unchanged_chain_is_not_worked_out_again(
     store: ShipmentStore,
 ) -> None:

@@ -12,7 +12,7 @@ DEMO_MODE=1 uv run uvicorn gajufreight_api.main:app --reload --no-access-log   #
 | Variable | Default | Meaning |
 | :--- | :--- | :--- |
 | `DEMO_MODE` | off | `1` adds the demo's endpoints. They have no sign-in, so never set it on a public host. Testnet only |
-| `NODE_URL` | Groot testnet's public node | The node to read from and submit to |
+| `NODE_URL` | `http://tsuriai.jp:4013/v3` (Groot testnet) | The node to read from and submit to |
 | `TX_BUILDER_URL` | `http://127.0.0.1:8790` | The [tx-builder](../tx-builder/README.md) |
 | `PUBLIC_URL` | `http://localhost:8000` | Where wallets reach this API: `https`, or `http` on localhost only |
 | `DEPLOYMENT_FILE` | `contracts/deployments/testnet.json` | Which Platform to follow, and from which height |
@@ -99,7 +99,7 @@ Read from the chain, never stored: `chain_reader` follows the Platform and every
 
 | Request | Returns |
 | :--- | :--- |
-| `GET /shipments` | `shipments` (newest first, each with its `offers`, `agreed` terms and `latest` event), the chain's `height`, and `read_to`, which is lower while catching up |
+| `GET /shipments` | `shipments` (newest first, each with its `offers`, `agreed` terms and `latest` event), the chain's `height`, `read_to`, which is lower while catching up, and `seconds_since_read`. That's normally a few; if it climbs, the chain can't be read and the list is getting old |
 | `GET /shipments/{id}` | One shipment with its `offers`, `agreed` terms, `dispute` terms and `timeline`. The id is its quote request's address |
 
 - **`code`** is a short name for people, such as `GF-7K2M`: the last four characters of the id. Two shipments could share one, so never look one up by it.
