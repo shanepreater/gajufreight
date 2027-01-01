@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { queryOptions, useQueries, useQuery } from '@tanstack/react-query';
 import type { z } from 'zod';
 import { mode } from '#mode';
 import { companyList, feeTerms, goods, shipmentDetail, shipmentList, signingStatus } from './schemas.ts';
@@ -62,12 +62,17 @@ export const useShipment = (id: string) =>
     refetchInterval: REFRESH_MS,
   });
 
-export const useGoods = (id: string) =>
-  useQuery({
-    queryKey: ['goods', id],
-    queryFn: () => call(goods, `/shipments/${encodeURIComponent(id)}/goods`),
-    staleTime: Infinity,
-  });
+const goodsQuery = (id: string) => queryOptions({
+  queryKey: ['goods', id],
+  queryFn: () => call(goods, `/shipments/${encodeURIComponent(id)}/goods`),
+  // Nothing changes but the customer's code, which comes with the booking.
+  staleTime: ({ state: { data } }) => (data?.delivery_code ? Infinity : 0),
+  refetchInterval: ({ state: { data } }) => (data && !data.delivery_code ? REFRESH_MS : false),
+  // Requested on another machine, so its goods will never be known here.
+  retry: (count, error) => count < 1 && !(error instanceof ApiError && error.code === 'UNKNOWN_DOCUMENT'),
+});
+export const useGoods = (id: string) => useQuery(goodsQuery(id));
+export const useGoodsOf = (ids: string[]) => useQueries({ queries: ids.map(goodsQuery) });
 
 /** What the forwarder's fee is worked out from. Fixed when the quote was requested. */
 export const useFees = (id: string) =>

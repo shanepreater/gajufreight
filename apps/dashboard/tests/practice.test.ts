@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { shipmentDetail } from '../src/api/schemas.ts';
 import { type Action, type World, height, newWorld, open, shown, sign, signing, tick } from '../src/practice/world.ts';
 import { BLOCK_MS } from '../src/ui/format.ts';
+import { paymentParts } from '../src/ui/shipment.ts';
 import companies from '../../../demo/companies.json';
 
 const NOW = Date.UTC(2026, 11, 30, 12);
@@ -107,4 +108,64 @@ it('undoes a quote that arrives after another was accepted', () => {
   tick(world, NOW + 12_000);
   expect(signing(world, late.id, NOW + 12_000)).toMatchObject({ state: 'included', succeeded: false });
   expect(seen(world, 3).status).toBe('Agreed');
+});
+
+/** The sample past Yantian: 3,000 agreed, 600 of it paid. */
+const scan = (world: World, signer = 'Maasvlakte', location = 'NLRTM', packages = ['P1', 'P2', 'P3']): Action =>
+  ({ kind: 'scan-in', shipment: seen(world, 1).id, body: { signer: wallet(signer), location, packages, note: '' } });
+const deliver = (world: World, code?: string, packages = ['P1', 'P2', 'P3']): Action =>
+  ({ kind: 'deliver', shipment: seen(world, 1).id, body: { signer: wallet('Brabant'), packages, note: '', ...(code !== undefined && { code }) } });
+
+it('always adds up to the price, and pays nothing before it is final', () => {
+  const world = newWorld(NOW);
+  const states = (now: number) => {
+    const shipment = seen(world, 1, now);
+    const parts = paymentParts(shipment);
+    const { money, settled_money: settled } = shipment;
+    expect(parts.reduce((sum, { amount }) => sum + amount, 0n)).toBe(money?.price);
+    expect((money?.held ?? 0n) + (money?.paid ?? 0n)).toBe(money?.price);
+    const said = parts.filter(({ state }) => state === 'paid').reduce((sum, { amount }) => sum + amount, 0n);
+    expect(said).toBe(settled?.paid);
+    return parts.map(({ state }) => state);
+  };
+  expect(states(NOW)).toEqual(['paid', 'held', 'held']);
+  take(world, scan(world), NOW);
+  expect(states(NOW + 2000)).toEqual(['paid', 'releasing', 'held']);
+  expect(states(NOW + 5999)).toEqual(['paid', 'releasing', 'held']);
+  expect(states(NOW + 6000)).toEqual(['paid', 'paid', 'held']);
+  take(world, deliver(world, world.shipments[1]?.code ?? ''), NOW + 10_000);
+  expect(states(NOW + 12_000)).toEqual(['paid', 'paid', 'releasing']);
+  expect(states(NOW + 16_000)).toEqual(['paid', 'paid', 'paid']);
+  expect(seen(world, 1, NOW + 16_000).status).toBe('Released');
+});
+
+it.each([
+  ['no code', false, ['P1', 'P2', 'P3']],
+  ['a package short', true, ['P1', 'P3']],
+  ['one package given twice', true, ['P1', 'P1', 'P3']],
+])('keeps the last payment locked with %s', (_name, hasCode, packages) => {
+  const world = newWorld(NOW);
+  take(world, scan(world), NOW);
+  take(world, deliver(world, hasCode ? world.shipments[1]?.code ?? '' : undefined, packages), NOW + 10_000);
+  const { status, money } = seen(world, 1, NOW + 20_000);
+  expect([status, money?.held]).toEqual(['Delivered', 1500n * 10n ** 18n]);
+});
+
+it('pays a stage only at its own place', () => {
+  const world = newWorld(NOW);
+  take(world, scan(world, 'Yantian', 'CNYTN'), NOW); // paid already
+  expect(seen(world, 1, NOW + 10_000).money?.paid).toBe(600n * 10n ** 18n);
+});
+
+it('refuses a scan or delivery the API or the contract would', () => {
+  const world = newWorld(NOW);
+  expect(open(world, scan(world, 'Aroha'), NOW)).toBe('UNAUTHORIZED');
+  expect(open(world, scan(world, 'Maasvlakte', 'NLRTM', ['P4']), NOW)).toBe('UNKNOWN_PACKAGE');
+  expect(open(world, { ...scan(world), shipment: seen(world, 3).id } as Action, NOW)).toBe('BAD_STATE');
+  const code = world.shipments[1]?.code ?? '';
+  const wrong = code === '000000' ? '111111' : '000000';
+  for (let tries = 0; tries < 5; tries += 1) expect(open(world, deliver(world, wrong), NOW)).toBe('WRONG_DELIVERY_CODE');
+  expect(open(world, deliver(world, code), NOW)).toBe('DELIVERY_CODE_LOCKED');
+  expect(open(world, deliver(world), NOW)).toHaveProperty('id'); // still possible without it
+  expect(open(world, scan(world), NOW + 10_000)).toHaveProperty('id');
 });

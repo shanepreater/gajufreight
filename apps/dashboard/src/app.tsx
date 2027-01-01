@@ -37,6 +37,8 @@ function Screens() {
           <Route path="/shipments/:id/quote" element={<StepPage key="quote" step="quote" />} />
           <Route path="/shipments/:id/book" element={<StepPage key="book" step="book" />} />
           <Route path="/shipments/:id/confirm" element={<StepPage key="confirm" step="confirm" />} />
+          <Route path="/shipments/:id/scan-in" element={<StepPage key="scanIn" step="scanIn" />} />
+          <Route path="/shipments/:id/deliver" element={<StepPage key="deliver" step="deliver" />} />
           <Route path="/sign" element={<Sign />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

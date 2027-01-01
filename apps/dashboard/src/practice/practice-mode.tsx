@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import companies from '../../../../demo/companies.json';
-import type { Acceptance, NewQuote, NewRequest, ToSign } from '../api/schemas.ts';
+import type { Acceptance, NewCheckpoint, NewDelivery, NewQuote, NewRequest, ToSign } from '../api/schemas.ts';
 import type { Mode } from '../mode.ts';
 import { Icon } from '../ui/basics.tsx';
 import { T, useText } from '../ui/language.tsx';
@@ -27,7 +27,7 @@ function respond(world: World, path: string, body: unknown, now: number): Respon
   if (!found) return refuse('UNKNOWN_SHIPMENT', 404);
   if (part === 'goods') {
     const { packages, deliver_to } = found.request.goods;
-    return answer({ packages: packages.map((contents, index) => ({ id: `P${index + 1}`, contents })), deliver_to });
+    return answer({ packages: packages.map((contents, index) => ({ id: `P${index + 1}`, contents })), deliver_to, delivery_code: found.code });
   }
   if (part === 'fees') return answer(feesAnswer);
   const action = part && body !== undefined ? actionFor(part, id, body) : null;
@@ -41,6 +41,8 @@ const toSign = (opened: ReturnType<typeof open>) =>
 function actionFor(part: string, shipment: string, body: unknown): Action | null {
   if (part === 'quote') return { kind: part, shipment, body: body as NewQuote };
   if (part === 'accept') return { kind: part, shipment, body: body as Acceptance };
+  if (part === 'scan-in') return { kind: part, shipment, body: body as NewCheckpoint };
+  if (part === 'deliver') return { kind: part, shipment, body: body as NewDelivery & { code?: string } };
   return part === 'book' || part === 'confirm' ? { kind: part, shipment } : null;
 }
 

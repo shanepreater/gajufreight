@@ -107,6 +107,8 @@ export const shipmentDetail = summary.extend({ dispute, timeline: z.array(timeli
 export const goods = z.object({
   packages: z.array(z.object({ id: z.string(), contents: z.string() })),
   deliver_to: z.string(),
+  /** What the customer gives the driver, once booked. Only the customer's page shows it. */
+  delivery_code: z.string().nullable(),
 });
 export const feeTerms = z.object({
   fee_bps: z.int(),
@@ -140,6 +142,7 @@ export type Shipment = z.output<typeof shipmentDetail>;
 export type TimelineEntry = z.output<typeof timelineEntry>;
 export type Offer = z.output<typeof offer>;
 export type Dispute = z.output<typeof dispute>;
+export type Goods = z.output<typeof goods>;
 export type FeeTerms = z.output<typeof feeTerms>;
 export type ToSign = z.output<typeof toSign>;
 export type SigningStatus = z.output<typeof signingStatus>;
@@ -161,6 +164,21 @@ export interface NewQuote {
   deadline: number;
   attestors: string[];
   valid_until: number;
+}
+
+/** What was found at a scan. The note stays off the chain. */
+export interface NewCheckpoint {
+  signer: string;
+  location: string;
+  packages: string[];
+  note: string;
+}
+
+/** A delivery. The customer's code is sent beside it, and kept nowhere. */
+export interface NewDelivery {
+  signer: string;
+  packages: string[];
+  note: string;
 }
 
 /** The offer the shipper saw. The contract refuses it if it has changed since. */

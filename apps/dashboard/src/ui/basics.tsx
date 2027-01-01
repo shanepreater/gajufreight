@@ -73,13 +73,13 @@ export function Refusal({ error }: { error: Error }) {
 }
 
 /** What's on the page still stands, but it isn't being refreshed. */
-export function OutOfDate({ since, retry }: { since: string; retry: () => void }) {
+export function OutOfDate({ since, retry, text = 'stale.text' }: { since: string; retry: () => void; text?: MessageId }) {
   return (
     <div className="alert warn" role="status">
       <Icon name="offline" />
       <div>
         <strong><T id="stale.title" /></strong>
-        <p><T id="stale.text" values={{ time: since }} /></p>
+        <p><T id={text} values={{ time: since }} /></p>
       </div>
       <button className="btn" type="button" onClick={retry}><T id="action.tryAgain" /></button>
     </div>

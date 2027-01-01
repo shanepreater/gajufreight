@@ -6,7 +6,7 @@ const english = LANGUAGES['en-GB'].messages as Record<string, string>;
 // Only a name followed by } or , is a placeholder; plural branches hold words.
 const placeholders = (message: string) =>
   [...new Set([...message.matchAll(/\{(\w+)(?=[},])/g)].map(([, name]) => name))].sort();
-const tags = (message: string) => [...new Set(message.match(/<\/?b>/g) ?? [])].sort();
+const tags = (message: string) => [...new Set(message.match(/<\/?\w+>/g) ?? [])].sort();
 
 describe.each(Object.entries(LANGUAGES))('%s', (locale, { messages }) => {
   const all = Object.entries(messages as Record<string, string>);
@@ -27,7 +27,8 @@ describe.each(Object.entries(LANGUAGES))('%s', (locale, { messages }) => {
     const intl = createIntl({ locale, messages, onError: (error) => { throw error; } });
     for (const [id, message] of all) {
       const values = Object.fromEntries(placeholders(message).map((name) => [name ?? '', count]));
-      const shown = intl.formatMessage({ id }, { ...values, b: (parts: string[]) => parts.join('') }) as string;
+      const words = (parts: string[]) => parts.join('');
+      const shown = intl.formatMessage({ id }, { ...values, b: words, small: words }) as string;
       expect(shown, id).not.toMatch(/[{}<]/);
       expect(shown.trim(), id).not.toBe('');
     }

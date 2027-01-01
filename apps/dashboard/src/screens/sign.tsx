@@ -2,15 +2,16 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, Navigate, useLocation } from 'react-router';
 import { mode } from '#mode';
-import { ApiError, useShipments, useSigning } from '../api/client.ts';
+import { ApiError, useShipment, useShipments, useSigning } from '../api/client.ts';
 import type { SigningStatus } from '../api/schemas.ts';
 import { type IconName, OutOfDate, Refusal, Tile, type Tone } from '../ui/basics.tsx';
 import { useCast } from '../ui/company.tsx';
 import { shortAddress, timeOfHeight, useFormat } from '../ui/format.ts';
 import { type MessageId, T, useText } from '../ui/language.tsx';
 import { PageHead } from '../ui/shell.tsx';
+import { TODO_PAGE } from '../ui/shipment.ts';
 import { SignAmount, SignFacts } from './sign-facts.tsx';
-import { type Prepared, type Step, useSend } from './sign-step.ts';
+import { type Prepared, type Step, useSend, wordsFor } from './sign-step.ts';
 
 const FINAL_BLOCKS = 3; // key blocks on top before testnet can't drop it
 
@@ -65,13 +66,14 @@ function SignPanel({ step, request }: Prepared) {
   // Kept, as the next event on the shipment, such as a quote, replaces its latest.
   if (made && made !== created) setCreated(made);
   const shipment = step.kind === 'request' ? created : step.shipment.id;
-  const names = namesIn(step, nameOf);
+  const names = { ...namesIn(step, nameOf), amount: 'pays' in step ? format.gaju(step.pays) : '' };
+  const words = wordsFor(step);
   // Accepting only agrees the price: booking is the shipper's own next step.
   const next = step.kind === 'accept' && stage === 'done' ? '/book' : '';
 
   return (
     <>
-      <PageHead title={text(`sign.${step.kind}.title`, names)}
+      <PageHead title={text(`sign.${words}.title`, names)}
         lead={<T id="sign.as" values={{
           company: <><strong className="text-ink">{nameOf(request.signer)}</strong> <span className="mono">{shortAddress(request.signer)}</span></>,
         }} />} />
@@ -82,7 +84,7 @@ function SignPanel({ step, request }: Prepared) {
       <div className="sign-modal">
         <div className="stack">
           <SignAmount step={step} request={request} />
-          <p className="irreversible"><T id={`sign.${step.kind}.public`} values={names} /></p>
+          <p className="irreversible"><T id={`sign.${words}.public`} values={names} /></p>
           <SignFacts step={step} request={request} />
         </div>
         <aside className="stack" aria-label={text('sign.panel')}>
@@ -106,16 +108,21 @@ function SignPanel({ step, request }: Prepared) {
               <div className="row flex-nowrap items-start" role="status">
                 <Tile name={RESULT[stage].icon} tone={RESULT[stage].tone} />
                 <div>
-                  <h2 className="mt-0"><T id={stage === 'done' ? `sign.${step.kind}.done` : `sign.stage.${stage}`} /></h2>
-                  <p className="m-0"><T id={stage === 'done' ? `sign.${step.kind}.doneText` : `sign.stage.${stage}.text`} values={names} /></p>
+                  <h2 className="mt-0"><T id={stage === 'done' ? `sign.${words}.done` : `sign.stage.${stage}`} /></h2>
+                  <p className="m-0">{stage === 'done' && step.kind === 'scanIn'
+                    ? <ScanInResult id={step.shipment.id} hash={hash} values={names} />
+                    : <T id={stage === 'done' ? `sign.${words}.doneText` : `sign.stage.${stage}.text`} values={names} />}</p>
                   {stage === 'done' && names.next && <p><T id="sign.turn" values={{ company: names.next }} /></p>}
                 </div>
               </div>
               {stage !== 'lost' && <Stages stage={stage} blocks={blocksOnTop(signing.data, list?.height)} />}
               <div className="row">
-                {CAN_RETRY.has(stage) && (
+                {/* Asked for again on its own page, which checks that it's still this company's turn. */}
+                {CAN_RETRY.has(stage) && (step.kind === 'scanIn' || step.kind === 'deliver' ? (
+                  <Link className="btn primary" to={`/shipments/${step.shipment.id}${TODO_PAGE[step.kind]}`}><T id="sign.again" /></Link>
+                ) : (
                   <button className="btn primary" type="button" disabled={sending} onClick={() => void send(step)}><T id="sign.again" /></button>
-                )}
+                ))}
                 <Link className={stage === 'done' ? 'btn primary' : 'btn'} to={shipment ? `/shipments/${shipment}${next}` : '/'}>
                   <T id={next ? 'todo.book.action' : shipment ? 'action.view' : 'action.toShipments'} />
                 </Link>
@@ -129,10 +136,17 @@ function SignPanel({ step, request }: Prepared) {
 }
 
 /** The companies in a step's words, and whose turn it is after it. */
+/** Someone else may have scanned in here first, and then this one paid nothing. */
+function ScanInResult({ id, hash, values }: { id: string; hash: string | null | undefined; values: Record<string, string> }) {
+  const events = useShipment(id).data?.timeline.filter(({ tx_hash }) => tx_hash === hash) ?? [];
+  if (events.length === 0) return null; // not read yet
+  return <T id={events.some(({ event }) => event === 'MilestonePaid') ? 'sign.scanIn.doneText' : 'sign.scanIn.nothingDue'} values={values} />;
+}
+
 function namesIn(step: Step, nameOf: (wallet: string) => string) {
   if (step.kind === 'request') return { shipper: nameOf(step.body.signer), forwarder: '', next: step.body.invited.map(nameOf)[0] ?? '' };
   const [shipper, forwarder] = [nameOf(step.shipment.shipper), nameOf(step.forwarder)];
-  const next = { quote: shipper, accept: '', book: forwarder, confirm: '' }[step.kind];
+  const next = { quote: shipper, accept: '', book: forwarder, confirm: '', scanIn: '', deliver: '' }[step.kind];
   return { shipper, forwarder, next };
 }
 
