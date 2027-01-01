@@ -4,6 +4,7 @@ import { mode } from '#mode';
 import darkLogo from '../../../../docs/brand/logo/logo-horizontal-dark.svg';
 import logo from '../../../../docs/brand/logo/logo-horizontal.svg';
 import { useShipments } from '../api/client.ts';
+import { COMING_SOON } from '../coming-soon/parts.tsx';
 import { Badge, Icon, isStillReading } from './basics.tsx';
 import { useCast } from './company.tsx';
 import { useFormat } from './format.ts';
@@ -112,6 +113,7 @@ function Footer() {
         <T id={mode.practice ? 'footer.practice' : 'footer.testnet'} />
         <Badge tone={tone}><T id={sync} /></Badge>
       </span>
+      <Link className="btn quiet" to={COMING_SOON}><T id="soon.title" /></Link>
       {data && me.role !== 'consignee' && <span><T id="footer.block" values={{ height: format.number(data.height) }} /></span>}
     </footer>
   );
@@ -119,7 +121,8 @@ function Footer() {
 
 interface PageHeadProps {
   title: string;
-  back?: boolean;
+  /** To the company's own list, or to somewhere else. */
+  back?: boolean | { to: string; title: MessageId };
   badge?: ReactNode;
   lead?: ReactNode;
   children?: ReactNode;
@@ -140,7 +143,9 @@ export function PageHead({ title, back, badge, lead, children }: PageHeadProps) 
     <>
       <title>{text(app, { page: title })}</title>
       {back && (
-        <Link className="crumb" to="/"><Icon name="back" /> <ListTitle /></Link>
+        <Link className="crumb" to={back === true ? '/' : back.to}>
+          <Icon name="back" /> {back === true ? <ListTitle /> : <T id={back.title} />}
+        </Link>
       )}
       <div className="page-head">
         <div>

@@ -2,6 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { useCompanies } from './api/client.ts';
+import { ComingSoon, Preview } from './coming-soon/frame.tsx';
+import { COMING_SOON } from './coming-soon/parts.tsx';
 import { MyShipments } from './screens/my-shipments.tsx';
 import { NotFound } from './screens/not-found.tsx';
 import { RequestQuotes } from './screens/request-quotes.tsx';
@@ -40,6 +42,8 @@ function Screens() {
           <Route path="/shipments/:id/scan-in" element={<StepPage key="scanIn" step="scanIn" />} />
           <Route path="/shipments/:id/deliver" element={<StepPage key="deliver" step="deliver" />} />
           <Route path="/sign" element={<Sign />} />
+          <Route path={COMING_SOON} element={<ComingSoon />} />
+          <Route path={`${COMING_SOON}/:screen/:part?`} element={<Preview />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Shell>

@@ -37,6 +37,7 @@ CI runs all but the last. Run `npm run e2e` before you push: it uses practice mo
 | Folder | What it holds |
 | :--- | :--- |
 | `src/screens/` | One file per page |
+| `src/coming-soon/` | Designed screens that don't work yet, as examples. Every control sits in a disabled fieldset, and nothing there may call the API. When a screen is built for real, take it out |
 | `src/ui/` | Shared parts: the shell, languages, amounts and dates, and what a shipment's state means for each company |
 | `src/api/` | What the API sends, checked as it arrives |
 | `src/messages/` | Every word, one file per language. Follow the [translation guide](../../docs/ux/translation-guide.md) |

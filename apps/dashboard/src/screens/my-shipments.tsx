@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useShipments } from '../api/client.ts';
 import type { ShipmentSummary } from '../api/schemas.ts';
@@ -8,6 +7,7 @@ import { EventText } from '../ui/event.tsx';
 import { useFormat } from '../ui/format.ts';
 import { type MessageId, T, useText } from '../ui/language.tsx';
 import { PageHead } from '../ui/shell.tsx';
+import { Cell } from '../ui/table.tsx';
 import { TODO_PAGE, type Todo, isMine, maySee, openOffers, packageCount, statusShown, todo } from '../ui/shipment.ts';
 import { RouteText } from '../ui/terms.tsx';
 import { Deliveries } from './deliveries.tsx';
@@ -127,11 +127,6 @@ function Queue({ shipments, height }: { shipments: ShipmentSummary[]; height: nu
       </ul>
     </>
   );
-}
-
-function Cell({ label, children }: { label: MessageId; children: ReactNode }) {
-  const text = useText();
-  return <td data-label={text(label)}><div>{children}</div></td>;
 }
 
 const COLUMNS = ['column.shipment', 'column.route', 'column.status', 'column.held', 'column.latest'] as const;
