@@ -94,7 +94,7 @@ def check_worth_signing(tx: UnsignedTx) -> None:
     if tx.refusal in {"insufficient_funds", "account_not_found"}:
         raise ApiError("INSUFFICIENT_FUNDS", 409)
     if tx.refusal is not None:
-        logger.info("the chain would refuse this: %s", tx.refusal)
+        logger.info("the chain would refuse this: %r", tx.refusal)
         is_code = re.fullmatch(r"[A-Z][A-Z_]+", tx.refusal)
         raise ApiError(tx.refusal if is_code else "CALL_REFUSED", 409)
     if tx.fee_estimate is None:
