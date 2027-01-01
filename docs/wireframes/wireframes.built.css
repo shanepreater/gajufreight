@@ -621,6 +621,12 @@
     color: var(--gf-ink);
     font: inherit;
   }
+  :is(input, select, textarea):disabled {
+    border-style: dashed;
+    background: var(--gf-well);
+    color: var(--gf-muted);
+    cursor: not-allowed;
+  }
   fieldset {
     min-width: 0;
     border: 1px solid var(--gf-line);
