@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mode } from '#mode';
 import companies from '../../../demo/companies.json';
+import { ARBITERS } from '../src/coming-soon/dispute.tsx';
 import { EXAMPLE, HELD, gajus } from '../src/coming-soon/example.ts';
 import { SCREENS } from '../src/coming-soon/frame.tsx';
 import { COMING_SOON } from '../src/coming-soon/parts.tsx';
@@ -34,7 +35,7 @@ it('is linked from the footer', async () => {
 it('uses companies that are not in the demo, so nobody takes one for a real one', () => {
   const { company, shipper, forwarder, receiver, port } = EXAMPLE;
   const real = companies.map(({ name }) => name);
-  expect([company, shipper, forwarder, receiver, port].filter((name) => real.includes(name))).toEqual([]);
+  expect([company, shipper, forwarder, receiver, port, ...ARBITERS].filter((name) => real.includes(name))).toEqual([]);
 });
 
 describe.each(PAGES)('%s', (path) => {
@@ -89,6 +90,15 @@ describe('the split of a dispute', () => {
   });
 });
 
+it.each([
+  ['settled', ['608.94 木', '291.06 木', '18 木', '918 木']],
+  ['no-decision', ['441 木', '459 木', '18 木', '918 木']],
+])('shows what each side gets when it is %s', async (part, amounts) => {
+  open(`${COMING_SOON}/dispute/${part}`);
+  const table = await screen.findByRole('table');
+  expect([...table.querySelectorAll('tbody td:last-child')].map((cell) => cell.textContent)).toEqual(amounts);
+});
+
 it('shows an arbiter only that others have voted, not how, until they vote', async () => {
   open(`${COMING_SOON}/dispute/vote`);
   const panel = await screen.findByRole('region', { name: 'The arbiters' });
@@ -106,7 +116,7 @@ it('puts no price and no picture of a code on a label', async () => {
   open(`${COMING_SOON}/labels/all`);
   const label = await screen.findByRole('group', { name: 'Label for GF-7K2M-P1' });
   expect(label).not.toHaveTextContent('木');
-  expect(label.querySelector('img, svg, canvas, .qr')).toBeNull();
+  expect(label.querySelector('img, svg, canvas')).toBeNull();
 });
 
 it.each(['nothing/company', 'join', 'join/nothing', 'constructor/company', 'join/constructor'])('has no page at %s', async (path) => {

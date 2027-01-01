@@ -1,9 +1,9 @@
-import { type ComponentType, Fragment, type ReactNode, useId } from 'react';
+import { type ComponentType, type ReactNode, useId } from 'react';
 import { Link } from 'react-router';
 import { type BadgeTone, Icon, type IconName, Op, type Tone } from '../ui/basics.tsx';
 import { useFormat } from '../ui/format.ts';
 import { type MessageId, T, type TextValues, useText } from '../ui/language.tsx';
-import { EXAMPLE } from './example.ts';
+import { EXAMPLE, HELD, PAID } from './example.ts';
 
 export const COMING_SOON = '/coming-soon';
 
@@ -27,14 +27,14 @@ export const E = ({ id, values }: Message) => <T id={id} values={{ ...EXAMPLE, .
 
 type Look = 'primary' | 'danger' | 'block' | 'primary block';
 /** `name` says more than the words on it, where several look the same. */
-interface ActionProps extends Message { look?: Look; name?: string }
+interface ActionProps { id: MessageId; look?: Look; name?: string }
 
 /** Goes to another part of a preview. It only moves around, so it's the one thing that works. */
-export const Go = ({ to, id, values, look = '' as Look, name }: ActionProps & { to: `${string}/${string}` }) =>
-  <Link className={`btn ${look}`} to={`${COMING_SOON}/${to}`} aria-label={name}><E id={id} values={values} /></Link>;
+export const Go = ({ to, id, look = '' as Look, name }: ActionProps & { to: `${string}/${string}` }) =>
+  <Link className={`btn ${look}`} to={`${COMING_SOON}/${to}`} aria-label={name}><E id={id} /></Link>;
 
 /** An action as it will look. Every preview sits in a disabled fieldset, so it can't be pressed. */
-export const Soon = ({ id, values, icon, look = '' as Look, name }: ActionProps & { icon?: IconName }) =>
+export const Soon = ({ id, values, icon, look = '' as Look, name }: ActionProps & { values?: TextValues; icon?: IconName }) =>
   <button className={`btn ${look}`} type="button" aria-label={name}>{icon && <Icon name={icon} />} <E id={id} values={values} /></button>;
 
 interface NoticeProps { tone: Tone; icon: IconName; title: MessageId; values?: TextValues; children: ReactNode; action?: ReactNode }
@@ -61,22 +61,19 @@ export function Field({ label, hint, value, file, rows, options }: FieldProps) {
   );
 }
 
-/** Where an agreed price is. The parts always add up to it. */
-export function Money({ parts, children }: { parts: { label: MessageId; icon?: IconName; amount: bigint }[]; children?: ReactNode }) {
+/** Where the agreed price is: some paid, the rest still held or given back. */
+export function Money({ held = 'payment.held', icon = 'lock', children }: { held?: MessageId; icon?: IconName; children?: ReactNode }) {
   const { gaju } = useFormat();
   const id = useId();
   return (
     <section className="card" aria-labelledby={id}>
       <h2 id={id}><T id="payment.title" /></h2>
       <dl className="sums">
-        {parts.map(({ label, icon, amount }, index) => (
-          <Fragment key={label}>
-            {index > 0 && <Op sign={'+'} />}
-            <div><dt>{icon && <Icon name={icon} />} <T id={label} /></dt><dd>{gaju(amount)}</dd></div>
-          </Fragment>
-        ))}
+        <div><dt><Icon name="check" /> <T id="payment.paid" /></dt><dd>{gaju(PAID)}</dd></div>
+        <Op sign={'+'} />
+        <div><dt><Icon name={icon} /> <T id={held} /></dt><dd>{gaju(HELD)}</dd></div>
         <Op sign={'='} />
-        <div className="total"><dt><T id="payment.price" /></dt><dd>{gaju(parts.reduce((sum, { amount }) => sum + amount, 0n))}</dd></div>
+        <div className="total"><dt><T id="payment.price" /></dt><dd>{gaju(PAID + HELD)}</dd></div>
       </dl>
       {children && <p className="muted mt-3 mb-0 text-sm">{children}</p>}
     </section>

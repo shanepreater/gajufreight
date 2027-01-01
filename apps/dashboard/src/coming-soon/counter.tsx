@@ -11,7 +11,6 @@ const ROUNDS = 3; // the platform's limit on counter-offers for each forwarder
 const FIRST = gajus(3_200);
 const SECOND = gajus(3_050);
 const LAST = gajus(3_020);
-const TARGET = '3,000';
 const DELIVERY = new Date(2026, 10, 28).getTime();
 
 /** The whole conversation, oldest first. `round` marks the shipper's counter-offers. */
@@ -47,10 +46,10 @@ const Beside = ({ upTo, children }: { upTo: number; children: ReactNode }) => (
   <div className="grid items-start lg:grid-cols-[1.4fr_1fr]"><div className="stack">{children}</div><History upTo={upTo} /></div>
 );
 
-const paidWhen = (price: bigint) => <PaidWhen terms={{ price, schedule: [{ location: ROUTE.from, pct: 20, paid: false }] }} />;
+const paidWhen = (price: bigint) => <PaidWhen terms={{ price, schedule: [{ location: ROUTE.by, pct: 20, paid: false }] }} />;
 
-function Quote({ price }: { price: bigint }) {
-  const { date, gaju, list } = useFormat();
+function Quote({ price, until }: { price: bigint; until: number }) {
+  const { date, deadline, gaju, list } = useFormat();
   return (
     <section className="card stack">
       <h2><T id="counter.latest" /></h2>
@@ -59,6 +58,7 @@ function Quote({ price }: { price: bigint }) {
         <Fact label="terms.paidWhen">{paidWhen(price)}</Fact>
         <Fact label="terms.deliverBy">{date(DELIVERY)}</Fact>
         <Fact label="terms.confirmers">{list([EXAMPLE.port, EXAMPLE.company])}</Fact>
+        <Fact label="terms.validUntil"><T id="terms.about" values={{ time: deadline(until) }} /></Fact>
       </dl>
       <Soon id="quotes.accept" values={{ price: gaju(price) }} look="primary" />
     </section>
@@ -66,13 +66,13 @@ function Quote({ price }: { price: bigint }) {
 }
 
 function Ask() {
-  const { gaju } = useFormat();
+  const { gaju, number } = useFormat();
   return (
     <Beside upTo={3}>
-      <Quote price={SECOND} />
+      <Quote price={SECOND} until={new Date(2026, 9, 30, 18).getTime()} />
       <section className="card stack">
         <h2><T id="counter.different" /></h2>
-        <Field label="counter.target" hint="counter.target.hint" value={TARGET} />
+        <Field label="counter.target" hint="counter.target.hint" value={number(3_000)} />
         <Field label="counter.note" hint="counter.note.hint" value="Could you meet 3,000?" rows={2} />
         <p className="muted text-sm"><E id="counter.wait" values={{ price: gaju(SECOND) }} /></p>
         <Soon id="counter.send" />
@@ -96,7 +96,7 @@ function Waiting() {
 const Final = () => (
   <Beside upTo={TALK.length}>
     <Notice tone="warn" icon="alert" title="counter.final.title"><E id="counter.final.text" /></Notice>
-    <Quote price={LAST} />
+    <Quote price={LAST} until={new Date(2026, 9, 31, 12).getTime()} />
   </Beside>
 );
 
@@ -135,7 +135,7 @@ function Changed() {
 }
 
 function Answer() {
-  const { gaju } = useFormat();
+  const { gaju, number } = useFormat();
   return (
     <Beside upTo={2}>
       <section className="card stack">
@@ -143,7 +143,7 @@ function Answer() {
           <div><dt><T id="counter.answer.yours" /></dt><dd>{gaju(FIRST)}</dd></div>
           <div><dt><T id="counter.answer.theirs" /></dt><dd>{gaju(gajus(3_000))}</dd></div>
         </dl>
-        <Field label="counter.answer.price" hint="counter.answer.hint" value="3,050" />
+        <Field label="counter.answer.price" hint="counter.answer.hint" value={number(3_050)} />
         <div className="row">
           <Soon id="counter.answer.send" look="primary" />
           <Soon id="counter.answer.other" />

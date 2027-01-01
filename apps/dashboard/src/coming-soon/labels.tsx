@@ -36,7 +36,7 @@ function Label({ index }: { index: 0 | 1 | 2 }) {
       <dl className="label-row grid grid-cols-2 gap-x-3">
         <div><dt><T id="labels.to" /></dt><dd><strong>{EXAMPLE.receiver}</strong><br />{ADDRESS}</dd></div>
         <div><dt><T id="labels.from" /></dt><dd>{EXAMPLE.shipper}</dd></div>
-        <div><dt><T id="labels.route" /></dt><dd><RouteText from={ROUTE.from} to={ROUTE.to} /></dd></div>
+        <div><dt><T id="column.route" /></dt><dd><RouteText from={ROUTE.from} to={ROUTE.to} /></dd></div>
         <div><dt><T id="labels.next" /></dt><dd>{text(`place.${ROUTE.from}`)}</dd></div>
       </dl>
       <div className="label-row">

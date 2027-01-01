@@ -1,14 +1,14 @@
 import type { ReactNode } from 'react';
 import { Fact } from '../ui/basics.tsx';
 import { useFormat } from '../ui/format.ts';
-import { type MessageId, T, useText } from '../ui/language.tsx';
+import { T, useText } from '../ui/language.tsx';
 import { RouteText } from '../ui/terms.tsx';
-import { AT_PORT, HELD, LEFT_ORIGIN, PAID, ROUTE } from './example.ts';
+import { AT_PORT, HELD, AT_ORIGIN, PAID, ROUTE } from './example.ts';
 import { E, Go, Money, Notice, type Screen, Soon } from './parts.tsx';
 
 const DEADLINE = new Date(2026, 10, 30, 9).getTime();
 const CLAIMED = new Date(2026, 11, 1, 10, 40).getTime();
-const DEADLINE_BLOCK = 1_219_640;
+const DEADLINE_BLOCK = 1_219_740;
 
 function Claim({ children }: { children: ReactNode }) {
   const { dateTime, deadline, gaju, number } = useFormat();
@@ -18,7 +18,7 @@ function Claim({ children }: { children: ReactNode }) {
       <section className="card">
         <h2><T id="refund.know" /></h2>
         <dl className="facts">
-          <Fact label="labels.route"><RouteText from={ROUTE.from} to={ROUTE.to} /></Fact>
+          <Fact label="column.route"><RouteText from={ROUTE.from} to={ROUTE.to} /></Fact>
           <Fact label="refund.lastSeen"><T id="event.ScanIn" values={{ place: text(`place.${ROUTE.by}`) }} /> <small>{dateTime(AT_PORT)}</small></Fact>
           <Fact label="terms.deliverBy">
             <T id="terms.about" values={{ time: deadline(DEADLINE) }} /> <small><T id="terms.block" values={{ height: number(DEADLINE_BLOCK) }} /></small>
@@ -57,9 +57,6 @@ const Early = () => (
   </Claim>
 );
 
-const split = (held: MessageId, icon: 'lock' | 'back') =>
-  [{ label: 'payment.paid', icon: 'check', amount: PAID }, { label: held, icon, amount: HELD }] as const;
-
 function Done() {
   const { dateTime, gaju } = useFormat();
   const text = useText();
@@ -67,12 +64,12 @@ function Done() {
     { time: CLAIMED, what: <E id="event.RefundPaid" values={{ amount: gaju(HELD) }} /> },
     { time: DEADLINE, what: <T id="refund.passed" /> },
     { time: AT_PORT, what: <T id="event.ScanIn" values={{ place: text(`place.${ROUTE.by}`) }} /> },
-    { time: LEFT_ORIGIN, what: <T id="event.ScanIn" values={{ place: text(`place.${ROUTE.from}`) }} /> },
+    { time: AT_ORIGIN, what: <T id="event.ScanIn" values={{ place: text(`place.${ROUTE.from}`) }} /> },
   ];
   return (
     <>
       <Notice tone="success" icon="check" title="refund.done.title" values={{ held: gaju(HELD) }}><T id="refund.done.text" /></Notice>
-      <Money parts={[...split('refund.returned', 'back')]} />
+      <Money held="refund.returned" icon="back" />
       <section className="card">
         <h2><T id="timeline.title" /></h2>
         <ol className="timeline">
@@ -95,13 +92,12 @@ function Forwarder() {
   return (
     <>
       <Notice tone="warn" icon="alert" title="refund.forwarder.title" values={{ held: gaju(HELD) }}><E id="refund.forwarder.text" /></Notice>
-      <Money parts={[...split('payment.held', 'lock')]}><T id="payment.heldBy" /></Money>
+      <Money><T id="payment.heldBy" /></Money>
     </>
   );
 }
 
 const PAST = { tone: 'warn', id: 'refund.ready' } as const;
-const LEAD = { lead: 'soon.shipment' } as const;
 
 /** The shipper's right once the deadline passes. It never happens by itself. */
 export const REFUND: Screen = {
@@ -109,10 +105,10 @@ export const REFUND: Screen = {
   about: 'refund.about',
   icon: 'back',
   parts: {
-    ready: { name: 'refund.ready', title: 'refund.title', ...LEAD, badge: PAST, Body: Ready },
-    early: { name: 'refund.early', title: 'refund.title', ...LEAD, badge: { tone: 'custody', id: 'status.InTransit' }, Body: Early },
-    done: { name: 'status.Refunded', ...LEAD, Body: Done },
-    late: { name: 'refund.late', title: 'refund.title', ...LEAD, badge: { tone: 'final', id: 'status.Released' }, Body: Late },
-    forwarder: { name: 'refund.forwarder', title: 'status.InTransit', ...LEAD, badge: PAST, Body: Forwarder },
+    ready: { name: 'refund.ready', title: 'refund.title', lead: 'refund.lead', badge: PAST, Body: Ready },
+    early: { name: 'refund.early', title: 'refund.title', lead: 'refund.lead', badge: { tone: 'custody', id: 'status.InTransit' }, Body: Early },
+    done: { name: 'status.Refunded', lead: 'refund.lead', Body: Done },
+    late: { name: 'refund.late', title: 'refund.title', lead: 'refund.lead', badge: { tone: 'final', id: 'status.Released' }, Body: Late },
+    forwarder: { name: 'refund.forwarder', title: 'status.InTransit', lead: 'refund.lead', badge: PAST, Body: Forwarder },
   },
 };

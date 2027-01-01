@@ -28,14 +28,14 @@ export const INSURANCE_ENDS = new Date(2027, 2, 31).getTime();
 export const INSURANCE_ENDED = new Date(2026, 8, 30).getTime();
 export const BADGE_ENDS = new Date(2027, 9, 2).getTime();
 
-/** The shipment that the labels, charges, dispute and refund are all about. */
+/** The shipment that the labels, charges and dispute are about; the refund's took the same route. */
 export const ROUTE = { from: 'CNNGB', by: 'NLRTM', to: 'NLTLB' } as const;
 export const PACKAGES = [
   { id: 'GF-7K2M-P1', contents: 'Table lamps', check: '7K4Q' },
   { id: 'GF-7K2M-P2', contents: 'Kitchenware', check: 'M2VD' },
   { id: 'GF-7K2M-P3', contents: 'Textiles', check: 'Q9TB' },
 ] as const;
-export const LEFT_ORIGIN = new Date(2026, 9, 1, 16, 40).getTime();
+export const AT_ORIGIN = new Date(2026, 9, 1, 16, 40).getTime();
 export const AT_PORT = new Date(2026, 9, 28, 7, 55).getTime();
 
 export const gajus = (whole: number) => BigInt(whole) * 10n ** 18n;

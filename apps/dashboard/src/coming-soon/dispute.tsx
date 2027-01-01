@@ -4,14 +4,15 @@ import { BLOCK_MS, useFormat } from '../ui/format.ts';
 import { type MessageId, T, useText } from '../ui/language.tsx';
 import { Cell } from '../ui/table.tsx';
 import { PaidWhen, RouteText } from '../ui/terms.tsx';
-import { AT_PORT, EXAMPLE, HELD, LEFT_ORIGIN, PACKAGES, PAID, ROUTE, gajus } from './example.ts';
+import { AT_PORT, EXAMPLE, HELD, AT_ORIGIN, PACKAGES, PAID, ROUTE, gajus } from './example.ts';
 import { E, Go, Money, Notice, type Screen, Soon } from './parts.tsx';
 import { settle } from './settlement.ts';
 
-const ARBITERS = ['Oresund Arbitration', 'Harbour Claims Board', 'Delft Cargo Assessors'] as const;
+export const ARBITERS = ['Oresund Arbitration', 'Harbour Claims Board', 'Delft Cargo Assessors'] as const;
 /** What they vote for the forwarder, in the same order. */
 const VOTES = [80, 67, 67] as const;
 const MINE = 1;
+const RULED = 67;
 const DEPOSIT = gajus(18); // 2% of what's locked, which is also the arbiters' fee
 const HALF = 50;
 const PROBLEM = '“Pallet 2, the kitchenware, never arrived.”';
@@ -28,7 +29,7 @@ function useFigures() {
   const { gaju, percent } = useFormat();
   return {
     held: gaju(HELD), paid: gaju(PAID), fee: gaju(DEPOSIT), deposit: gaju(DEPOSIT), half: percent(HALF),
-    split: (pct: number) => ({ theirs: percent(pct), yours: percent(100 - pct), share: percent(pct) }),
+    split: (pct: number) => ({ theirs: percent(pct), yours: percent(100 - pct) }),
   };
 }
 
@@ -41,7 +42,7 @@ function WentWrong() {
   const text = useText();
   const total = number(PACKAGES.length);
   const evidence = [
-    { icon: 'check', time: LEFT_ORIGIN, id: 'dispute.evidence.scanned', here: 3, place: text(`place.${ROUTE.from}`) },
+    { icon: 'check', time: AT_ORIGIN, id: 'dispute.evidence.scanned', here: 3, place: text(`place.${ROUTE.from}`) },
     { icon: 'alert', time: AT_PORT, id: 'dispute.evidence.scanned', here: 2, place: text(`place.${ROUTE.by}`) },
     { icon: 'alert', time: DELIVERED, id: 'dispute.evidence.delivered', here: 2, place: '' },
     { icon: 'file', time: DELIVERED, id: 'dispute.evidence.photos', here: 2, place: '' },
@@ -67,11 +68,7 @@ function WentWrong() {
   );
 }
 
-const Locked = () => (
-  <Money parts={[{ label: 'payment.paid', icon: 'check', amount: PAID }, { label: 'payment.held', icon: 'lock', amount: HELD }]}>
-    <T id="payment.heldBy" />
-  </Money>
-);
+const Locked = () => <Money><T id="payment.heldBy" /></Money>;
 
 function Deposit() {
   const { deposit } = useFigures();
@@ -84,7 +81,7 @@ function Deposit() {
   );
 }
 
-type Vote = 'voted' | 'notYet' | 'never' | number;
+type Vote = 'voted' | 'notYet' | number;
 
 /** The arbiters in order, with how each voted where this viewer may see it. */
 function Panel({ votes, you, children }: { votes: readonly [Vote, Vote, Vote]; you?: boolean; children?: ReactNode }) {
@@ -100,7 +97,7 @@ function Panel({ votes, you, children }: { votes: readonly [Vote, Vote, Vote]; y
             <li key={name}>
               <Icon name="scales" />
               <span className="grow">
-                <strong>{you && index === MINE ? <T id="dispute.panel.you" values={{ name }} /> : name}</strong><br />
+                <strong>{you && index === MINE ? <T id="team.you" values={{ name }} /> : name}</strong><br />
                 <small>{typeof vote === 'number' ? <E id="dispute.panel.chose" values={split(vote)} /> : <T id={`dispute.panel.${vote}`} />}</small>
               </span>
             </li>
@@ -128,13 +125,12 @@ function TimeLeft() {
 function Payout({ title, pct, votes, children }: { title: MessageId; pct: number; votes: number; children: ReactNode }) {
   const { gaju, percent } = useFormat();
   const { deposit, held } = useFigures();
-  const { pool, forwarder, shipper, eachVote, fee } = settle(HELD, DEPOSIT, pct, votes);
-  const shipperWon = 100 - pct >= 50;
+  const { pool, forwarder, shipper, eachVote, fee, returned } = settle(HELD, DEPOSIT, pct, votes);
   const why = (share: number, withDeposit: boolean) =>
     <T id={withDeposit ? 'dispute.why.withDeposit' : 'dispute.why.share'} values={{ share: percent(share), pool: gaju(pool), deposit }} />;
   const rows = [
-    { key: 'forwarder', who: EXAMPLE.forwarder, why: why(pct, !shipperWon), gets: forwarder },
-    { key: 'shipper', who: EXAMPLE.shipper, why: why(100 - pct, shipperWon), gets: shipper },
+    { key: 'forwarder', who: EXAMPLE.forwarder, why: why(pct, !returned), gets: forwarder },
+    { key: 'shipper', who: EXAMPLE.shipper, why: why(100 - pct, returned), gets: shipper },
     { key: 'arbiters', who: <T id="dispute.arbiters" values={{ count: votes }} />, why: <T id="dispute.why.votes" values={{ each: gaju(eachVote) }} />, gets: fee },
     { key: 'total', who: <T id="dispute.total" />, why: <T id="dispute.why.total" values={{ held, deposit }} />, gets: forwarder + shipper + fee },
   ];
@@ -220,7 +216,7 @@ function CastVote() {
             <Fact label="terms.paidWhen"><PaidWhen terms={{ price: PAID + HELD, schedule: [
               { location: ROUTE.from, pct: 20, paid: true }, { location: ROUTE.by, pct: 50, paid: true },
             ] }} /></Fact>
-            <Fact label="labels.route"><RouteText from={ROUTE.from} to={ROUTE.to} /></Fact>
+            <Fact label="column.route"><RouteText from={ROUTE.from} to={ROUTE.to} /></Fact>
             <Fact label="packages.title">{number(PACKAGES.length)}</Fact>
           </dl>
         </section>
@@ -259,13 +255,12 @@ const Voted = () => (
 
 function Ruled() {
   const { deposit, split } = useFigures();
-  const pct = VOTES[MINE];
   return (
     <>
-      <Notice tone="success" icon="scales" title="dispute.ruled.title" values={split(pct)}><T id="dispute.ruled.text" /></Notice>
+      <Notice tone="success" icon="scales" title="dispute.ruled.title" values={split(RULED)}><T id="dispute.ruled.text" /></Notice>
       <Beside main={
         <>
-          <Payout title="dispute.ruled.how" pct={pct} votes={VOTES.length}><E id="dispute.ruled.deposit" values={{ ...split(pct), deposit }} /></Payout>
+          <Payout title="dispute.ruled.how" pct={RULED} votes={VOTES.length}><E id="dispute.ruled.deposit" values={{ ...split(RULED), deposit }} /></Payout>
           <WentWrong />
         </>
       }><Panel votes={VOTES} /></Beside>
@@ -282,7 +277,7 @@ function Deadlock() {
         <T id="dispute.deadlock.text" />
       </Notice>
       <Beside main={<Payout title="dispute.deadlock.pays" pct={HALF} votes={2}><T id="dispute.deadlock.noVotes" /></Payout>}>
-        <Panel votes={[VOTES[0], VOTES[1], 'never']} />
+        <Panel votes={[VOTES[0], VOTES[1], 'notYet']} />
       </Beside>
     </>
   );
@@ -307,8 +302,7 @@ function Lapsed() {
   );
 }
 
-const LEAD = { lead: 'soon.shipment' } as const;
-const CASE = { title: 'dispute.vote.title', ...LEAD } as const;
+const CASE = { title: 'dispute.vote.title', lead: 'soon.shipment' } as const;
 
 /** From a problem to the payout (ADR 0022). The customer never signs or pays. */
 export const DISPUTE: Screen = {
@@ -317,12 +311,12 @@ export const DISPUTE: Screen = {
   icon: 'scales',
   parts: {
     raise: { name: 'dispute.raise', lead: 'dispute.raise.lead', Body: Raise },
-    reported: { name: 'dispute.flagged', ...LEAD, Body: Flagged },
-    deciding: { name: 'dispute.deciding', ...LEAD, badge: { tone: 'warn', id: 'status.Disputed' }, Body: Deciding },
+    reported: { name: 'status.DisputeFlagged', lead: 'soon.shipment', Body: Flagged },
+    deciding: { name: 'dispute.deciding', lead: 'soon.shipment', badge: { tone: 'warn', id: 'status.Disputed' }, Body: Deciding },
     vote: { name: 'dispute.vote', ...CASE, badge: { tone: 'pending', id: 'dispute.vote.needed' }, Body: CastVote },
     voted: { name: 'dispute.voted', ...CASE, badge: { tone: 'ok', id: 'dispute.panel.voted' }, Body: Voted },
-    settled: { name: 'dispute.ruled', ...LEAD, badge: { tone: 'final', id: 'status.Resolved' }, Body: Ruled },
-    'no-decision': { name: 'dispute.deadlock', ...LEAD, badge: { tone: 'warn', id: 'status.Disputed' }, Body: Deadlock },
-    'not-raised': { name: 'dispute.lapsed', ...LEAD, badge: { tone: 'warn', id: 'status.DisputeFlagged' }, Body: Lapsed },
+    settled: { name: 'dispute.ruled', lead: 'soon.shipment', badge: { tone: 'final', id: 'status.Resolved' }, Body: Ruled },
+    'no-decision': { name: 'dispute.deadlock', lead: 'soon.shipment', badge: { tone: 'warn', id: 'status.Disputed' }, Body: Deadlock },
+    'not-raised': { name: 'dispute.lapsed', lead: 'soon.shipment', badge: { tone: 'warn', id: 'status.DisputeFlagged' }, Body: Lapsed },
   },
 };
