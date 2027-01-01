@@ -23,6 +23,7 @@ tx_builder_test_() ->
       fun events_decode_by_topic/0,
       fun calls_decode_to_named_arguments/0,
       fun undecodable_calls_are_errors/0,
+      fun numbers_no_reader_could_hold_are_errors/0,
       fun strings_that_are_not_text_are_shown_as_hex/0,
       fun a_signature_on_our_transaction_is_accepted/0,
       fun altered_or_wrongly_signed_answers_are_refused/0,
@@ -34,7 +35,8 @@ tx_builder_test_() ->
       fun creates_and_calls_carry_different_charges/0,
       fun a_dry_run_reports_what_the_call_would_do/0,
       fun a_dry_run_reports_why_a_call_would_be_refused/0,
-      fun the_app_restarts_on_the_same_port/0]}.
+      fun the_app_restarts_on_the_same_port/0,
+      fun the_app_will_not_start_without_contracts/0]}.
 
 book_args() ->
     [?TEMPLATE, ?CALLER, ?CALLER, "[]", "[" ++ ?CALLER ++ "]", "1000"].
@@ -125,6 +127,18 @@ undecodable_calls_are_errors() ->
     Body = json:encode(#{contract_name => <<"probe-escrow">>, call_data => Good}),
     ?assertMatch({200, #{<<"function">> := <<"fingerprint">>}},
                  http("POST", "/calls/decode", binary_to_list(iolist_to_binary(Body)))).
+
+%% Sophia integers have no upper limit, but readers' do (Python: 4,300 digits), and no
+%% amount or height of ours comes near 256 bits.
+numbers_no_reader_could_hold_are_errors() ->
+    Call = fun(Price) ->
+                   Literal = "{price = " ++ integer_to_list(Price) ++ ", location = \"X\"}",
+                   tx_builder_fate:decode_call(<<"probe-escrow">>,
+                                               call_data(<<"probe-escrow">>, "fingerprint", [Literal]))
+           end,
+    Most = (1 bsl 256) - 1,
+    [?assertMatch({ok, #{args := #{<<"t">> := #{<<"price">> := N}}}}, Call(N)) || N <- [Most, -Most]],
+    [?assertEqual({error, bad_call_data}, Call(N)) || N <- [Most + 1, -Most - 1, 1 bsl 20000]].
 
 %% Answers are signed as a wallet signs them, by Hakuzaru's own hz:sign_tx.
 a_signature_on_our_transaction_is_accepted() ->
@@ -273,12 +287,28 @@ creates_and_calls_carry_different_charges() ->
 %% Stopping the app must stop its listener, or a restart can't bind the port.
 the_app_restarts_on_the_same_port() ->
     application:set_env(tx_builder, port, 18791),
-    application:set_env(tx_builder, contracts_dir, undefined),
     {ok, _} = application:ensure_all_started(tx_builder),
     ok = application:stop(tx_builder),
     ?assertMatch({ok, _}, application:ensure_all_started(tx_builder)),
-    ok = application:stop(tx_builder),
-    ok = tx_builder_contracts:load(os:getenv("TX_BUILDER_CONTRACTS")).
+    ok = application:stop(tx_builder).
+
+%% Answering "ok" with nothing to build from would hide a bad image or setting.
+the_app_will_not_start_without_contracts() ->
+    Dir = os:getenv("TX_BUILDER_CONTRACTS"),
+    os:unsetenv("TX_BUILDER_CONTRACTS"),
+    try
+        [begin
+             application:set_env(tx_builder, contracts_dir, None),
+             ?assertMatch({error, {tx_builder, _}}, application:ensure_all_started(tx_builder))
+         end || None <- [undefined, "/nowhere"]]
+    after
+        os:putenv("TX_BUILDER_CONTRACTS", Dir)
+    end.
+
+a_node_is_host_and_port_or_a_url_test_() ->
+    [?_assertEqual({"n.example", 4013}, tx_builder_app:host_port(Node))
+     || Node <- ["n.example:4013", "http://n.example:4013", "http://n.example:4013/", "http://n.example:4013/v3"]]
+    ++ [?_assertError(_, tx_builder_app:host_port(Node)) || Node <- ["n.example", "https://n.example:4013", "http://n.example"]].
 
 call_data(Name, Fun, Args) ->
     {ok, #{aaci := AACI}} = tx_builder_contracts:get(Name),

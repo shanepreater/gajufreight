@@ -10,7 +10,7 @@
   {mod, {tx_builder_app, []}},
   {env, [{port, 8790},
          {bind, "127.0.0.1"},
-         %% Groot testnet. QPQ's own host has been down since 2026-10-18 (docs/qpq-q-and-a.md).
+         %% Groot testnet. Keep the same as TESTNET in packages/chain-client's networks.py.
          {node, {"tsuriai.jp", 4013}},
          {contracts_dir, undefined},
          {gas, 5000000},
