@@ -26,7 +26,7 @@ But on-chain data is public forever. Agreed prices, lanes and cargo sizes are al
   - Anyone, inside or outside the app, can check an address is a verified business and when that lapses.
   - A company chooses who learns its identity, and a counterparty can check what it's told.
   - Small: one record per address on `Platform`, two entrypoints for the verifier, and four reads (`verifier`, `verification`, `is_verified`, `matches`).
-- **Visible on-chain (HLD §6.8):** which addresses we verified, when, until when and whether revoked, but not who they are. Once a company proves its identity to one counterparty, that counterparty can link its addresses to its public prices and lanes; the owner shares the salt knowing that.
+- **Visible on-chain (HLD §6.8):** which addresses we verified, when, until when and whether revoked, but not who they are. An organisation's wallets share one fingerprint, so anyone can group them and add up their public activity without knowing the name. Once a company proves its identity to one counterparty, that counterparty can link its addresses to its public prices and lanes; the owner shares the salt knowing that.
 - **Costs:** a transaction per member wallet at each verification and renewal, paid by GajuFreight (about 0.0002 Gaju each).
 - **Risk:** a stolen verifier key could issue false badges. The admins rotate the verifier with `SetVerifier` and revoke what it issued; the app checks badges against its own verification records (threat model T30).
 - **Not decided here:** requiring verification in quotes or escrows, expiry periods (#151), and an organisation-level identity contract (HLD §7 Q15).
