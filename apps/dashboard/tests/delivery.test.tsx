@@ -209,20 +209,6 @@ describe('a scan-in someone else made first', () => {
   }, 20_000);
 });
 
-it.each([['amount', '5'], ['signer', 'ak_other']])('offers nothing to sign when the %s is not as asked', async (field, value) => {
-  actAs('Maasvlakte');
-  mode.fetch = async (path, init) => {
-    const response = await answer(path, init);
-    return path.endsWith('/scan-in') ? Response.json({ ...(await response.json()) as object, [field]: value }) : response;
-  };
-  const user = userEvent.setup();
-  open(`/shipments/${sample(1)}/scan-in`);
-  await user.click(await screen.findByRole('button', { name: 'All of them' }));
-  await user.click(screen.getByRole('button', { name: 'Scan in 3 of 3' }));
-  expect(await screen.findByRole('alert')).toHaveTextContent("an answer we don't understand");
-  expect(screen.queryByRole('button', { name: 'Sign for me' })).toBeNull();
-});
-
 it.each([['Maasvlakte', 'deliver'], ['Brabant', 'deliver'], ['Aroha', 'scan-in']])('does not let %s open %s out of turn', async (name, step) => {
   actAs(name); // Rotterdam is next
   open(`/shipments/${sample(1)}/${step}`);

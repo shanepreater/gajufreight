@@ -130,7 +130,7 @@ function ConfirmReview({ shipment, terms, fees, until }: { shipment: Shipment; t
       <p className="irreversible m-0"><T id="confirm.notReturned" values={{ amount: gaju(fee) }} /></p>
       {refusal && <Refusal error={refusal} />}
       <button className="btn primary block" type="button" disabled={sending}
-        onClick={() => void send({ kind: 'confirm', shipment, forwarder: me.wallet, terms, confirmBy: until })}>
+        onClick={() => void send({ kind: 'confirm', shipment, forwarder: me.wallet, terms, confirmBy: until, stake })}>
         {sending ? <T id="sign.preparing" /> : <T id="confirm.send" values={{ amount: gaju(stake) }} />}
       </button>
       <Link className="btn block" to={`/shipments/${shipment.id}`}><T id="book.notYet" /></Link>
