@@ -4,11 +4,16 @@ import { Badge, Tile } from '../ui/basics.tsx';
 import { T, useText } from '../ui/language.tsx';
 import { PageHead } from '../ui/shell.tsx';
 import { NotFound } from '../screens/not-found.tsx';
+import { CHARGES } from './charges.tsx';
 import { COMPANY } from './company.tsx';
+import { COUNTER } from './counter.tsx';
+import { DISPUTE } from './dispute.tsx';
 import { EXAMPLE } from './example.ts';
 import { FEEDBACK } from './feedback.tsx';
 import { JOIN } from './join.tsx';
+import { LABELS } from './labels.tsx';
 import { COMING_SOON, E, Notice, type Screen } from './parts.tsx';
+import { REFUND } from './refund.tsx';
 import { SIGN_IN } from './sign-in.tsx';
 
 /** Every designed screen that doesn't work yet (#217). When one is built for real, it leaves this list. */
@@ -16,6 +21,11 @@ export const SCREENS: Record<string, Screen> = {
   'sign-in': SIGN_IN,
   join: JOIN,
   company: COMPANY,
+  counter: COUNTER,
+  labels: LABELS,
+  charges: CHARGES,
+  dispute: DISPUTE,
+  refund: REFUND,
   feedback: FEEDBACK,
 };
 

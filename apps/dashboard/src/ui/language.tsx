@@ -7,7 +7,7 @@ import japanese from '../messages/ja-jp.json';
 
 export type MessageId = keyof typeof english;
 type Values = Record<string, ReactNode | ((parts: ReactNode[]) => ReactNode)>;
-type TextValues = Record<string, string | number>;
+export type TextValues = Record<string, string | number>;
 
 /** Each language by its tag, named in itself. A draft until a native speaker checks it. */
 export const LANGUAGES = {

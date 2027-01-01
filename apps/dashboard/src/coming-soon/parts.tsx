@@ -1,7 +1,8 @@
-import { type ComponentType, type ReactNode, useId } from 'react';
+import { type ComponentType, Fragment, type ReactNode, useId } from 'react';
 import { Link } from 'react-router';
-import { type BadgeTone, Icon, type IconName } from '../ui/basics.tsx';
-import { type MessageId, T } from '../ui/language.tsx';
+import { type BadgeTone, Icon, type IconName, Op, type Tone } from '../ui/basics.tsx';
+import { useFormat } from '../ui/format.ts';
+import { type MessageId, T, type TextValues, useText } from '../ui/language.tsx';
 import { EXAMPLE } from './example.ts';
 
 export const COMING_SOON = '/coming-soon';
@@ -19,40 +20,66 @@ export interface Part {
 }
 export interface Screen { title: MessageId; about: MessageId; icon: IconName; parts: Record<string, Part> }
 
-/** A message with the example's names filled in. */
-export const E = ({ id }: { id: MessageId }) => <T id={id} values={EXAMPLE} />;
+interface Message { id: MessageId; values?: TextValues }
+
+/** A message with the example's names filled in, and any amounts or dates it needs. */
+export const E = ({ id, values }: Message) => <T id={id} values={{ ...EXAMPLE, ...values }} />;
 
 type Look = 'primary' | 'danger' | 'block' | 'primary block';
 /** `name` says more than the words on it, where several look the same. */
-interface ActionProps { id: MessageId; look?: Look; name?: string }
+interface ActionProps extends Message { look?: Look; name?: string }
 
 /** Goes to another part of a preview. It only moves around, so it's the one thing that works. */
-export const Go = ({ to, id, look = '' as Look, name }: ActionProps & { to: `${string}/${string}` }) =>
-  <Link className={`btn ${look}`} to={`${COMING_SOON}/${to}`} aria-label={name}><E id={id} /></Link>;
+export const Go = ({ to, id, values, look = '' as Look, name }: ActionProps & { to: `${string}/${string}` }) =>
+  <Link className={`btn ${look}`} to={`${COMING_SOON}/${to}`} aria-label={name}><E id={id} values={values} /></Link>;
 
 /** An action as it will look. Every preview sits in a disabled fieldset, so it can't be pressed. */
-export const Soon = ({ id, icon, look = '' as Look, name }: ActionProps & { icon?: IconName }) =>
-  <button className={`btn ${look}`} type="button" aria-label={name}>{icon && <Icon name={icon} />} <E id={id} /></button>;
+export const Soon = ({ id, values, icon, look = '' as Look, name }: ActionProps & { icon?: IconName }) =>
+  <button className={`btn ${look}`} type="button" aria-label={name}>{icon && <Icon name={icon} />} <E id={id} values={values} /></button>;
 
-interface NoticeProps { tone: 'info' | 'warn' | 'error'; icon: IconName; title: MessageId; children: ReactNode; action?: ReactNode }
+interface NoticeProps { tone: Tone; icon: IconName; title: MessageId; values?: TextValues; children: ReactNode; action?: ReactNode }
 
-export const Notice = ({ tone, icon, title, children, action }: NoticeProps) => (
+export const Notice = ({ tone, icon, title, values, children, action }: NoticeProps) => (
   <div className={`alert ${tone}`}>
-    <Icon name={icon} /><div><strong><E id={title} /></strong><p>{children}</p></div>{action}
+    <Icon name={icon} /><div><strong><E id={title} values={values} /></strong><p>{children}</p></div>{action}
   </div>
 );
 
-interface FieldProps { label: MessageId; hint?: MessageId; value?: string; file?: boolean; rows?: number }
+interface FieldProps { label: MessageId; hint?: MessageId; value?: string; file?: boolean; rows?: number; options?: readonly MessageId[] }
 
-export function Field({ label, hint, value, file, rows }: FieldProps) {
+export function Field({ label, hint, value, file, rows, options }: FieldProps) {
   const id = useId();
+  const text = useText();
   const common = { id, defaultValue: value, 'aria-describedby': hint && `${id}-hint` };
   return (
     <div>
       <label htmlFor={id}><T id={label} /></label>
-      {hint && <span className="hint" id={`${id}-hint`}><T id={hint} /></span>}
-      {rows ? <textarea rows={rows} {...common} /> : <input type={file ? 'file' : 'text'} {...common} />}
+      {hint && <span className="hint" id={`${id}-hint`}><E id={hint} /></span>}
+      {options ? <select {...common}>{options.map((each) => <option key={each}>{text(each)}</option>)}</select>
+        : rows ? <textarea rows={rows} {...common} /> : <input type={file ? 'file' : 'text'} {...common} />}
     </div>
+  );
+}
+
+/** Where an agreed price is. The parts always add up to it. */
+export function Money({ parts, children }: { parts: { label: MessageId; icon?: IconName; amount: bigint }[]; children?: ReactNode }) {
+  const { gaju } = useFormat();
+  const id = useId();
+  return (
+    <section className="card" aria-labelledby={id}>
+      <h2 id={id}><T id="payment.title" /></h2>
+      <dl className="sums">
+        {parts.map(({ label, icon, amount }, index) => (
+          <Fragment key={label}>
+            {index > 0 && <Op sign={'+'} />}
+            <div><dt>{icon && <Icon name={icon} />} <T id={label} /></dt><dd>{gaju(amount)}</dd></div>
+          </Fragment>
+        ))}
+        <Op sign={'='} />
+        <div className="total"><dt><T id="payment.price" /></dt><dd>{gaju(parts.reduce((sum, { amount }) => sum + amount, 0n))}</dd></div>
+      </dl>
+      {children && <p className="muted mt-3 mb-0 text-sm">{children}</p>}
+    </section>
   );
 }
 
