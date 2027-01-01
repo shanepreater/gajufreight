@@ -8,8 +8,6 @@
 -define(KEY, {?MODULE, contracts}).
 
 %% Compile every .aes in Dir. Having none is an error: there'd be nothing to build.
-load(undefined) ->
-    {error, no_contracts_dir};
 load(Dir) ->
     case filelib:wildcard(filename:join(Dir, "*.aes")) of
         [] -> {error, {no_contracts_in, Dir}};

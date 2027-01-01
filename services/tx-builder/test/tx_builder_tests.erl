@@ -24,6 +24,7 @@ tx_builder_test_() ->
       fun calls_decode_to_named_arguments/0,
       fun undecodable_calls_are_errors/0,
       fun numbers_no_reader_could_hold_are_errors/0,
+      fun damaged_call_data_never_raises/0,
       fun strings_that_are_not_text_are_shown_as_hex/0,
       fun a_signature_on_our_transaction_is_accepted/0,
       fun altered_or_wrongly_signed_answers_are_refused/0,
@@ -128,8 +129,6 @@ undecodable_calls_are_errors() ->
     ?assertMatch({200, #{<<"function">> := <<"fingerprint">>}},
                  http("POST", "/calls/decode", binary_to_list(iolist_to_binary(Body)))).
 
-%% Sophia integers have no upper limit, but readers' do (Python: 4,300 digits), and no
-%% amount or height of ours comes near 256 bits.
 numbers_no_reader_could_hold_are_errors() ->
     Call = fun(Price) ->
                    Literal = "{price = " ++ integer_to_list(Price) ++ ", location = \"X\"}",
@@ -139,6 +138,18 @@ numbers_no_reader_could_hold_are_errors() ->
     Most = (1 bsl 256) - 1,
     [?assertMatch({ok, #{args := #{<<"t">> := #{<<"price">> := N}}}}, Call(N)) || N <- [Most, -Most]],
     [?assertEqual({error, bad_call_data}, Call(N)) || N <- [Most + 1, -Most - 1, 1 bsl 20000]].
+
+%% The decoder exits, as well as raising errors, on a variant that can't be.
+damaged_call_data_never_raises() ->
+    Good = call_data(<<"probe-escrow">>, "fingerprint", ["{price = 1, location = \"X\"}"]),
+    {ok, Raw} = gmser_api_encoder:safe_decode(contract_bytearray, Good),
+    {tuple, {FunId, _}} = gmb_fate_encoding:deserialize(Raw),
+    Bytes = gmb_fate_encoding:serialize({tuple, {FunId, {tuple, {{variant, [0, 1], 1, {7}}}}}}),
+    [begin
+         <<Before:At/binary, _, After/binary>> = Bytes,
+         Damaged = gmser_api_encoder:encode(contract_bytearray, <<Before/binary, Byte, After/binary>>),
+         ?assertMatch({error, _}, tx_builder_fate:decode_call(<<"probe-escrow">>, Damaged))
+     end || At <- lists:seq(0, byte_size(Bytes) - 1), Byte <- lists:seq(0, 255)].
 
 %% Answers are signed as a wallet signs them, by Hakuzaru's own hz:sign_tx.
 a_signature_on_our_transaction_is_accepted() ->
@@ -308,7 +319,7 @@ the_app_will_not_start_without_contracts() ->
 a_node_is_host_and_port_or_a_url_test_() ->
     [?_assertEqual({"n.example", 4013}, tx_builder_app:host_port(Node))
      || Node <- ["n.example:4013", "http://n.example:4013", "http://n.example:4013/", "http://n.example:4013/v3"]]
-    ++ [?_assertError(_, tx_builder_app:host_port(Node)) || Node <- ["n.example", "https://n.example:4013", "http://n.example"]].
+    ++ [?_assertError({bad_node_address, _, _}, tx_builder_app:host_port(Node)) || Node <- ["n.example", "https://n.example:4013", "http://n.example"]].
 
 call_data(Name, Fun, Args) ->
     {ok, #{aaci := AACI}} = tx_builder_contracts:get(Name),

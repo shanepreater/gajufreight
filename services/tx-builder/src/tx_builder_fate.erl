@@ -8,7 +8,7 @@
 
 -export([hash/1, decode_events/2, decode_call/2, decode_value/2, payload/2, topic/1]).
 
-%% Sophia's integers have no limit, but readers' do: Python won't parse 4,300 digits.
+%% Sophia's integers have no limit, but readers' do: Python won't parse over 4,300 digits.
 -define(TOO_BIG, (1 bsl 256)).
 
 %% Parts: [#{contract_name, function, argument, value}].
@@ -88,7 +88,8 @@ decode_call(Name, CallData) ->
         _ -> {error, bad_call_data}
     end.
 
-%% Call data comes from the chain, where anyone can write anything, and the decoder raises.
+%% Call data comes from the chain, where anyone can write anything, and the decoder raises
+%% errors and exits.
 call_parts(CallData) ->
     maybe
         {ok, Bytes} ?= gmser_api_encoder:safe_decode(contract_bytearray, CallData),
@@ -96,7 +97,7 @@ call_parts(CallData) ->
             {tuple, {FunId, {tuple, Args}}} -> {ok, FunId, tuple_to_list(Args)};
             _ -> error
         catch
-            error:_ -> error
+            _:_ -> error
         end
     end.
 
@@ -104,7 +105,7 @@ call_parts(CallData) ->
 named(ArgDefs, Args) ->
     try {ok, maps:from_list([{list_to_binary(Arg), json_value(Type, Value)}
                              || {{Arg, Type}, Value} <- lists:zip(ArgDefs, Args)])}
-    catch error:_ -> error
+    catch _:_ -> error
     end.
 
 %% What a call returned, as JSON; error if it isn't a value of that Sophia type.
@@ -112,7 +113,7 @@ decode_value(Type, Encoded) ->
     maybe
         {ok, Bytes} ?= gmser_api_encoder:safe_decode(contract_bytearray, Encoded),
         try {ok, json_value(Type, gmb_fate_encoding:deserialize(Bytes))}
-        catch error:_ -> error
+        catch _:_ -> error
         end
     else
         _ -> error

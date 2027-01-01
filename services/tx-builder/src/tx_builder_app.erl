@@ -47,6 +47,7 @@ apply_env_overrides() ->
 host_port("http://" ++ Url) ->
     host_port(hd(string:split(Url, "/")));
 host_port(HostPort) ->
-    false = lists:member($/, HostPort),
-    [Host, Port] = string:split(HostPort, ":", trailing),
-    {Host, list_to_integer(Port)}.
+    case re:run(HostPort, "^([^/:]+):([0-9]+)$", [{capture, all_but_first, list}]) of
+        {match, [Host, Port]} -> {Host, list_to_integer(Port)};
+        nomatch -> error({bad_node_address, HostPort, "expected HOST:PORT or http://HOST:PORT"})
+    end.
