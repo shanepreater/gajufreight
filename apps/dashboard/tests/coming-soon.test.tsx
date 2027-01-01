@@ -1,6 +1,8 @@
-import { screen, within } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mode } from '#mode';
+import companies from '../../../demo/companies.json';
+import { EXAMPLE } from '../src/coming-soon/example.ts';
 import { SCREENS } from '../src/coming-soon/frame.tsx';
 import { COMING_SOON } from '../src/coming-soon/parts.tsx';
 import { answer, open } from './helpers.tsx';
@@ -13,40 +15,50 @@ beforeEach(() => {
 
 const PAGES = Object.entries(SCREENS).flatMap(([path, { parts }]) =>
   Object.keys(parts).map((part) => `${COMING_SOON}/${path}/${part}`));
-const isPreview = (href: string) => PAGES.includes(href) || Object.keys(SCREENS).some((path) => href === `${COMING_SOON}/${path}`);
+const page = () => document.querySelector('main') as HTMLElement;
 
-it('lists every screen, and each link opens it', async () => {
+it('lists every screen, with a link to its first part', async () => {
   open(COMING_SOON);
   expect(await screen.findByRole('heading', { level: 1, name: 'Coming soon' })).toBeVisible();
   const links = screen.getAllByRole('link', { name: /^Take a look / }).map((link) => link.getAttribute('href'));
-  expect(links).toEqual(Object.keys(SCREENS).map((path) => `${COMING_SOON}/${path}`));
+  expect(links).toEqual(Object.entries(SCREENS).map(([path, { parts }]) => `${COMING_SOON}/${path}/${Object.keys(parts)[0]}`));
 });
 
-it('is one step away on every page', async () => {
+it('is linked from the footer', async () => {
   open();
   await screen.findByRole('table');
   expect(screen.getByRole('link', { name: 'Coming soon' })).toHaveAttribute('href', COMING_SOON);
 });
 
-describe.each(PAGES)('%s', (page) => {
+it('uses a company that is not in the demo, so nobody takes it for a real one', () => {
+  expect(companies.map(({ name }) => name)).not.toContain(EXAMPLE.company);
+});
+
+describe.each(PAGES)('%s', (path) => {
   it('says it is an example, and has nothing that can be pressed or sent', async () => {
-    open(page);
-    const preview = await screen.findByRole('group', { name: 'Coming soon' });
-    expect(screen.getByText(/made-up people and companies/)).toBeVisible();
-    const inside = within(preview);
-    const controls = ['button', 'textbox', 'checkbox', 'radio', 'combobox'].flatMap((role) => inside.queryAllByRole(role));
-    for (const control of [...controls, ...preview.querySelectorAll('input')]) expect(control).toBeDisabled();
+    open(path);
+    expect(await screen.findByText(/made-up people and companies/)).toBeVisible();
+    expect(document.title).toContain('Coming soon');
+    expect(page().querySelector('[aria-current="page"]')).toHaveAttribute('href', path);
+    expect(page().textContent, 'a name or amount is missing').not.toMatch(/[{}]/);
+    for (const control of page().querySelectorAll('button, input, select, textarea')) expect(control).toBeDisabled();
     // A link only goes to another example, never to a real page, a wallet or another site.
-    for (const link of inside.queryAllByRole('link')) expect(link.getAttribute('href')).toSatisfy(isPreview);
+    for (const link of page().querySelectorAll('a')) expect([COMING_SOON, ...PAGES]).toContain(link.getAttribute('href'));
     // Asked for only by the page around it: the companies and the footer's block.
-    for (const [path, init] of asked.mock.calls) {
-      expect(['/api/companies', '/api/shipments']).toContain(path);
+    for (const [address, init] of asked.mock.calls) {
+      expect(['/api/companies', '/api/shipments']).toContain(address);
       expect(init?.method ?? 'GET').toBe('GET');
     }
   });
 });
 
-it.each([`${COMING_SOON}/nothing`, `${COMING_SOON}/join/nothing`, `${COMING_SOON}/constructor`, `${COMING_SOON}/join/constructor`])('has no page at %s', async (page) => {
-  open(page);
+it('says who each button is about', async () => {
+  open(`${COMING_SOON}/company/owner`);
+  expect(await screen.findByRole('link', { name: 'Remove Jaap Bakker' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Change role: Ruud Janssen' })).toBeVisible();
+});
+
+it.each(['nothing/company', 'join', 'join/nothing', 'constructor/company', 'join/constructor'])('has no page at %s', async (path) => {
+  open(`${COMING_SOON}/${path}`);
   expect(await screen.findByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible();
 });

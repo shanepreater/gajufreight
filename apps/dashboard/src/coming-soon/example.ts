@@ -1,15 +1,19 @@
-/** Made-up people and companies, as in the approved designs. What someone typed stays in their language. */
+/**
+ * Made-up people and companies that several screens share; anything for one screen stays beside it.
+ * The company isn't one of the demo's, so nobody takes an example for its real page.
+ */
 export const EXAMPLE = {
-  company: 'Brabant Road Haulage',
-  legalName: 'Brabant Road Haulage B.V.',
+  company: 'Kempen Cargo',
+  legalName: 'Kempen Cargo B.V.',
+  number: 'KvK 70551298',
+  area: 'Rotterdam, Antwerp → NL, BE',
   owner: 'Femke van Dijk',
   member: 'Jaap Bakker',
-  person: 'Tama',
-  area: 'Rotterdam, Antwerp → NL, BE',
-  number: 'KvK 81234567',
-  code: '7f3a…c912',
-  first: 'GF-7K2M',
-  second: 'GF-4Q8D',
+  handler: 'Tama',
+  proofNumber: 'NL · KvK 70551298',
+  proofCode: '7f3a…c912',
+  firstShipment: 'GF-7K2M',
+  secondShipment: 'GF-4Q8D',
   reference: 'FB-0142',
 };
 

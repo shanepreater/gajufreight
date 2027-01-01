@@ -1,26 +1,20 @@
 import type { ReactNode } from 'react';
-import { Badge, type BadgeTone, Fact, Icon } from '../ui/basics.tsx';
+import { Badge, Fact, Icon } from '../ui/basics.tsx';
 import { useFormat } from '../ui/format.ts';
-import { type MessageId, T } from '../ui/language.tsx';
+import { T, useText } from '../ui/language.tsx';
 import { Cell } from '../ui/table.tsx';
 import { BADGE_ENDS, EXAMPLE, INSURANCE_ENDED, INSURANCE_ENDS, SHIFT_ENDS } from './example.ts';
-import type { Screen } from './frame.tsx';
-import { E, Go, Soon } from './parts.tsx';
+import { E, Go, Notice, type Screen, Soon } from './parts.tsx';
 
 const COLUMNS = ['team.column.name', 'team.column.role', 'team.column.signedIn', 'team.column.action'] as const;
+const STAFF = 'Ruud Janssen';
 const PEOPLE = [
   { name: EXAMPLE.owner, account: 'ak_3Bh…8Rw', role: 'owner' },
-  { name: 'Ruud Janssen', account: 'ak_5Pl…2Mc', role: 'staff' },
+  { name: STAFF, account: 'ak_5Pl…2Mc', role: 'staff' },
   { name: EXAMPLE.member, account: 'ak_9Jb…3Wx', role: 'handler' },
 ] as const;
 
-/** Who the company is, as its badge says it. */
-const Head = ({ tone, id }: { tone: BadgeTone; id: MessageId }) => (
-  <div className="row spread">
-    <span className="row"><strong>{EXAMPLE.legalName}</strong><Badge tone={tone}><T id={id} /></Badge></span>
-    <Go to="join" id="team.edit" />
-  </div>
-);
+const edit = <Go to="join/company" id="team.edit" />;
 
 function Record() {
   const { number, percent } = useFormat();
@@ -41,14 +35,15 @@ function Record() {
 
 function People() {
   const { time } = useFormat();
+  const text = useText();
   const signedIn = {
     owner: <T id="team.signedIn.now" />,
     staff: <T id="team.signedIn.no" />,
     handler: <T id="signIn.account.until" values={{ time: time(SHIFT_ENDS) }} />,
   };
   const action: Record<string, ReactNode> = {
-    staff: <Soon id="team.changeRole" />,
-    handler: <Go to="company/remove" id="team.remove" />,
+    staff: <Soon id="team.changeRole" name={text('team.changeRole.of', { name: STAFF })} />,
+    handler: <Go to="company/remove" id="team.remove" look="danger" name={text('team.remove.yes', EXAMPLE)} />,
   };
   return (
     <section className="card" aria-labelledby="people">
@@ -119,30 +114,11 @@ function Documents() {
   );
 }
 
-const Owner = () => (
-  <><Head tone="ok" id="team.state.owner" /><Record /><People /><Proof /><Documents /></>
-);
-
-/** What the company's state means for it, and one next step. */
-function State({ state, ended }: { state: 'checking' | 'rejected' | 'suspended'; ended?: number }) {
-  const { date } = useFormat();
-  const isWaiting = state === 'checking';
-  return (
-    <div className={`alert ${isWaiting ? 'info' : 'error'}`}>
-      <Icon name={isWaiting ? 'clock' : state === 'suspended' ? 'lock' : 'file'} />
-      <div>
-        <strong><T id={`team.${state}.title`} /></strong>
-        <p><T id={`team.${state}.text`} values={{ date: ended === undefined ? '' : date(ended) }} /></p>
-      </div>
-      {!isWaiting && <Go to="join/documents" id="team.rejected.action" primary />}
-    </div>
-  );
-}
+const Owner = () => <><Record /><People /><Proof /><Documents /></>;
 
 const Checking = () => (
   <>
-    <Head tone="warn" id="team.unverified" />
-    <State state="checking" />
+    <Notice tone="info" icon="clock" title="team.checking.title"><T id="team.checking.text" /></Notice>
     <section className="card">
       <h2><T id="team.people" /></h2>
       <p><T id="team.alone" /></p>
@@ -150,20 +126,40 @@ const Checking = () => (
     </section>
   </>
 );
-const Rejected = () => <><Head tone="warn" id="team.unverified" /><State state="rejected" ended={INSURANCE_ENDED} /></>;
-const Suspended = () => <><Head tone="error" id="team.state.suspended" /><State state="suspended" ended={INSURANCE_ENDS} /><Record /></>;
+
+function Rejected() {
+  const { date } = useFormat();
+  return (
+    <Notice tone="error" icon="file" title="team.rejected.title"
+      action={<Go to="join/documents" id="team.rejected.action" look="primary" />}>
+      <T id="team.rejected.text" values={{ date: date(INSURANCE_ENDED) }} />
+    </Notice>
+  );
+}
+
+function Suspended() {
+  const { date } = useFormat();
+  return (
+    <>
+      <Notice tone="error" icon="lock" title="team.suspended.title"
+        action={<Go to="join/documents" id="team.suspended.action" look="primary" />}>
+        <T id="team.suspended.text" values={{ date: date(INSURANCE_ENDS) }} />
+      </Notice>
+      <Record />
+    </>
+  );
+}
 
 const Remove = () => (
-  <section className="card stack max-w-[720px]">
-    <div className="alert warn">
-      <Icon name="alert" />
-      <div><strong><E id="team.remove.moving" /></strong><p><E id="team.remove.moving.text" /></p></div>
-    </div>
+  <section className="card stack">
+    <Notice tone="warn" icon="alert" title="team.remove.moving"><E id="team.remove.moving.text" /></Notice>
     <p><E id="team.remove.now" /></p>
     <p className="irreversible"><T id="team.remove.stays" /></p>
-    <div className="row"><Soon id="team.remove.yes" look="danger" /><Go to="company" id="team.remove.no" /></div>
+    <div className="row"><Soon id="team.remove.yes" look="danger" /><Go to="company/owner" id="team.remove.no" /></div>
   </section>
 );
+
+const COMMON = { title: 'team.title', lead: 'team.lead', action: edit } as const;
 
 /** A suspension never stops a shipment that's under way (ADR 0009). */
 export const COMPANY: Screen = {
@@ -171,10 +167,10 @@ export const COMPANY: Screen = {
   about: 'team.about',
   icon: 'shield',
   parts: {
-    owner: { name: 'team.state.owner', title: 'team.title', lead: 'team.lead', Body: Owner },
-    checking: { name: 'team.state.checking', title: 'team.title', lead: 'team.lead', Body: Checking },
-    rejected: { name: 'team.state.rejected', title: 'team.title', lead: 'team.lead', Body: Rejected },
-    suspended: { name: 'team.state.suspended', title: 'team.title', lead: 'team.lead', Body: Suspended },
-    remove: { name: 'team.state.remove', title: 'team.remove.title', Body: Remove },
+    owner: { name: 'team.state.owner', ...COMMON, badge: { tone: 'ok', id: 'team.state.owner' }, Body: Owner },
+    checking: { name: 'team.state.checking', ...COMMON, badge: { tone: 'warn', id: 'team.unverified' }, Body: Checking },
+    rejected: { name: 'team.state.rejected', ...COMMON, badge: { tone: 'warn', id: 'team.unverified' }, Body: Rejected },
+    suspended: { name: 'team.state.suspended', ...COMMON, badge: { tone: 'error', id: 'team.state.suspended' }, Body: Suspended },
+    remove: { name: 'team.state.remove', title: 'team.remove.title', width: 'form', Body: Remove },
   },
 };

@@ -1,13 +1,12 @@
 import { Tile } from '../ui/basics.tsx';
 import { T } from '../ui/language.tsx';
-import type { Screen } from './frame.tsx';
-import { E, Field, Soon } from './parts.tsx';
+import { E, Field, type Screen, Soon } from './parts.tsx';
 
 const KINDS = ['wrong', 'idea', 'other'] as const;
 const WRITTEN = 'The missing pallet page didn’t say who had it last.';
 
 const Write = () => (
-  <div className="card stack max-w-[720px]">
+  <div className="card stack">
     <fieldset>
       <legend><T id="feedback.kind" /></legend>
       {KINDS.map((kind) => (
@@ -25,7 +24,7 @@ const Write = () => (
 );
 
 const Sent = () => (
-  <div className="card empty max-w-[720px]"><Tile name="check" tone="success" /><p><E id="feedback.reference" /></p></div>
+  <div className="card empty"><Tile name="check" tone="success" /><p><E id="feedback.reference" /></p></div>
 );
 
 export const FEEDBACK: Screen = {
@@ -33,7 +32,7 @@ export const FEEDBACK: Screen = {
   about: 'feedback.about',
   icon: 'pen',
   parts: {
-    write: { name: 'feedback.write', title: 'feedback.title', lead: 'feedback.lead', Body: Write },
-    sent: { name: 'feedback.sent', title: 'feedback.thanks', Body: Sent },
+    write: { name: 'feedback.write', title: 'feedback.title', lead: 'feedback.lead', width: 'form', Body: Write },
+    sent: { name: 'feedback.sent', title: 'feedback.thanks', width: 'form', Body: Sent },
   },
 };

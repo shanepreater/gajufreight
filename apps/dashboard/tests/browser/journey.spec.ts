@@ -243,6 +243,10 @@ for (const { name, locale, words, stretched } of RUNS) {
             await arrived(page);
           }
           await expect(page.locator('main .app-nav a[aria-current]')).toHaveAttribute('href', part);
+          for (const end of [0, 1e6]) { // at the top and the bottom
+            await page.evaluate((y) => window.scrollTo(0, y), end);
+            await expect(page.locator('.soon-marker')).toBeInViewport({ ratio: 1 });
+          }
           await check(page, info, part.slice(1).replaceAll('/', '-'));
         }
       }

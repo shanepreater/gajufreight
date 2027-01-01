@@ -121,6 +121,8 @@ function Footer() {
 
 interface PageHeadProps {
   title: string;
+  /** In the browser's tab, if it says more. */
+  tab?: string;
   /** To the company's own list, or to somewhere else. */
   back?: boolean | { to: string; title: MessageId };
   badge?: ReactNode;
@@ -129,7 +131,7 @@ interface PageHeadProps {
 }
 
 /** Names the page, in the tab too, and moves focus to it after a link is followed. */
-export function PageHead({ title, back, badge, lead, children }: PageHeadProps) {
+export function PageHead({ title, tab = title, back, badge, lead, children }: PageHeadProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if ((window.history.state as { idx?: number } | null)?.idx) {
@@ -141,7 +143,7 @@ export function PageHead({ title, back, badge, lead, children }: PageHeadProps) 
   const app: MessageId = mode.practice ? 'tab.practice' : 'tab.live';
   return (
     <>
-      <title>{text(app, { page: title })}</title>
+      <title>{text(app, { page: tab })}</title>
       {back && (
         <Link className="crumb" to={back === true ? '/' : back.to}>
           <Icon name="back" /> {back === true ? <ListTitle /> : <T id={back.title} />}

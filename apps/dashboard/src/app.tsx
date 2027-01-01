@@ -43,7 +43,7 @@ function Screens() {
           <Route path="/shipments/:id/deliver" element={<StepPage key="deliver" step="deliver" />} />
           <Route path="/sign" element={<Sign />} />
           <Route path={COMING_SOON} element={<ComingSoon />} />
-          <Route path={`${COMING_SOON}/:screen/:part?`} element={<Preview />} />
+          <Route path={`${COMING_SOON}/:screen/:part`} element={<Preview />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Shell>

@@ -1,19 +1,15 @@
-import { type ComponentType, Fragment } from 'react';
+import { Fragment } from 'react';
 import { Link, NavLink, useParams } from 'react-router';
-import { Icon, type IconName, Tile } from '../ui/basics.tsx';
-import { type MessageId, T, useText } from '../ui/language.tsx';
+import { Badge, Tile } from '../ui/basics.tsx';
+import { T, useText } from '../ui/language.tsx';
 import { PageHead } from '../ui/shell.tsx';
 import { NotFound } from '../screens/not-found.tsx';
 import { COMPANY } from './company.tsx';
 import { EXAMPLE } from './example.ts';
 import { FEEDBACK } from './feedback.tsx';
 import { JOIN } from './join.tsx';
-import { COMING_SOON } from './parts.tsx';
+import { COMING_SOON, E, Notice, type Screen } from './parts.tsx';
 import { SIGN_IN } from './sign-in.tsx';
-
-/** One part of a screen: a step, or how it looks in another situation. */
-export interface Part { name: MessageId; title?: MessageId; lead?: MessageId; Body: ComponentType }
-export interface Screen { title: MessageId; about: MessageId; icon: IconName; parts: Record<string, Part> }
 
 /** Every designed screen that doesn't work yet (#217). When one is built for real, it leaves this list. */
 export const SCREENS: Record<string, Screen> = {
@@ -23,18 +19,20 @@ export const SCREENS: Record<string, Screen> = {
   feedback: FEEDBACK,
 };
 
+const WIDTH = { form: 'max-w-[720px]', phone: 'max-w-[390px]' };
+
 export function ComingSoon() {
   const text = useText();
   return (
     <>
       <PageHead title={text('soon.title')} back lead={<T id="soon.lead" />} />
       <ul className="queue card p-0">
-        {Object.entries(SCREENS).map(([path, { title, about, icon }]) => (
+        {Object.entries(SCREENS).map(([path, { title, about, icon, parts }]) => (
           <li key={path}>
             <Tile name={icon} />
             <div><strong id={path}><T id={title} /></strong><p className="muted text-sm"><T id={about} /></p></div>
             <span />
-            <Link className="btn" to={`${COMING_SOON}/${path}`} id={`${path}-look`}
+            <Link className="btn" to={`${COMING_SOON}/${path}/${Object.keys(parts)[0]}`} id={`${path}-look`}
               aria-labelledby={`${path}-look ${path}`}><T id="soon.look" /></Link>
           </li>
         ))}
@@ -44,24 +42,29 @@ export function ComingSoon() {
 }
 
 export function Preview() {
-  const { screen: path = '', part = '' } = useParams();
+  const { screen = '', part = '' } = useParams();
   const text = useText();
-  const parts = Object.hasOwn(SCREENS, path) ? Object.entries(SCREENS[path]?.parts ?? {}) : [];
-  const shown = (part ? parts.find(([key]) => key === part) : parts[0])?.[1];
+  const parts = Object.hasOwn(SCREENS, screen) ? Object.entries(SCREENS[screen]?.parts ?? {}) : [];
+  const shown = parts.find(([key]) => key === part)?.[1];
   if (!shown) return <NotFound />;
-  const { title, lead, name, Body } = shown;
+  const { name, title: id = name, lead, badge, action, width, Body } = shown;
+  const title = text(id, EXAMPLE);
   return (
-    <Fragment key={name}>
-      <PageHead title={text(title ?? name, EXAMPLE)} back={{ to: COMING_SOON, title: 'soon.title' }}
-        lead={lead && <T id={lead} values={EXAMPLE} />} />
-      <p className="alert warn"><Icon name="clock" /> <span><strong><T id="soon.title" /></strong><br /><T id="soon.example" /></span></p>
+    <Fragment key={part}>
+      <PageHead title={title} tab={text('soon.tab', { title })} back={{ to: COMING_SOON, title: 'soon.title' }}
+        badge={badge && <Badge tone={badge.tone}><T id={badge.id} /></Badge>} lead={lead && <E id={lead} />}>
+        {action}
+      </PageHead>
+      <Notice tone="warn" icon="clock" title="soon.title"><T id="soon.example" /></Notice>
       <nav className="app-nav flex-wrap" aria-label={text('soon.parts')}>
-        {parts.map(([key, each], index) => (
-          <NavLink key={key} end to={`${COMING_SOON}/${path}${index ? `/${key}` : ''}`}><T id={each.name} /></NavLink>
+        {parts.map(([key, each]) => (
+          <NavLink key={key} to={`${COMING_SOON}/${screen}/${key}`}><T id={each.name} /></NavLink>
         ))}
       </nav>
       {/* The browser refuses every control in here, so nothing can look live. */}
-      <fieldset className="stack mx-0 mb-0 mt-4 border-0 p-0" disabled aria-label={text('soon.title')}><Body /></fieldset>
+      <fieldset className={`stack mx-0 mb-0 mt-4 border-0 p-0 ${width ? WIDTH[width] : ''}`} disabled aria-label={text('soon.title')}><Body /></fieldset>
+      {/* Stays in view down a long page, so no picture of one can pass for the real thing. */}
+      <p className="soon-marker" aria-hidden="true"><T id="soon.marker" /></p>
     </Fragment>
   );
 }

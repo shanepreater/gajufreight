@@ -217,6 +217,9 @@
   .app-nav a:hover { text-decoration: underline; }
   .app-nav a[aria-current] { box-shadow: inset 0 -3px var(--gf-accent); }
 
+  /* An example of a screen still being built. Stays in view, so a picture of it says so. */
+  .soon-marker { position: sticky; bottom: 0.75rem; z-index: 10; width: fit-content; margin: 1rem auto 0; border: 1px solid var(--gf-warning); border-radius: var(--radius-pill); padding: 0.25rem 1rem; background: var(--gf-warning-surface); color: var(--gf-warning); font-size: var(--text-sm); font-weight: 700; text-align: center; }
+
   /* Practice mode: nothing is real. The bar stays in view and a frame runs round the page,
      so no screen, or screenshot of one, can pass for the live app. Used for nothing else. */
   .practice-bar { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; align-items: center; justify-content: space-between; padding: 0.5rem 1.25rem 0.25rem; background: var(--gf-practice); color: var(--gf-on-practice); font-size: var(--text-sm); }
