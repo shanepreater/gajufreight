@@ -106,6 +106,15 @@ it('shows an arbiter only that others have voted, not how, until they vote', asy
   expect(panel).not.toHaveTextContent('%');
 });
 
+it('shows a forwarder where its money stands after each payment', async () => {
+  open(`${COMING_SOON}/legs/board`);
+  const table = await screen.findByRole('table');
+  expect([...table.querySelectorAll('tbody td:last-child')].map((cell) => cell.textContent))
+    .toEqual(['-30 木', '-1,530 木', '-930 木', '-1,330 木', '170 木', '1,070 木']);
+  expect(screen.getByText('You keep (35.7%)')).toBeVisible();
+  expect(screen.getByText('At most 1,530 木 of your own money is out at once. You finish 1,070 木 ahead.')).toBeVisible();
+});
+
 it('tells both charges apart by name, since their buttons look the same', async () => {
   open(`${COMING_SOON}/charges/answer`);
   expect(await screen.findByRole('button', { name: 'Pay 120 木: Port storage (demurrage)' })).toBeVisible();
