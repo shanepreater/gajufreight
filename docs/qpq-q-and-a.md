@@ -137,6 +137,7 @@ The Tsuriai endpoints will be called something different then -- I'll make a pag
 | Testnet | `tsuriai.jp:4014` | Tsuriai Japan | 0.1.0+323 | No | Answers, but stuck at height 471,139 (2026-10-08), 1 peer |
 
 - **The outage.** Both `groot.*.gajumaru.io` hosts went down together. On mainnet only that endpoint was lost: the chain kept producing and finalising blocks through the others. Testnet stopped producing blocks, which suggests its only miner (spike round 2) was behind that host. Reads still work through `tsuriai.jp:4013`, but nothing submitted is mined.
+- **Checked 2027-01-01:** `groot.testnet.gajumaru.io:3013` is back, and agrees with `tsuriai.jp:4013` on the top block. We keep `tsuriai.jp:4013` as the default, because it answered throughout.
 - **Craig, 2026-10-19:** `tsuriai.jp:3013` serves mainnet and Tsuriai's testnet port is 4013 (his message also said 4014, which the guide doesn't list). Domain names and certificates for several HTTPS endpoints are coming, with GajuMobile updates. QPQ are close to opening up the node code so we can run our own backend, which he called "by far the most robust solution", particularly for heavy read-only queries and dry runs.
 - **For us:** any node will do for reads and for submitting signed transactions. But one node's word isn't enough for money: a client should skip nodes whose top block is old, and check finality against more than one node, or our own (ADR 0016). `110.5.20.120` doesn't report finality at all.
 

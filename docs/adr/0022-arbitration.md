@@ -2,7 +2,7 @@
 
 | | |
 | :--- | :--- |
-| **Status** | Accepted (2026-10-12, [decision log](../decision-log.md) #32). Amends [ADR 0002](0002-arbiter-panel.md) (panel and pay), [ADR 0006](0006-final-mile-proof-of-delivery.md) (who disputes a held delivery), [ADR 0011](0011-agreed-booking-terms.md) and [ADR 0015](0015-forwarder-led-quoting.md) point 8 (who sets the panel) and [ADR 0019](0019-verification-record.md) (roles on the verification record) |
+| **Status** | Accepted (2026-10-12, [decision log](../decision-log.md) #32). Amends [ADR 0002](0002-arbiter-panel.md) (panel and pay), [ADR 0006](0006-final-mile-proof-of-delivery.md) (who disputes a held delivery), [ADR 0011](0011-agreed-booking-terms.md) and [ADR 0015](0015-forwarder-led-quoting.md) point 8 (who sets the panel) and [ADR 0019](0019-verification-record.md) (roles on the verification record). [Decision #60](../decision-log.md) caps the fee at 15% of the amount in dispute, from the contracts' next version ([#225](https://github.com/shanepreater/gajufreight/issues/225)) |
 | **Last reviewed** | 2026-10-12 |
 | **Related** | [HLD §4](../hld.md#4-shipment-lifecycle) · [HLD §9.6](../hld.md#96-disputes) · [ADR 0006](0006-final-mile-proof-of-delivery.md) · [Threat model](../threat-model.md) T22, T34, T35 |
 
