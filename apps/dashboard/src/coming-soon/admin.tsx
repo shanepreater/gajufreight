@@ -11,6 +11,10 @@ const YOU = 2;
 const PROPOSAL_ENDS = new Date(2026, 10, 6, 16, 10).getTime();
 const ROUNDS = { from: 3, to: 2 };
 const LEAST = gajus(1);
+const WHY = 'Most deals settle after one or two.';
+
+const Admin = ({ index }: { index: number }) =>
+  index === YOU ? <T id="team.you" values={{ name: ADMINS[index] }} /> : ADMINS[index];
 
 function Settings() {
   const { duration, gaju, number, percent } = useFormat();
@@ -48,7 +52,7 @@ function Settings() {
         <h2><T id="admin.team" /></h2>
         <ul className="scan-list">
           {ADMINS.map((name, index) => (
-            <li key={name}><Icon name="shield" /><strong>{index === YOU ? <T id="team.you" values={{ name }} /> : name}</strong></li>
+            <li key={name}><Icon name="shield" /><strong><Admin index={index} /></strong></li>
           ))}
         </ul>
       </section>
@@ -63,6 +67,7 @@ function Review() {
       <h2><T id="admin.review.title" values={ROUNDS} /></h2>
       <dl className="facts">
         <Fact label="admin.review.by">{ADMINS[0]}</Fact>
+        <Fact label="charges.why">{WHY}</Fact>
         <Fact label="admin.review.affects"><T id="admin.review.affects.text" values={ROUNDS} /></Fact>
         <Fact label="admin.review.approvals"><T id="admin.review.approvals.text" values={{ count: 1, needed: 2 }} /></Fact>
         <Fact label="admin.review.ends"><T id="terms.about" values={{ time: deadline(PROPOSAL_ENDS) }} /></Fact>
@@ -78,7 +83,7 @@ const Propose = () => (
   <section className="card stack">
     <Field label="admin.column.setting" options={['admin.counters', 'admin.fee', 'admin.arbiters', 'admin.bookings', 'admin.confirm', 'admin.raise', 'admin.approve']} />
     <Field label="admin.propose.value" value="2" />
-    <Field label="charges.why" hint="admin.propose.why.hint" value="Most deals settle after one or two." rows={2} />
+    <Field label="charges.why" hint="admin.propose.why.hint" value={WHY} rows={2} />
     <Soon id="charges.review" look="primary" />
   </section>
 );
@@ -98,7 +103,7 @@ function Remove() {
       <fieldset>
         <legend><T id="admin.remove.who" /></legend>
         {ADMINS.map((name, index) => (
-          <label key={name} className="choice"><input type="radio" name="admin" defaultChecked={index === 1} /> {name}</label>
+          <label key={name} className="choice"><input type="radio" name="admin" defaultChecked={index === 1} /> <Admin index={index} /></label>
         ))}
       </fieldset>
       <Notice tone="warn" icon="alert" title="admin.remove.warn.title"><T id="admin.remove.warn" /></Notice>

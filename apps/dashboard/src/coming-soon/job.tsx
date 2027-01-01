@@ -3,7 +3,7 @@ import { useFormat } from '../ui/format.ts';
 import { T, useText } from '../ui/language.tsx';
 import { LoadText, RouteText } from '../ui/terms.tsx';
 import { PACKAGES, ROUTE } from './example.ts';
-import { E, Field, Go, Notice, type Screen, Soon } from './parts.tsx';
+import { E, Field, Notice, type Screen, Soon } from './parts.tsx';
 import { COLLECT, COLLECTED, CONFIRM_BY, DELIVER_BY, FIRST_QUOTE, LEGS_COST } from './trip.ts';
 
 const AGREED = LEGS_COST[1];
@@ -69,7 +69,7 @@ function Confirm() {
       <Facts />
       <dl className="facts">
         <Fact label="terms.confirmBy"><T id="terms.about" values={{ time: deadline(CONFIRM_BY) }} /></Fact>
-        <Fact label="sign.confirm.amount"><T id="job.confirm.pay" /></Fact>
+        <Fact label="sign.confirm.amount"><T id="request.nothing" /></Fact>
       </dl>
       <p className="irreversible"><E id="job.confirm.text" /></p>
       <Soon id="job.confirm" look="primary block" />
@@ -100,7 +100,7 @@ function Done() {
   return (
     <>
       <Notice tone="success" icon="check" title="job.done.title" values={{ leg: gaju(AGREED) }}><E id="job.done.text" /></Notice>
-      <section className="card stack"><h2><T id="job.done.extra" /></h2><div><Go to="charges/propose" id="charges.propose" /></div></section>
+      <section className="card stack"><h2><T id="job.done.extra" /></h2><div><Soon id="charges.propose" /></div></section>
     </>
   );
 }

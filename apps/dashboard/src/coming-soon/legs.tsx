@@ -12,10 +12,6 @@ const SEA = 'Tauwhare Lines';
 const ROAD = 'Peelland Transport';
 const KEEP = PRICE - LEGS_COST[0] - LEGS_COST[1] - FEE;
 
-const Beside = ({ main, children }: { main: ReactNode; children: ReactNode }) => (
-  <div className="grid items-start lg:grid-cols-[1.6fr_1fr]"><div className="stack">{main}</div><div className="stack">{children}</div></div>
-);
-
 function Legs({ second }: { second: { tone: BadgeTone; id: MessageId; action: ReactNode } }) {
   const { gaju } = useFormat();
   const text = useText();
@@ -68,7 +64,7 @@ function CashFlow() {
   const after = positions();
   const worst = after.reduce((low, each) => (each < low ? each : low), 0n);
   const label = (what: (typeof PAYMENTS)[number]['what']) => {
-    if (what === 'confirm') return <T id="legs.cash.confirm" />;
+    if (what === 'confirm') return <T id="confirm.title" />;
     if (what === 'delivery') return <T id="event.Delivery" />;
     if (typeof what === 'number') return <T id="legs.cash.lock" values={{ number: what }} />;
     return <T id="event.ScanIn" values={{ place: text(`place.${what}`) }} />;
@@ -81,10 +77,10 @@ function CashFlow() {
         <table className="table-rows">
           <thead><tr>{(['when', 'what', 'change', 'position'] as const).map((id) => <th key={id} scope="col"><T id={`legs.cash.${id}`} /></th>)}</tr></thead>
           <tbody>
-            {PAYMENTS.map(({ on, what, change }, index) => (
+            {PAYMENTS.map(({ on, what, change, done }, index) => (
               <tr key={what}>
                 <Cell label="legs.cash.when">{date(on)}</Cell>
-                <Cell label="legs.cash.what">{label(what)}</Cell>
+                <Cell label="legs.cash.what">{label(what)}{!done && <> <Badge tone=""><T id="legs.cash.expected" /></Badge></>}</Cell>
                 <Cell label="legs.cash.change"><span className="amount">{gaju(change)}</span></Cell>
                 <Cell label="legs.cash.position"><strong className="amount">{gaju(after[index] ?? 0n)}</strong></Cell>
               </tr>
@@ -112,7 +108,7 @@ function Add() {
   const { date, gaju } = useFormat();
   const text = useText();
   return (
-    <Beside main={
+    <div className="grid items-start lg:grid-cols-[1.6fr_1fr]">
       <section className="card stack">
         <div className="grid">
           <Field label="legs.add.from" value={text(`place.${ROUTE.by}`)} />
@@ -130,7 +126,6 @@ function Add() {
           options={['legs.add.confirm.you', 'legs.add.confirm.next', 'legs.add.confirm.other']} />
         <Soon id="charges.review" look="primary" />
       </section>
-    }>
       <section className="card">
         <h2><T id="legs.spend" /></h2>
         <dl className="facts">
@@ -140,12 +135,13 @@ function Add() {
         </dl>
         <p className="muted text-sm"><T id="legs.spend.limit" /></p>
       </section>
-    </Beside>
+    </div>
   );
 }
 
 function Quotes() {
   const { gaju } = useFormat();
+  const text = useText();
   return (
     <section className="card">
       <ul className="scan-list">
@@ -156,7 +152,7 @@ function Quotes() {
               <strong>{name}</strong> <Badge tone="ok"><T id="team.state.owner" /></Badge><br />
               <T id="terms.paid.delivery" values={{ amount: gaju(price) }} />
             </span>
-            <span className="row"><Soon id="quotes.accept" values={{ price: gaju(price) }} look="primary" /><Go to="counter/ask" id="counter.ask" /></span>
+            <span className="row"><Soon id="quotes.accept" values={{ price: gaju(price) }} look="primary" /><Soon id="counter.ask" name={text('legs.quotes.counter', { name })} /></span>
           </li>
         ))}
       </ul>
@@ -183,7 +179,7 @@ function Delivered() {
       <section className="card stack">
         <h2><T id="legs.delivered.proof" /></h2>
         <dl className="facts">
-          <Fact label="job.deliver">{dateTime(DELIVERED)}</Fact>
+          <Fact label="refund.delivered">{dateTime(DELIVERED)}</Fact>
           <Fact label="packages.title"><T id="sign.packages" values={{ here: 3, total: 3 }} /></Fact>
           <Fact label="legs.delivered.code"><Badge tone="ok"><T id="legs.delivered.matched" /></Badge></Fact>
         </dl>
