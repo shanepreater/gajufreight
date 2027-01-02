@@ -153,7 +153,7 @@ jobs:
         run: escript contracts/tools/check-toolchain.escript "$HOME/sophia"
 
       # The demo's traces must encode against the compiled contracts' ABI (contracts/test/README.md):
-      # a fixed sample of 300; all of them run locally in about 2.5 minutes.
+      # a fixed sample of 300, which must all be there.
       - name: Demo traces encode against the compiled contracts
         if: ${{ !cancelled() }}
         run: |
