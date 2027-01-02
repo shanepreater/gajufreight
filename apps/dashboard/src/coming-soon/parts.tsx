@@ -37,6 +37,12 @@ export const Go = ({ to, id, look = '' as Look, name }: ActionProps & { to: `${s
 export const Soon = ({ id, values, icon, look = '' as Look, name }: ActionProps & { values?: TextValues; icon?: IconName }) =>
   <button className={`btn ${look}`} type="button" aria-label={name}>{icon && <Icon name={icon} />} <E id={id} values={values} /></button>;
 
+/** A deadline as a time, with the block that really counts beside it (`BlockTime` in a real page). */
+export function By({ time, block }: { time: number; block: number }) {
+  const { deadline, number } = useFormat();
+  return <><T id="terms.about" values={{ time: deadline(time) }} /> <small><T id="terms.block" values={{ height: number(block) }} /></small></>;
+}
+
 interface NoticeProps { tone: Tone; icon: IconName; title: MessageId; values?: TextValues; children: ReactNode; action?: ReactNode }
 
 export const Notice = ({ tone, icon, title, values, children, action }: NoticeProps) => (

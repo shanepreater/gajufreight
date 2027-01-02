@@ -19,6 +19,7 @@ const PROBLEM = '“Pallet 2, the kitchenware, never arrived.”';
 
 const DELIVERED = new Date(2026, 9, 30, 10, 42).getTime();
 const RAISE_BY = new Date(2026, 10, 2, 16, 20).getTime();
+const RAISE_BLOCK = 1_206_447;
 const DECIDE_BY = new Date(2026, 10, 3, 14, 5).getTime();
 const DECIDE_BLOCK = 1_206_882;
 const WINDOW = 3 * 24 * 3_600_000 / BLOCK_MS;
@@ -174,11 +175,11 @@ function Raise() {
 }
 
 function Flagged() {
-  const { deadline } = useFormat();
+  const { deadline, number } = useFormat();
   const { held } = useFigures();
   return (
     <>
-      <Notice tone="warn" icon="alert" title="dispute.flagged.title" values={{ time: deadline(RAISE_BY) }}>
+      <Notice tone="warn" icon="alert" title="dispute.flagged.title" values={{ time: deadline(RAISE_BY), height: number(RAISE_BLOCK) }}>
         <E id="dispute.flagged.text" values={{ held }} />
       </Notice>
       <Beside main={<WentWrong />}><Deposit /><Locked /></Beside>
