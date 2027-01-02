@@ -85,6 +85,7 @@ Every change keeps these, and tests cover them:
 | Python auto-fix | `uv run ruff format . && uv run ruff check --fix .` |
 | Run everything locally | `infra/local/start.sh` |
 | Dashboard checks | `npm run check --prefix apps/dashboard` · `npm test --prefix apps/dashboard` · `npm run e2e --prefix apps/dashboard` (local) |
+| Dashboard pictures for a PR (local) | `npm start --prefix scripts/pictures -- http://localhost:3001 <pages…>` ([how](apps/dashboard/README.md)), never a script of your own |
 | Run API | `uv run uvicorn gajufreight_api.main:app --reload` |
 | Wireframe checks (local) | `npm run check --prefix scripts/wireframes` |
 | Brand CSS / checks | `npm run build:css --prefix scripts/wireframes` · `npm run check --prefix scripts/wireframes` |
