@@ -7,6 +7,7 @@ import { EXAMPLE, HELD, gajus } from '../src/coming-soon/example.ts';
 import { SCREENS } from '../src/coming-soon/frame.tsx';
 import { COMING_SOON } from '../src/coming-soon/parts.tsx';
 import { settle } from '../src/coming-soon/settlement.ts';
+import { COLLECT, COLLECTED, CONFIRM_BY } from '../src/coming-soon/trip.ts';
 import { answer, open } from './helpers.tsx';
 
 const asked = vi.fn(answer);
@@ -45,6 +46,7 @@ describe.each(PAGES)('%s', (path) => {
     expect(document.title).toContain('Coming soon');
     expect(page().querySelector('[aria-current="page"]')).toHaveAttribute('href', path);
     expect(page().textContent, 'a name or amount is missing').not.toMatch(/[{}]/);
+    for (const { name } of companies) expect(page(), 'a demo company is in an example').not.toHaveTextContent(name);
     for (const control of page().querySelectorAll('button, input, select, textarea')) expect(control).toBeDisabled();
     // A link only goes to another example, never to a real page, a wallet or another site.
     for (const link of page().querySelectorAll('a')) expect([COMING_SOON, ...PAGES]).toContain(link.getAttribute('href'));
@@ -64,6 +66,9 @@ it.each([
   ['dispute/reported', ['1,206,447']],
   ['dispute/deciding', ['1,206,882']],
   ['refund/ready', ['1,219,740']],
+  ['legs/waiting', ['1,206,780']],
+  ['job/confirm', ['1,206,780']],
+  ['admin/review', ['1,208,363']],
 ])('shows the block beside each deadline on %s', async (path, blocks) => {
   open(`${COMING_SOON}/${path}`);
   await screen.findByText(/made-up people and companies/);
@@ -118,6 +123,33 @@ it('shows an arbiter only that others have voted, not how, until they vote', asy
   const panel = await screen.findByRole('region', { name: 'The arbiters' });
   expect(panel).toHaveTextContent('Oresund ArbitrationVoted');
   expect(panel).not.toHaveTextContent('%');
+});
+
+it('shows a forwarder where its money stands after each payment', async () => {
+  open(`${COMING_SOON}/legs/board`);
+  const table = await screen.findByRole('table');
+  expect([...table.querySelectorAll('tbody td:last-child')].map((cell) => cell.textContent))
+    .toEqual(['-30 木', '-1,530 木', '-930 木', '-1,330 木', '170 木', '1,070 木']);
+  expect(screen.getAllByText('To come')).toHaveLength(3);
+  expect(screen.getByText('You keep (35.7%)')).toBeVisible();
+  expect(screen.getByText(/at most 1,530 木 of your own money is out at once, and you finish 1,070 木 ahead/)).toBeVisible();
+});
+
+it('has a carrier confirm before it collects, since the forwarder can cancel until then', async () => {
+  expect(CONFIRM_BY).toBeLessThan(COLLECT);
+  expect(COLLECT).toBeLessThanOrEqual(COLLECTED);
+  open(`${COMING_SOON}/job/confirm`);
+  expect(await screen.findByText(/Don't set off until you've confirmed/)).toBeVisible();
+});
+
+it('tells two quotes for a leg apart by name', async () => {
+  open(`${COMING_SOON}/legs/quotes`);
+  expect(await screen.findByRole('button', { name: 'Ask for another price: Peelland Transport' })).toBeVisible();
+});
+
+it('gives the admin who approves a change the reason for it', async () => {
+  open(`${COMING_SOON}/admin/review`);
+  expect(await screen.findByText('Most deals settle after one or two.')).toBeVisible();
 });
 
 it('tells both charges apart by name, since their buttons look the same', async () => {

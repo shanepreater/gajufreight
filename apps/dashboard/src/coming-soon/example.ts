@@ -14,6 +14,7 @@ export const EXAMPLE = {
   proofCode: '7f3a…c912',
   firstShipment: 'GF-7K2M',
   secondShipment: 'GF-4Q8D',
+  thirdShipment: 'GF-9T3W',
   reference: 'FB-0142',
   shipper: 'Kowhai Lamps',
   forwarder: 'Halden Forwarding',
