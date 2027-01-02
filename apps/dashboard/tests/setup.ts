@@ -10,4 +10,7 @@ beforeEach(() => {
   // jsdom has no popovers; the browser tests cover them.
   localStorage.setItem('gf-language', 'en-GB');
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
