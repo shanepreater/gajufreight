@@ -14,7 +14,7 @@ export default tseslint.config(
     files: ['tests/browser/**'],
     rules: {
       'no-restricted-syntax': ['error', {
-        selector: 'Property[key.name="fullPage"]',
+        selector: ':matches(Property[key.name="fullPage"], Property[key.value="fullPage"])',
         message: "fullPage leaves the practice frame partway down the page. Use picture() from picture.ts.",
       }],
     },
