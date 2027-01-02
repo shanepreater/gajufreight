@@ -1,7 +1,7 @@
 {
   "name": "gajufreight-wireframe-checks",
   "private": true,
-  "description": "Brand CSS build and local browser checks for docs/brand and docs/wireframes (not run in CI)",
+  "description": "Brand CSS build and checks for docs/brand, docs/wireframes and the app's colours (CI runs only check-brand)",
   "type": "module",
   "engines": {
     "node": ">=24"
