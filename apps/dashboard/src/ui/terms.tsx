@@ -7,7 +7,7 @@ import { T, useText } from './language.tsx';
 import { packageCount, sharesOf } from './shipment.ts';
 
 /** What's paid when, a line for each. A stage's place can be any text, so one we don't know is pointed out. */
-export function PaidWhen({ terms: { price, schedule } }: { terms: Terms }) {
+export function PaidWhen({ terms: { price, schedule } }: { terms: Pick<Terms, 'price' | 'schedule'> }) {
   const { gaju } = useFormat();
   const text = useText();
   return sharesOf(price, schedule).filter(({ amount }) => amount > 0n).map(({ place, amount }) => {

@@ -4,7 +4,7 @@ import { type MessageId, T, knownMessage, useText } from './language.tsx';
 
 export type IconName =
   | 'ship' | 'truck' | 'door' | 'crane' | 'box' | 'check' | 'clock' | 'lock' | 'alert' | 'cross'
-  | 'file' | 'shield' | 'copy' | 'open' | 'back' | 'pen' | 'offline' | 'coin' | 'down';
+  | 'file' | 'shield' | 'copy' | 'open' | 'back' | 'pen' | 'offline' | 'coin' | 'down' | 'scales';
 
 /** Decoration beside a word, never on its own. */
 export const Icon = ({ name }: { name: IconName }) => (
@@ -24,6 +24,9 @@ export const Badge = ({ tone, children }: { tone: BadgeTone; children: ReactNode
 export function Fact({ label, children }: { label: MessageId; children: ReactNode }) {
   return <div><dt><T id={label} /></dt><dd>{children}</dd></div>;
 }
+
+/** Between the parts of a sum. */
+export const Op = ({ sign }: { sign: string }) => <div className="op" aria-hidden="true">{sign}</div>;
 
 export function Loading({ id }: { id: MessageId }) {
   return (

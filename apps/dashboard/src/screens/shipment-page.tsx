@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router';
 import { useShipment, useShipments } from '../api/client.ts';
 import type { Shipment, Status } from '../api/schemas.ts';
-import { Badge, type BadgeTone, Fact, Icon, Loading, OutOfDate, Problem } from '../ui/basics.tsx';
+import { Badge, type BadgeTone, Fact, Icon, Loading, Op, OutOfDate, Problem } from '../ui/basics.tsx';
 import { placeId, useCast } from '../ui/company.tsx';
 import { EventText, isRepeat } from '../ui/event.tsx';
 import { shortAddress, useFormat } from '../ui/format.ts';
@@ -127,8 +127,6 @@ const PART: Record<PartState, { row: string; tone: BadgeTone }> = {
   held: { row: '', tone: 'money' },
   unpaid: { row: 'refunded', tone: '' },
 };
-
-const Op = ({ sign }: { sign: string }) => <div className="op" aria-hidden="true">{sign}</div>;
 
 function Payment({ shipment }: { shipment: Shipment }) {
   const { gaju, number } = useFormat();

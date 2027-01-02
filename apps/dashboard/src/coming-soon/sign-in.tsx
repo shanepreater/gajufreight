@@ -4,7 +4,6 @@ import { T } from '../ui/language.tsx';
 import { EXAMPLE, NEXT_SHIFT_ENDS, SHIFT_ENDS } from './example.ts';
 import { E, Go, type Screen, Soon, WalletBox } from './parts.tsx';
 
-const PORT = 'Noordkade Port Services';
 const NEXT = 'Anahera P.';
 const ACCOUNT = 'ak_6Tn…3Qa';
 
@@ -34,7 +33,7 @@ function Reopen() {
     <>
       <div className="empty py-6">
         <Tile name="lock" />
-        <p>{PORT}<br /><T id="signIn.until" values={{ time: time(SHIFT_ENDS) }} /></p>
+        <p>{EXAMPLE.port}<br /><T id="signIn.until" values={{ time: time(SHIFT_ENDS) }} /></p>
       </div>
       <Soon id="signIn.lock" look="primary block" />
       <Soon id="signIn.pin" look="block" />
@@ -60,7 +59,7 @@ function Account() {
   const { time } = useFormat();
   return (
     <>
-      <p className="m-0"><strong>{EXAMPLE.handler}</strong><br />{PORT}</p>
+      <p className="m-0"><strong>{EXAMPLE.handler}</strong><br />{EXAMPLE.port}</p>
       <dl className="facts">
         <Fact label="signIn.account.role"><T id="team.role.handler" /></Fact>
         <Fact label="signIn.account.address"><span className="mono">{ACCOUNT}</span></Fact>
