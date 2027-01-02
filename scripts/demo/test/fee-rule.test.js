@@ -29,4 +29,10 @@ for (const { price, fee_bps, min_fee, fee } of cases) {
   });
 }
 
+// Nothing here runs the contract, so check what it passes too: only a live replay would notice.
+test('the contract passes its fee rule the terms fixed with the quote, and the price', () => {
+  const calls = read('src/shipment-escrow.aes').match(/(?<!function )\bfee_due\(.*?\)/g);
+  assert.deepEqual(calls, ['fee_due(f.fee_bps, f.min_fee, t.price)']);
+});
+
 test('the limit has one value', () => assert.equal(MAX_FEE_BPS, cap_bps));

@@ -93,21 +93,7 @@ function assertConserved(w, id) {
 }
 
 describe('feeDue (on the price)', () => {
-  const terms = { feeBps: 100, minFee: 50n };
-  for (const [price, due, why] of [
-    [1n, 0n, 'the 10% cap rounds a tiny price down to nothing'],
-    [100n, 10n, 'the minimum is held to 10% of the price'],
-    [500n, 50n, 'exactly the minimum, which is also 10%'],
-    [4_999n, 50n, 'the minimum beats 1% (49)'],
-    [5_000n, 50n, '1% equals the minimum'],
-    [5_100n, 51n, '1% beats the minimum'],
-    [999_999n, 9_999n, '1% rounds down'],
-  ]) {
-    test(`${price} → ${due} (${why})`, () => assert.equal(feeDue(terms, price), due));
-  }
-  test('at the 10% rate cap the fee is exactly 10%', () => {
-    assert.equal(feeDue({ feeBps: MAX_FEE_BPS, minFee: 0n }, 12_345n), 1_234n);
-  });
+  // Every other case is in fee-rule.test.js, which holds the contract to them too.
   test('the owner’s examples: 1,000 → 10, 50 → 1 (minimum), 5 → 0.5 (10% wins), in tenths', () => {
     const gaju = { feeBps: 100, minFee: 10n };
     assert.deepEqual([10_000n, 500n, 50n].map((p) => feeDue(gaju, p)), [100n, 10n, 5n]);

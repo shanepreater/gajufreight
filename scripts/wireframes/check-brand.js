@@ -84,7 +84,7 @@ export function checkBrand({ css, guide, chart, pages = [], logos = [], built = 
   for (const [file, html] of pages) if (/<[^>]*\sstyle\s*=/i.test(html)) problems.push(`${file}: inline style= (use a utility or component class)`);
   for (const [file, out] of built) if (/\\\[\\?#/.test(out)) problems.push(`${file}: arbitrary colour utility (use a brand token)`);
   for (const [file, source] of app) {
-    const code = source.replace(/\/\*[\s\S]*?\*\/|(?<!:)\/\/.*/g, ''); // an issue number in a comment looks like a colour
+    const code = source.replace(/(?<=^|[\s{])(?:\/\*[\s\S]*?\*\/|\/\/.*)/gm, ''); // an issue number in a comment looks like a colour
     const own = code.match(/#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i);
     if (own) problems.push(`${file}: its own colour "${own[0]}" (use a brand token)`);
   }
@@ -100,7 +100,7 @@ function main() {
     pages: [brandDir, wireframesDir].flatMap((dir) => readdirSync(dir).filter((f) => f.endsWith('.html'))
       .map((f) => [relative(root, join(dir, f)), readFileSync(join(dir, f), 'utf8')])),
     logos: readdirSync(join(brandDir, 'logo')).filter((f) => f.endsWith('.svg')).map((f) => [`logo/${f}`, read(`logo/${f}`)]),
-    app: readdirSync(appDir, { recursive: true }).filter((f) => /\.(tsx?|css)$/.test(f))
+    app: ['../index.html', ...readdirSync(appDir, { recursive: true }).filter((f) => /\.(tsx?|css)$/.test(f))]
       .map((f) => [relative(root, join(appDir, f)), readFileSync(join(appDir, f), 'utf8')]),
     built: ENTRIES.map(([, out]) => [out, readFileSync(join(root, out), 'utf8')]),
   });
