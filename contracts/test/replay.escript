@@ -52,6 +52,7 @@ main([Mode | Args]) when Mode =:= "plan"; Mode =:= "encode" ->
              end,
     Opts = options(Args, Budget#{traces => default_traces(), libs => "zx", limit => all, seed => 1}),
     ok = load_chain_tx(maps:get(libs, Opts)),
+    register(create_queue, spawn_link(fun create_queue/0)),
     Chosen = select(load(maps:get(traces, Opts)), Opts),
     case Mode of
         "plan" -> plan(Chosen, Opts);
@@ -63,6 +64,7 @@ main(["run" | Args]) ->
                            node => "tsuriai.jp:4013", concurrency => 8,
                            funder => filename:join([root(), "gaju-private", "testnet-funder.json"])}),
     ok = load_chain_tx(maps:get(libs, Opts)),
+    register(create_queue, spawn_link(fun create_queue/0)),
     Chosen = select(load(maps:get(traces, Opts)), Opts),
     live(Chosen, Opts);
 main(_) ->
@@ -135,12 +137,21 @@ plan(Chosen, Opts) ->
 %% Builds and signs every step of every chosen trace with made-up nonces and addresses, as the
 %% runner will: proves each argument converts to the contract's types before money is spent.
 encode_all(Chosen) ->
+    Cores = erlang:system_info(schedulers_online),
+    compile_ahead(Chosen, Cores),
     self_check(),
-    Results = [{maps:get("id", T), encode_trace(T)} || T <- Chosen],
+    Results = pmap(fun(T) -> {maps:get("id", T), encode_trace(T)} end, Chosen, Cores),
     Failed = [{Id, Why} || {Id, {error, Why}} <- Results],
     [io:format(standard_error, "~s: ~s~n", [Id, Why]) || {Id, Why} <- Failed],
     io:format("encoded ~b of ~b traces offline~n", [length(Results) - length(Failed), length(Results)]),
     Failed =:= [] orelse halt(1).
+
+%% Everything the traces need compiled, each once, so no two processes compile the same thing.
+compile_ahead(Chosen, Cores) ->
+    Platforms = lists:usort([P || T <- Chosen, #{"platform" := P} <- steps(T)]),
+    Escrows = [fun() -> compiled("ShipmentEscrow", P, bind(P, contract, #{addresses => #{}})) end || P <- Platforms],
+    Kinds = [fun() -> aaci(Kind) end || Kind <- ["Platform", "QuoteRequest", "ShipmentEscrow"]],
+    pmap(fun(Compile) -> Compile() end, Kinds ++ Escrows, Cores).
 
 encode_trace(T) ->
     Run = #{addresses => #{}, offset => 500000 - 1,
@@ -170,8 +181,9 @@ build(S = #{"op" := "deploy", "contract" := Kind}, Run) ->
     Compiled = compiled(Kind, maps:get("platform", S, undefined), Run),
     Args = args(Kind, "init", maps:get("args", S), Run),
     {Caller, Secret} = account(maps:get("caller", S), Run),
-    case hz:contract_create_built(Caller, 1, ?GAS, ?GAS_PRICE, int(maps:get("value", S)), 1000,
-                                  Compiled, {fate, Args}) of
+    case one_create_at_a_time(fun() ->
+             hz:contract_create_built(Caller, 1, ?GAS, ?GAS_PRICE, int(maps:get("value", S)), 1000, Compiled, {fate, Args})
+         end) of
         {ok, Tx} -> _ = hz:sign_tx(Tx, Secret, "groot.testnet"),
                     bind(maps:get("as", S, undefined), contract, Run);
         Error -> throw({fail, io_lib:format("deploy ~s: ~p", [Kind, Error])})
@@ -432,10 +444,7 @@ unsigned(S = #{"op" := "deploy", "contract" := Kind}, Caller, Run) ->
     Compiled = compiled(Kind, maps:get("platform", S, undefined), Run),
     Args = args(Kind, "init", maps:get("args", S), Run),
     {Nonce, TTL} = chain_tx:nonce_ttl(Caller),
-    %% Hakuzaru 0.9.1 bundles a create's source by moving the whole VM into a temporary
-    %% directory and deleting it, so concurrent creates would pull the working directory out
-    %% from under each other. One at a time.
-    {ok, Tx} = global:trans({hakuzaru_bundle, self()}, fun() ->
+    {ok, Tx} = one_create_at_a_time(fun() ->
         hz:contract_create_built(Caller, Nonce, ?LIVE_GAS, ?GAS_PRICE, int(maps:get("value", S)),
                                  TTL, Compiled, {fate, Args})
     end),
@@ -447,6 +456,17 @@ unsigned(S = #{"contract" := Label, "function" := Fun}, Caller, Run) ->
     {ok, Tx} = hz:contract_call(Caller, Nonce, ?LIVE_GAS, ?GAS_PRICE, int(maps:get("value", S)), TTL,
                                 aaci(Kind), contract(Label, Run), Fun, {fate, Args}),
     Tx.
+
+%% Hakuzaru 0.9.1 bundles a create's source by moving the whole VM into a temporary directory and
+%% deleting it, so concurrent creates would pull the working directory out from under each other.
+%% Callers queue for it: `global:trans` would sleep for random times between tries.
+one_create_at_a_time(Create) ->
+    create_queue ! {next, self()},
+    receive {create_queue, go} -> ok end,
+    try Create() after create_queue ! {done, self()} end.
+
+create_queue() ->
+    receive {next, Caller} -> Caller ! {create_queue, go}, receive {done, Caller} -> create_queue() end end.
 
 %% The call's outcome against the trace's: the same error code, or success with the same result.
 %% A contract a call creates gets its label here, from the address the chain returned.
