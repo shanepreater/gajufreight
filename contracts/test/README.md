@@ -40,7 +40,7 @@ escript contracts/test/replay.escript run    [options]   # replay on a node and 
 - **Why that check exists.** Hakuzaru 0.9.1's `{erlang, …}` conversion leaves `hash` and `bytes` values as bare binaries, which FATE serialises as strings. So the runner wraps them as `{bytes, …}` itself and passes `{fate, …}`. The tx-builder uses the Sophia-literal path, so it isn't affected.
 - **Rebuilt hashes aren't checked against the chain here.** `encode` proves they convert, not that they're the value the contract computes. The first live run pins them: a wrong terms hash fails `accept` with `TERMS_CHANGED`, and a wrong job hash fails `book` with `NOT_AGREED`.
 
-All 1,759 replayable traces encode. CI encodes a fixed sample of them on every PR, so a demo change the contracts' ABI can't carry fails before any chain run. Running all of them locally takes about 2.5 minutes.
+All 1,760 replayable traces encode. CI encodes a fixed sample of them on every PR, so a demo change the contracts' ABI can't carry fails before any chain run. Running all of them locally takes about a minute.
 
 `run` does what `encode` does, then sends each step and compares it:
 

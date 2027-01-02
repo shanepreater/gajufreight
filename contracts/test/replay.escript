@@ -56,7 +56,7 @@ main([Mode | Args]) when Mode =:= "plan"; Mode =:= "encode" ->
     Chosen = select(load(maps:get(traces, Opts)), Opts),
     case Mode of
         "plan" -> plan(Chosen, Opts);
-        "encode" -> encode_all(Chosen)
+        "encode" -> enough(Chosen, Opts), encode_all(Chosen)
     end;
 main(["run" | Args]) ->
     Opts = options(Args, #{max_blocks => 0, max_value => 1000000000000000000,
@@ -123,6 +123,11 @@ funding(T) ->
                         maps:update_with(Caller, fun(V) -> V + Need end, Need + ?LIVE_GAS * ?GAS_PRICE, Acc)
                 end, #{}, transactions(T)).
 
+%% So a recorder that writes nothing, or nothing replayable, can't pass as a check.
+enough(Chosen, #{limit := Limit}) ->
+    Wanted = case Limit of all -> 1; N -> max(1, N) end,
+    length(Chosen) >= Wanted orelse abort("only ~b replayable traces, wanted ~b or more", [length(Chosen), Wanted]).
+
 plan(Chosen, Opts) ->
     Total = lists:sum([lists:sum(maps:values(funding(T))) || T <- Chosen]),
     Txs = lists:sum([length(transactions(T)) || T <- Chosen]),
@@ -147,7 +152,9 @@ encode_all(Chosen) ->
     Failed =:= [] orelse halt(1).
 
 %% Everything the traces need compiled, each once, so no two processes compile the same thing.
+%% The compiler loads its own application on first use, and two doing so at once crash, so that comes first.
 compile_ahead(Chosen, Cores) ->
+    ok = application:load(sophia),
     Platforms = lists:usort([P || T <- Chosen, #{"platform" := P} <- steps(T)]),
     Escrows = [fun() -> compiled("ShipmentEscrow", P, bind(P, contract, #{addresses => #{}})) end || P <- Platforms],
     Kinds = [fun() -> aaci(Kind) end || Kind <- ["Platform", "QuoteRequest", "ShipmentEscrow"]],
@@ -681,7 +688,7 @@ report(Results) ->
 
 %% ── Contracts, accounts and addresses ────────────────────────────────────────────────────
 
-%% Resolved once, while the working directory is still the caller's (see unsigned/3).
+%% Resolved once, while the working directory is still the caller's (see one_create_at_a_time/1).
 root() ->
     cached(root, fun() ->
         filename:dirname(filename:dirname(filename:dirname(filename:absname(escript:script_name()))))
