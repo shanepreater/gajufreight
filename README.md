@@ -57,7 +57,7 @@ Run the same checks locally with the commands in [AGENTS.md](AGENTS.md#commands)
 | `packages/` | Shared `grids` and `chain-types` libraries |
 | `apps/dashboard/` | Web UI |
 | `infra/` | Local demo chain and deployment config |
-| `scripts/` | `demo` (customer demo) and `ci` (repo convention checks) |
+| `scripts/` | `demo` (customer demo), `ci` (repo convention checks), `wireframes` (brand and wireframe checks) and `pictures` (dashboard pictures for PRs) |
 | `.github/` | CI and CodeQL workflows, Dependabot, PR template |
 | `docs/` | Design docs, ADRs, references |
 

@@ -29,11 +29,12 @@ await Promise.all(LOOKS.map(async ({ name, stretched, ...look }) => {
     if (stretched) await context.addInitScript(() => sessionStorage.setItem('gf-stretched', '1'));
     for (const path of pages) {
       const page = await context.newPage();
-      const file = `${path.slice(1).replaceAll('/', '-') || 'home'}-${name}-${size}`;
+      const file = `${path.replace(/^\//, '').replaceAll('/', '-') || 'home'}-${name}-${size}`;
       const complaints = watch(page);
       try {
         await page.goto(path);
         await page.locator('main h1').waitFor();
+        await page.waitForFunction(() => !document.querySelector('.skeleton')); // still loading
         await page.evaluate(() => document.fonts.ready);
         const extra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         if (extra > 0) complaints.push(`${extra}px wider than the screen`);

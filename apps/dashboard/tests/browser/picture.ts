@@ -6,6 +6,7 @@ export { chromium, devices } from '@playwright/test';
 /**
  * A picture of the whole page. The practice frame and the "Coming soon" marker are fixed to the window,
  * so the window is made as tall as the page: Playwright's `fullPage` would leave them partway down.
+ * Only practice mode has the frame, so looking for it first also keeps real data out of the pictures.
  */
 export async function picture(page: Page, path: string) {
   const size = page.viewportSize() ?? { width: 0, height: 0 };
