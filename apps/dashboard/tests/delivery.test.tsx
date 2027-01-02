@@ -1,12 +1,14 @@
 /** Scan-in, delivery and the customer's page. */
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { mode } from '#mode';
 import type { Shipment } from '../src/api/schemas.ts';
 import { type Action, load, open as ask, save, sign, tick } from '../src/practice/world.ts';
 import { labelFrom } from '../src/screens/package-check.tsx';
-import { answer, changed, event, idOf, inMenu, instead, open, refuse, walletOf } from './helpers.tsx';
+import {
+  FINAL, REFRESHED, RETRIED, answer, changed, event, idOf, inMenu, instead, later, open, refuse, startClock, walletOf,
+} from './helpers.tsx';
 
 const actAs = (name: string) => sessionStorage.setItem('gf-company', idOf(name));
 /** The samples: 0 paid out, 1 past Yantian with 3,000 木 agreed, 2 quoted, 3 new. */
@@ -42,9 +44,6 @@ const sentTo = (path: string) => {
 
 beforeEach(() => {
   mode.fetch = answer;
-});
-afterEach(() => {
-  vi.useRealTimers();
 });
 
 it.each([['p2', 'P2'], [' 2 ', 'P2'], ['２', 'P2'], ['P 12', 'P12'], ['x9', 'X9'], ['  ', '']])('reads the label "%s" as "%s"', (typed, label) => {
@@ -211,6 +210,7 @@ describe('a scan-in someone else made first', () => {
   });
 
   it('is recorded, but never said to have paid', async () => {
+    startClock();
     const user = await toSigning();
     // Another confirmer records it, so this request still stands.
     happened({
@@ -218,9 +218,10 @@ describe('a scan-in someone else made first', () => {
       body: { signer: walletOf('Brabant'), location: 'NLRTM', packages: ['P1', 'P2', 'P3'], note: '' },
     });
     await user.click(screen.getByRole('button', { name: 'Sign for me' }));
-    expect(await screen.findByText(/this one paid nothing/, undefined, { timeout: 12_000 })).toBeVisible();
+    await later(FINAL);
+    expect(await screen.findByText(/this one paid nothing/)).toBeVisible();
     expect(screen.queryByText(/has been paid to/)).toBeNull();
-  }, 20_000);
+  });
 });
 
 it.each([['Maasvlakte', 'deliver'], ['Brabant', 'deliver'], ['Aroha', 'scan-in']])('does not let %s open %s out of turn', async (name, step) => {
@@ -285,6 +286,7 @@ describe('the customer', () => {
   });
 
   it('gets a code that comes after the page was opened', async () => {
+    startClock();
     scannedAtRotterdam();
     let hasCode = false;
     mode.fetch = async (path, init) => {
@@ -296,13 +298,16 @@ describe('the customer', () => {
     await screen.findByText('Glassware');
     expect(screen.queryByText(shownCode())).toBeNull();
     hasCode = true;
-    expect(await screen.findByText(shownCode(), undefined, { timeout: 7000 })).toBeVisible();
-  }, 12_000);
+    await later(REFRESHED);
+    expect(await screen.findByText(shownCode())).toBeVisible();
+  });
 
   it('is told when their goods could not be looked up, not that there are none', async () => {
+    startClock();
     instead({ '/goods': refuse('INTERNAL_ERROR', 500) });
     open();
-    expect(await screen.findByRole('alert', undefined, { timeout: 5000 })).toBeVisible();
+    await later(RETRIED);
+    expect(await screen.findByRole('alert')).toBeVisible();
     expect(screen.queryByText('Nothing on its way')).toBeNull();
     mode.fetch = answer;
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
@@ -310,12 +315,14 @@ describe('the customer', () => {
   });
 
   it('is told when the page has stopped updating', async () => {
+    startClock();
     open(`/shipments/${sample(1)}`);
     await screen.findByText(/appears here when the goods/);
     mode.fetch = () => Promise.reject(new Error('offline'));
-    expect(await screen.findByText('This may be out of date', undefined, { timeout: 12_000 })).toBeVisible();
+    await later(REFRESHED + RETRIED);
+    expect(await screen.findByText('This may be out of date')).toBeVisible();
     expect(screen.queryByText(/money/i, { selector: 'main *' })).toBeNull();
-  }, 15_000);
+  });
 
   it("sees the ports' scans, not one the forwarder made", async () => {
     changed('/api/shipments', (shipment) => ({
@@ -343,19 +350,20 @@ it.each(['Aroha', 'Tasman', 'Brabant', 'Maasvlakte'])('never shows %s the code',
 });
 
 it('updates the timeline without a reload, and calls nothing paid before it is final', async () => {
+  startClock();
   open(`/shipments/${sample(1)}`);
   const stages = await screen.findByRole('list', { name: 'Stage payments' });
   const rotterdam = () => within(stages).getAllByRole('listitem')[1];
   expect(rotterdam()).toHaveTextContent('Locked');
   const steps = () => within(screen.getByRole('region', { name: "What's happened" })).getAllByRole('listitem');
   const before = steps().length;
-  vi.useFakeTimers({ now: Date.now(), toFake: ['Date'] }); // so it can't become final meanwhile
-  scannedAtRotterdam(3000);
-  await waitFor(() => { expect(rotterdam()).toHaveTextContent('Releasing'); }, { timeout: 7000 });
+  scannedAtRotterdam(0);
+  await later(5000); // one refresh, a second before it's final
+  await waitFor(() => { expect(rotterdam()).toHaveTextContent('Releasing'); });
   expect(steps().length).toBeGreaterThan(before);
-  vi.setSystemTime(Date.now() + 10_000);
-  await waitFor(() => { expect(rotterdam()).toHaveTextContent('Paid'); }, { timeout: 7000 });
-}, 20_000);
+  await later(REFRESHED);
+  await waitFor(() => { expect(rotterdam()).toHaveTextContent('Paid'); });
+});
 
 it('says a delivery that was not proven still has its last payment locked', async () => {
   scannedAtRotterdam();

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mode } from '#mode';
 import type { Shipment } from '../src/api/schemas.ts';
 import { load } from '../src/practice/world.ts';
-import { answer, changed, idOf, instead, open, refuse, walletOf } from './helpers.tsx';
+import { FINAL, RETRIED, answer, changed, idOf, instead, later, open, refuse, startClock, walletOf } from './helpers.tsx';
 
 const actAs = (name: string) => sessionStorage.setItem('gf-company', idOf(name));
 /** The samples: 0 paid out, 1 on its way, 2 with two quotes in, 3 new. */
@@ -51,6 +51,7 @@ it('says what to fix before a quote is sent', async () => {
 });
 
 it('sends exactly the terms shown, and says what the forwarder will pay', async () => {
+  startClock();
   const user = userEvent.setup();
   actAs('Tasman');
   const id = sample(3);
@@ -68,7 +69,8 @@ it('sends exactly the terms shown, and says what the forwarder will pay', async 
     },
   });
   await user.click(screen.getByRole('button', { name: 'Sign for me' }));
-  expect(await screen.findByText('Your quote is sent', undefined, { timeout: 12_000 })).toBeVisible();
+  await later(FINAL);
+  expect(await screen.findByText('Your quote is sent')).toBeVisible();
   expect(screen.getByText(/^Next it's Aroha Home Goods/)).toBeVisible();
   await user.click(screen.getByRole('link', { name: 'View the shipment' }));
   expect(await screen.findByText(/Aroha Home Goods can accept this/)).toBeVisible();
@@ -212,21 +214,25 @@ it.each(['quote', 'book', 'confirm'])('does not open the %s step for a company w
 });
 
 it('keeps the title and the way back when the fee can\'t be looked up', async () => {
+  startClock();
   actAs('Tasman');
   changed('/api/shipments', booked(Math.floor(Date.now() / 180_000)));
   const others = mode.fetch;
   mode.fetch = async (path, init) => (path.endsWith('/fees') ? refuse('CHAIN_UNAVAILABLE', 503)() : others(path, init));
   open(`/shipments/${sample(2)}/confirm`);
   expect(await screen.findByRole('heading', { level: 1, name: 'Confirm the booking' })).toBeVisible();
-  expect(await screen.findByRole('button', { name: 'Try again' }, { timeout: 4000 })).toBeVisible();
+  await later(RETRIED);
+  expect(await screen.findByRole('button', { name: 'Try again' })).toBeVisible();
 });
 
 it('says so when only the list can\'t be loaded', async () => {
+  startClock();
   actAs('Tasman');
   const id = sample(3);
   mode.fetch = async (path, init) => (path === '/api/shipments' ? refuse('CHAIN_UNAVAILABLE', 503)() : answer(path, init));
   open(`/shipments/${id}/quote`);
-  expect(await screen.findByRole('button', { name: 'Try again' }, { timeout: 4000 })).toBeVisible();
+  await later(RETRIED);
+  expect(await screen.findByRole('button', { name: 'Try again' })).toBeVisible();
 });
 
 it('starts with dates it would accept, even when the goods are needed soon', async () => {
@@ -241,10 +247,12 @@ it('starts with dates it would accept, even when the goods are needed soon', asy
 });
 
 it('still shows a fee it couldn\'t look up as unknown, not as nothing', async () => {
+  startClock();
   actAs('Tasman');
   instead({ '/fees': refuse('CHAIN_UNAVAILABLE', 503) });
   open(`/shipments/${sample(3)}/quote`);
-  expect(await screen.findByText(/We couldn't look up GajuFreight's fee/, undefined, { timeout: 4000 })).toBeVisible();
+  await later(RETRIED);
+  expect(await screen.findByText(/We couldn't look up GajuFreight's fee/)).toBeVisible();
   expect(screen.getByRole('button', { name: 'Send quote: 3,000 木' })).toBeEnabled();
 });
 

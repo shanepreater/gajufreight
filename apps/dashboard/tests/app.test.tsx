@@ -6,7 +6,7 @@ import { Wallet } from '../src/ui/wallet.tsx';
 import { LanguageProvider } from '../src/ui/language.tsx';
 import { stageOf } from '../src/screens/sign.tsx';
 import type { Shipment, SigningStatus } from '../src/api/schemas.ts';
-import { answer, changed, event, idOf, inMenu, instead, open, refuse, walletOf } from './helpers.tsx';
+import { RETRIED, REFRESHED, answer, changed, event, idOf, inMenu, instead, later, open, refuse, startClock, walletOf } from './helpers.tsx';
 
 const [tasman, nordhaven] = [idOf('Tasman'), walletOf('Nordhaven')];
 beforeEach(() => {
@@ -89,9 +89,11 @@ it.each([
   ['the code is new to us', refuse('BRAND_NEW', 409), 'Something went wrong (BRAND_NEW)'],
 ])('offers another try when %s', async (_name, reply, words) => {
   const user = userEvent.setup();
+  startClock();
   instead({ '/api/shipments': reply });
   open();
-  const alert = await screen.findByRole('alert', undefined, { timeout: 4000 });
+  await later(RETRIED);
+  const alert = await screen.findByRole('alert');
   expect(alert).toHaveTextContent(words);
   mode.fetch = answer;
   await user.click(within(alert).getByRole('button', { name: 'Try again' }));
@@ -99,14 +101,17 @@ it.each([
 });
 
 it('waits calmly, then shows the list, when the chain has not been read yet', async () => {
+  startClock();
   instead({ '/api/shipments': refuse('NOT_READ_YET', 503) });
   open();
-  expect(await screen.findByText(/updates by itself/, undefined, { timeout: 4000 })).toBeVisible();
+  await later(RETRIED);
+  expect(await screen.findByText(/updates by itself/)).toBeVisible();
   expect(screen.queryByRole('alert')).toBeNull();
   expect(screen.getByText('Catching up')).toBeVisible();
   mode.fetch = answer;
-  expect(await screen.findByRole('table', undefined, { timeout: 7000 })).toBeVisible();
-}, 15_000);
+  await later(REFRESHED);
+  expect(await screen.findByRole('table')).toBeVisible();
+});
 
 it('says when the list is still being read from the chain', async () => {
   instead({ '/api/shipments': () => Response.json({ shipments: [], height: 10, read_to: 4, seconds_since_read: 0 }) });

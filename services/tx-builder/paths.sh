@@ -6,3 +6,8 @@ zx_paths() {
     printf ' -pa %s/%s/ebin' "$app" "$(ls -1 "$app" | sort -V | tail -1)"
   done
 }
+
+# The pinned build in SOPHIA_LIBS, if it's set, or else the zx packages. For test.sh.
+lib_paths() {
+  if [ -n "${SOPHIA_LIBS:-}" ]; then printf ' -pa %s' "$SOPHIA_LIBS"/lib/*/ebin; else zx_paths; fi
+}

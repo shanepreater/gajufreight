@@ -80,5 +80,5 @@ Option B is built as the service's first version, [`services/tx-builder`](../../
   - An Erlang build in CI.
 - **Risk:**
   - E9 passed with GajuDesk 0.9.0 ([spike round 2](../spikes/phase-0-testnet.md#round-2-2026-10-06)). The format may still change with the safer call request (decision 6).
-  - The tx-builder loads whichever Hakuzaru and Sophia versions the host has (threat model T6, gap G1). They're pinned from source with checksums before production ([#146](https://github.com/shanepreater/gajufreight/issues/146)).
+  - Outside its container, the tx-builder loads whichever Hakuzaru and Sophia versions the host has (threat model T6, gap G1). The container ships the pinned build. The rest is closed before production ([#146](https://github.com/shanepreater/gajufreight/issues/146)).
   - GajuMobile on **iOS** is untested; QPQ say it's in the works, with no date yet. On Android, E9b confirmed contract-call requests, message requests and deep links ([spike](../spikes/phase-0-testnet.md#e9b-gajumobile-2026-10-06)).

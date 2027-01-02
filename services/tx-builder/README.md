@@ -48,4 +48,4 @@ services/tx-builder/test.sh     # no network: builds match Hakuzaru's, hashes ma
 TX_BUILDER_URL=http://127.0.0.1:8790 uv run pytest -m live packages/chain-client   # against a running service
 ```
 
-CI compiles the service and its tests with warnings as errors. It doesn't run the tests yet: they need Hakuzaru, which CI will get once its packages are pinned (threat model gap G1).
+CI runs `test.sh` on the pinned toolchain: set `SOPHIA_LIBS` to a [`build-toolchain.sh`](../../contracts/tools/build-toolchain.sh) directory to do the same. Without it, the zx packages are used.

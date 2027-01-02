@@ -3,9 +3,10 @@ import type { Shipment } from '../src/api/schemas.ts';
 import { shipmentDetail } from '../src/api/schemas.ts';
 import { gajuText, heightAtTime, puckFrom, timeOfHeight } from '../src/ui/format.ts';
 import { feeOn, feeReason, isMine, maySee, openOffers, paymentParts, route, stakeOn, statusShown, todo } from '../src/ui/shipment.ts';
-import { height, newWorld, shown } from '../src/practice/world.ts';
+import { feesAnswer, height, newWorld, shown } from '../src/practice/world.ts';
 import type { Player } from '../src/ui/company.tsx';
 import companies from '../../../demo/companies.json';
+import rule from '../../../contracts/test/fee-cases.json';
 
 const NOW = Date.UTC(2026, 11, 30, 12);
 const [paidOut, moving, quoted, fresh] = newWorld(NOW).shipments.map((each) =>
@@ -176,7 +177,15 @@ it.each([
 });
 
 const FEES = { fee_bps: 100, min_fee: GAJU, cap_bps: 1000, bond_bps: 0, confirm_window: 480 };
-// The same table as the API's test_the_fee_is_worked_out_as_the_contract_does.
+it.each(rule.cases)('works out the fee on $price at $fee_bps as the contract does', ({ price, fee_bps, min_fee, fee }) => {
+  const terms = { ...FEES, fee_bps, min_fee: BigInt(min_fee), cap_bps: rule.cap_bps };
+  expect(feeOn(BigInt(price), terms)).toBe(BigInt(fee));
+});
+
+it("practises with the contract's limit", () => {
+  expect(feesAnswer.cap_bps).toBe(rule.cap_bps);
+});
+
 it.each([
   [9n, 0n, 'fee.rate'],
   [10n, 1n, 'fee.cap'],

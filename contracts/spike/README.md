@@ -12,7 +12,7 @@ Throwaway contracts that check QPQ's answers on Groot testnet. They are **not** 
 | [probe-sized-escrow.aes](probe-sized-escrow.aes) | `ProbeSizedEscrow` | Round 2, E14 and E18: the HLD escrow's own logic (4.4 KB) for realistic create and clone costs |
 | [probe-booker.aes](probe-booker.aes) | `ProbeBooker` | Round 2, E14 and E15: clones the sized escrow, funded, as `Platform.book` would; E9's signed call |
 | [probe-leg.aes](probe-leg.aes), [probe-handover.aes](probe-handover.aes) | `ProbeLeg`, `ProbeHandover` | Round 2, E16: whether one contract call can make a handover's two calls for its signer |
-| [grids_dead_drop.py](grids_dead_drop.py) | — | Round 2, E9: a local GRIDS dead drop that GajuDesk fetches requests from and posts responses to |
+| [grids_dead_drop.py](https://github.com/shanepreater/gajufreight/blob/208b594/contracts/spike/grids_dead_drop.py), deleted since | — | Round 2, E9: a local GRIDS dead drop that GajuDesk fetches requests from and posts responses to |
 
 `Chain.create` needs the child's code in the same file, so `ProbeChild` is defined inside `probe-factory.aes`.
 
@@ -27,7 +27,8 @@ escript contracts/spike/run-probes.escript <key-file> fees     # E18
 E9 signs in a real wallet, with no key in the runner. Build one request at a time for the signer's next nonce, serve it, sign it in GajuDesk with **GRIDS URL** → `grid://localhost:8765/1/d/<name>.json`, then check and submit the response:
 
 ```sh
-python3 contracts/spike/grids_dead_drop.py <dir> 8765 &
+git show 208b594:contracts/spike/grids_dead_drop.py > dead_drop.py   # deleted once the relay replaced it
+python3 dead_drop.py <dir> 8765 &
 R=book-$(openssl rand -hex 16)   # the dead drop only serves token names
 escript contracts/spike/run-probes.escript grids-build book <signer> <dir>/$R.json <booker> <template>
 escript contracts/spike/run-probes.escript grids-submit <dir>/$R.json <dir>/$R.signed.json

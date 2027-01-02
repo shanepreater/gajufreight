@@ -24,16 +24,47 @@ updates:
       include: scope
 
   - package-ecosystem: npm
-    directory: /apps/dashboard
+    directories: [/apps/dashboard, /scripts/wireframes]
     schedule:
       interval: monthly
     groups:
-      dashboard:
+      npm:
         patterns: ['*']
     ignore:
       # typescript-eslint supports TypeScript below 6.1 only.
       - dependency-name: typescript
         update-types: ['version-update:semver-major', 'version-update:semver-minor']
+    commit-message:
+      prefix: build
+      include: scope
+
+  # Base images, pinned by digest, so a security fix arrives only when one of these is merged.
+  # A new language or database version is our own decision: it must match the rest of the repo.
+  - package-ecosystem: docker
+    directories: [/apps/dashboard, /services/api, /services/tx-builder]
+    schedule:
+      interval: monthly
+    groups:
+      images:
+        patterns: ['*']
+    ignore:
+      - dependency-name: node
+        update-types: ['version-update:semver-major']
+      - dependency-name: python
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      - dependency-name: erlang
+        update-types: ['version-update:semver-major']
+    commit-message:
+      prefix: build
+      include: scope
+
+  - package-ecosystem: docker-compose
+    directory: /infra/local
+    schedule:
+      interval: monthly
+    ignore:
+      - dependency-name: postgres
+        update-types: ['version-update:semver-major']
     commit-message:
       prefix: build
       include: scope

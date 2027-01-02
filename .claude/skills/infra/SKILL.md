@@ -29,7 +29,7 @@ Hosting, secrets and the node: [ADR 0016](../../../docs/adr/0016-hosting-and-env
 
 ## CI pipeline
 
-[`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml) is **one job** (the Quality gate) on every non-draft PR and push to `main`: conventions → actionlint → demo tests and coverage → demo run → `uv sync --locked` → ruff → mypy → pytest. [`codeql.yml`](../../../.github/workflows/codeql.yml) runs on `main` (code paths only) and weekly. Dependabot runs monthly, grouped.
+[`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml) is **one job** (the Quality gate) on every non-draft PR and push to `main`: conventions → actionlint → brand colours → demo → dashboard → contracts (pinned compiler, traces) → tx-builder → Python services. [`codeql.yml`](../../../.github/workflows/codeql.yml) runs on `main` (code paths only) and weekly. Dependabot runs monthly, grouped.
 
 **Minimise Actions minutes. This is a hard requirement:**
 
@@ -39,7 +39,7 @@ Hosting, secrets and the node: [ADR 0016](../../../docs/adr/0016-hosting-and-env
 - Put expensive or slow analysis on `main` or a schedule, not on every PR.
 - Use `if: ${{ !cancelled() }}` so a single run reports every failure.
 
-Still to add as the toolchains land: contract compile and tests (pinned compiler, local demo chain), and the end-to-end run against the real stack. Deployment workflows come in phase 1 with the deployment manifest.
+Still to add: contract runs on a local chain and the end-to-end run against the real stack (both wait for QPQ's local chain). Deployment workflows come in phase 1 with the deployment manifest.
 
 **Hygiene:** pin third-party actions to a full commit SHA with a `# vX.Y.Z` comment, `permissions: contents: read` by default, `persist-credentials: false`, checksum-verify any downloaded binary, and pass untrusted event text (PR titles and bodies) through `env:`, never inline `${{ }}` in `run:`.
 

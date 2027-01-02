@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { vi } from 'vitest';
 import { mode } from '#mode';
 import type { Shipment } from '../src/api/schemas.ts';
@@ -34,6 +34,14 @@ export const open = (path = '/') => {
   window.history.replaceState(null, '', path);
   return render(<App />);
 };
+/** A clock that `later` can move on, for a test that waits for a refresh, a retry or a block. Call it before `open`. */
+export const startClock = () => vi.useFakeTimers({ shouldAdvanceTime: true });
+export const later = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+/** Past the one retry, past a page's next refresh, and past a signed request becoming final. */
+export const RETRIED = 1500;
+export const REFRESHED = 5500;
+export const FINAL = 8500;
+
 /** A choice in the menu. jsdom can't open popovers, so it stays hidden; the browser tests open it. */
 export const inMenu = (name: string | RegExp) => screen.getByRole('button', { name, hidden: true });
 

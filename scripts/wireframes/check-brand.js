@@ -5,7 +5,9 @@
 //   recomputed ratios, each meeting its minimum;
 // - each theme panel of the colour chart lists the same tokens and pairs as the guide;
 // - built CSS has no arbitrary colour utilities (bg-[#…]): only tokens exist;
-// - brand and wireframe pages have no inline styles, and logos have no raster images.
+// - brand and wireframe pages have no inline styles, and logos have no raster images;
+// - the app's source names no colour of its own: only tokens.
+// Needs no packages, so CI runs it.
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +19,7 @@ const brandDir = resolve(here, '../../docs/brand');
 const read = (f) => readFileSync(join(brandDir, f), 'utf8');
 const root = resolve(here, '../..');
 const wireframesDir = join(root, 'docs/wireframes');
+const appDir = join(root, 'apps/dashboard/src');
 
 export function tokensIn(css, selector) {
   const start = css.indexOf(selector);
@@ -39,7 +42,7 @@ const panel = (html, theme) => {
 };
 const same = (a, b) => a.size === b.size && [...a].every((x) => b.has(x));
 
-export function checkBrand({ css, guide, chart, pages = [], logos = [], built = [] }) {
+export function checkBrand({ css, guide, chart, pages = [], logos = [], built = [], app = [] }) {
   const problems = [];
   const light = tokensIn(css, ":root, [data-theme='light'] {");
   const dark = tokensIn(css, "\n[data-theme='dark'] {");
@@ -80,6 +83,11 @@ export function checkBrand({ css, guide, chart, pages = [], logos = [], built = 
 
   for (const [file, html] of pages) if (/<[^>]*\sstyle\s*=/i.test(html)) problems.push(`${file}: inline style= (use a utility or component class)`);
   for (const [file, out] of built) if (/\\\[\\?#/.test(out)) problems.push(`${file}: arbitrary colour utility (use a brand token)`);
+  for (const [file, source] of app) {
+    const code = source.replace(/(?<=^|[\s{])(?:\/\*[\s\S]*?\*\/|\/\/.*)/gm, ''); // an issue number in a comment looks like a colour
+    const own = code.match(/#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i);
+    if (own) problems.push(`${file}: its own colour "${own[0]}" (use a brand token)`);
+  }
   for (const [file, svg] of logos) if (/<image\b|data:image\/(png|jpe?g|gif|webp)/i.test(svg)) problems.push(`${file}: embedded raster image`);
   return problems;
 }
@@ -92,6 +100,8 @@ function main() {
     pages: [brandDir, wireframesDir].flatMap((dir) => readdirSync(dir).filter((f) => f.endsWith('.html'))
       .map((f) => [relative(root, join(dir, f)), readFileSync(join(dir, f), 'utf8')])),
     logos: readdirSync(join(brandDir, 'logo')).filter((f) => f.endsWith('.svg')).map((f) => [`logo/${f}`, read(`logo/${f}`)]),
+    app: ['../index.html', ...readdirSync(appDir, { recursive: true }).filter((f) => /\.(tsx?|css)$/.test(f))]
+      .map((f) => [relative(root, join(appDir, f)), readFileSync(join(appDir, f), 'utf8')]),
     built: ENTRIES.map(([, out]) => [out, readFileSync(join(root, out), 'utf8')]),
   });
   if (problems.length) {
@@ -99,7 +109,7 @@ function main() {
     problems.forEach((p) => console.error(`  ${p}`));
     return 1;
   }
-  console.log('✓ brand: tokens, guide and chart agree; all approved pairs meet WCAG AA');
+  console.log('✓ brand: tokens, guide and chart agree; the app uses only tokens; all approved pairs meet WCAG AA');
   return 0;
 }
 

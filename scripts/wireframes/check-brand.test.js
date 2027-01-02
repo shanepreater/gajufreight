@@ -73,3 +73,12 @@ test('inline styles are caught however they are written', () => {
   const b = { ...real(), pages: [['x.html', '<p STYLE = "color:red">']] };
   has(checkBrand(b), 'x.html: inline style=');
 });
+
+test('a colour of the app\'s own is caught, and a token or an import is not', () => {
+  const found = (source) => checkBrand({ ...real(), app: [['a.tsx', source]] });
+  for (const source of ['className="bg-[#FF0000]"', "{ color: '#f00' }", 'fill="rgb(1 2 3)"', 'a { color: oklch(50% 0 0); }',
+    '<input accept="image/*" color="#FF0000" /> /* a comment */']) {
+    has(found(source), 'a.tsx: its own colour');
+  }
+  assert.deepEqual(found("import { mode } from '#mode'; <a href=\"#packages\" className=\"bg-surface\" />; // #217"), []);
+});

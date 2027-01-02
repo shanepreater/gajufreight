@@ -129,7 +129,7 @@ The whole run cost the runner about 0.019 Gaju, a quarter of it the failed payou
 QPQ hadn't yet answered the follow-ups, so round 2 settled what experiments can: cloning cost, the node API, GRIDS, the handover question and fees, plus the design audit's probe E12.
 
 - **Scripted probes:** `run-probes.escript <key-file> round2` and `… fees`, with the same throwaway runner key. Round 2 and the fee run together cost the runner about 0.007 test Gaju.
-- **E9:** a developer signed three requests in GajuDesk 0.9.0 as **Seller**. The requests were built by `run-probes.escript grids-build`, served by [grids_dead_drop.py](../../contracts/spike/grids_dead_drop.py) on `localhost`, and checked and submitted by `grids-submit`. No key left the wallet.
+- **E9:** a developer signed three requests in GajuDesk 0.9.0 as **Seller**. The requests were built by `run-probes.escript grids-build`, served by [grids_dead_drop.py](https://github.com/shanepreater/gajufreight/blob/208b594/contracts/spike/grids_dead_drop.py) on `localhost`, and checked and submitted by `grids-submit`. No key left the wallet.
 - **New probes:** [probe-sized-escrow.aes](../../contracts/spike/probe-sized-escrow.aes) (the HLD escrow's own logic, 4.4 KB of bytecode), [probe-booker.aes](../../contracts/spike/probe-booker.aes), [probe-leg.aes](../../contracts/spike/probe-leg.aes) with [probe-handover.aes](../../contracts/spike/probe-handover.aes), and [probe-payability.aes](../../contracts/spike/probe-payability.aes).
 
 | # | Verifies | Result | Evidence |
@@ -163,7 +163,7 @@ Read-only, against both networks on 2026-10-06.
 **Setup:**
 - GajuMobile 0.2.1 (`swiss.qpq.gajumobile`) in an Android 17 emulator (arm64), with the developer's testnet account `ak_bc9Lb7CT9aZxZYY1DCDmSCvTiuzuCahBDzxVLg1sz5K3kNF17`. The key stayed in the emulator.
 - Requests were sent as `adb shell am start -a android.intent.action.VIEW -d <grids URL>`, exactly what tapping a link does.
-- The dead drop was reached through a temporary Cloudflare quick tunnel to [grids_dead_drop.py](../../contracts/spike/grids_dead_drop.py), closed straight after the test. After review, the dead drop now serves and accepts only request names carrying a 128-bit random token, so the tunnel host alone isn't enough to answer a request first.
+- The dead drop was reached through a temporary Cloudflare quick tunnel to [grids_dead_drop.py](https://github.com/shanepreater/gajufreight/blob/208b594/contracts/spike/grids_dead_drop.py), closed straight after the test. After review, the dead drop now serves and accepts only request names carrying a 128-bit random token, so the tunnel host alone isn't enough to answer a request first.
 - An emulator doesn't test the camera, real field connectivity or iOS. The pilot (H3) covers those.
 
 | Check | Result | Evidence |
