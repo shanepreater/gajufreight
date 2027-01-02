@@ -2,6 +2,7 @@ import { type Page, type TestInfo, expect, test } from '@playwright/test';
 import english from '../../src/messages/en-gb.json' with { type: 'json' };
 import french from '../../src/messages/fr-fr.json' with { type: 'json' };
 import japanese from '../../src/messages/ja-jp.json' with { type: 'json' };
+import { picture, watch } from './picture.ts';
 
 const RUNS = [
   { name: 'English', locale: 'en-GB', words: english, stretched: false },
@@ -9,16 +10,6 @@ const RUNS = [
   { name: 'French', locale: 'fr-FR', words: french, stretched: false },
   { name: 'text a third longer', locale: 'en-GB', words: english, stretched: true },
 ];
-
-/** Whatever the browser complains about. */
-function watch(page: Page): string[] {
-  const problems: string[] = [];
-  page.on('console', (message) => {
-    if (['error', 'warning'].includes(message.type())) problems.push(message.text());
-  });
-  page.on('pageerror', (error) => problems.push(error.message));
-  return problems;
-}
 
 /** After a link is followed, the new page's title can be seen: the practice bar isn't over it. */
 async function arrived(page: Page) {
@@ -33,19 +24,15 @@ async function check(page: Page, info: TestInfo, screen: string) {
   await expect(page.locator('.practice-bar')).toBeInViewport();
   const extra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(extra, `${screen} is wider than the screen`).toBeLessThanOrEqual(0);
-  const height = await page.evaluate(() => { window.scrollTo(0, document.body.scrollHeight); return document.documentElement.scrollHeight; });
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   const size = page.viewportSize() ?? { width: 0, height: 0 };
   expect(await page.locator('.practice-frame').boundingBox(), `${screen}: the frame isn't on the edges`).toEqual({ x: 0, y: 0, ...size });
   await expect(page.locator('.practice-bar')).toBeInViewport({ ratio: 1 });
-  // Pictured in a window as tall as the page: the frame is drawn for the window, not the page.
-  await page.setViewportSize({ ...size, height: Math.max(height, size.height) });
-  await page.evaluate(() => window.scrollTo(0, 0));
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
     await expect(page.locator('.app-head').getByRole('link', { name: 'GajuFreight', exact: true })).toBeVisible();
-    await page.screenshot({ path: info.outputPath(`${screen}-${colorScheme}.png`), fullPage: true, animations: 'disabled' });
+    await picture(page, info.outputPath(`${screen}-${colorScheme}.png`));
   }
-  await page.setViewportSize(size);
 }
 
 /** What a person does in practice mode: change company, open a job from the list, and sign. */

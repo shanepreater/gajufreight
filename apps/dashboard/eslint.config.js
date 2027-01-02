@@ -10,4 +10,13 @@ export default tseslint.config(
     // Every word is a message (ADR 0024).
     rules: { 'formatjs/no-literal-string-in-jsx': 'error' },
   },
+  {
+    files: ['tests/browser/**'],
+    rules: {
+      'no-restricted-syntax': ['error', {
+        selector: 'Property[key.name="fullPage"]',
+        message: "fullPage leaves the practice frame partway down the page. Use picture() from picture.ts.",
+      }],
+    },
+  },
 );

@@ -1,0 +1,13 @@
+{
+  "name": "gajufreight-pictures",
+  "private": true,
+  "description": "Pictures of dashboard pages in practice mode, for PRs (not run in CI)",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node take-pictures.js"
+  },
+  "license": "GPL-3.0-only"
+}
