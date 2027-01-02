@@ -499,22 +499,24 @@ def test_the_forwarder_confirms_with_the_bond(world: World) -> None:
     assert world.tx.calls[-1]["contract"] == ESCROW
 
 
-@pytest.mark.parametrize(
-    ("price", "fee"),
-    [
-        (0, 0),
-        (9, 0),  # the 10% limit rounds down to nothing
-        (10, 1),
-        (10 * GAJU - 1, GAJU - 1),  # just under where the minimum fits the limit
-        (10 * GAJU, GAJU),
-        (100 * GAJU, GAJU),
-        (100 * GAJU + 100, GAJU + 1),  # past here 1% is more than the minimum
-        (3000 * GAJU, 30 * GAJU),
-    ],
+FEE_RULE = json.loads(
+    (Path(__file__).parents[3] / "contracts/test/fee-cases.json").read_text(
+        encoding="utf-8"
+    )
 )
-def test_the_fee_is_worked_out_as_the_contract_does(price: int, fee: int) -> None:
-    terms = FeeTerms(fee_bps=100, min_fee=GAJU, bond_bps=0, confirm_window=480)
+
+
+@pytest.mark.parametrize("case", FEE_RULE["cases"])
+def test_the_fee_is_worked_out_as_the_contract_does(case: dict[str, str | int]) -> None:
+    terms = FeeTerms(
+        fee_bps=int(case["fee_bps"]),
+        min_fee=int(case["min_fee"]),
+        bond_bps=0,
+        confirm_window=480,
+    )
+    price, fee = int(case["price"]), int(case["fee"])
     assert (terms.fee(price).amount, terms.bond(price)) == (fee, fee)
+    assert terms.cap_bps == FEE_RULE["cap_bps"]
 
 
 def test_the_fees_terms_can_be_read_before_a_price_is_offered(world: World) -> None:
