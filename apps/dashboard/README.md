@@ -32,6 +32,14 @@ npm run e2e        # the journey in a real browser: each language, longer text, 
 
 CI runs all but the last. Run `npm run e2e` before you push: it uses practice mode on port 3001 if that's running. With the local stack up that's the container, so the security policy is tested too. Pictures of each screen, light and dark, go in `test-results/`. The first time, run `npx playwright install chromium`.
 
+For pictures of particular pages, such as for a PR, run practice mode, then this from the repo root:
+
+```sh
+npm start --prefix scripts/pictures -- http://localhost:3001 / /coming-soon/join/company
+```
+
+Each page is taken in every language and with longer text, on a desktop and a phone, into `scripts/pictures/screenshots/`. It lists anything that runs off the screen or that the browser complains about. Look at them before you publish them.
+
 ## Where things are
 
 | Folder | What it holds |
