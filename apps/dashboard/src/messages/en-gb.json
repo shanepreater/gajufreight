@@ -792,7 +792,7 @@
   "dispute.raise.fee.text": "{fee}, taken from the {held} before it's split. If nobody votes, there's no fee",
   "dispute.deposit": "What you put in to raise it",
   "dispute.deposit.text": "You get it back if at least half of what's split goes to you, whether the arbiters or the split fixed at booking decide. If not, it goes to {forwarder}.",
-  "dispute.flagged.title": "Raise this by about {time}, or {forwarder} can be paid",
+  "dispute.flagged.title": "Raise this by about {time} (block {height}), or {forwarder} can be paid",
   "dispute.flagged.text": "{receiver} says a package never came. The goods are already delivered, so only you can raise it. The last {held} can't be paid out before the time above. Reporting a problem doesn't add time to challenge the delivery.",
   "dispute.wrong": "What went wrong",
   "dispute.wrong.who": "Said by {receiver}, who received the goods. Reported by {company}, who delivered them.",

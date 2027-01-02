@@ -4,14 +4,14 @@ import { useFormat } from '../ui/format.ts';
 import { T, useText } from '../ui/language.tsx';
 import { RouteText } from '../ui/terms.tsx';
 import { AT_PORT, HELD, AT_ORIGIN, PAID, ROUTE } from './example.ts';
-import { E, Go, Money, Notice, type Screen, Soon } from './parts.tsx';
+import { By, E, Go, Money, Notice, type Screen, Soon } from './parts.tsx';
 
 const DEADLINE = new Date(2026, 10, 30, 9).getTime();
 const CLAIMED = new Date(2026, 11, 1, 10, 40).getTime();
 const DEADLINE_BLOCK = 1_219_740;
 
 function Claim({ children }: { children: ReactNode }) {
-  const { dateTime, deadline, gaju, number } = useFormat();
+  const { dateTime, gaju } = useFormat();
   const text = useText();
   return (
     <div className="grid items-start lg:grid-cols-[1.6fr_1fr]">
@@ -20,9 +20,7 @@ function Claim({ children }: { children: ReactNode }) {
         <dl className="facts">
           <Fact label="column.route"><RouteText from={ROUTE.from} to={ROUTE.to} /></Fact>
           <Fact label="refund.lastSeen"><T id="event.ScanIn" values={{ place: text(`place.${ROUTE.by}`) }} /> <small>{dateTime(AT_PORT)}</small></Fact>
-          <Fact label="terms.deliverBy">
-            <T id="terms.about" values={{ time: deadline(DEADLINE) }} /> <small><T id="terms.block" values={{ height: number(DEADLINE_BLOCK) }} /></small>
-          </Fact>
+          <Fact label="terms.deliverBy"><By time={DEADLINE} block={DEADLINE_BLOCK} /></Fact>
           <Fact label="refund.delivered"><T id="refund.delivered.no" /></Fact>
         </dl>
       </section>

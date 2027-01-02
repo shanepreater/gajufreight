@@ -5,13 +5,16 @@ import { T } from '../ui/language.tsx';
 import { Cell } from '../ui/table.tsx';
 import { PaidWhen } from '../ui/terms.tsx';
 import { EXAMPLE, ROUTE, gajus } from './example.ts';
-import { E, Field, Notice, type Screen, Soon } from './parts.tsx';
+import { By, E, Field, Notice, type Screen, Soon } from './parts.tsx';
 
 const ROUNDS = 3; // the platform's limit on counter-offers for each forwarder
 const FIRST = gajus(3_200);
 const SECOND = gajus(3_050);
 const LAST = gajus(3_020);
-const DELIVERY = new Date(2026, 10, 28).getTime();
+// Each deadline's block is the one the designs give for its time.
+const DELIVERY = { time: new Date(2026, 10, 28, 9).getTime(), block: 1_218_780 };
+const SECOND_ENDS = { time: new Date(2026, 9, 30, 18).getTime(), block: 1_205_040 };
+const LAST_ENDS = { time: new Date(2026, 9, 31, 12).getTime(), block: 1_205_400 };
 
 /** The whole conversation, oldest first. `round` marks the shipper's counter-offers. */
 const TALK: { amount: bigint; time: number; round?: number }[] = [
@@ -48,17 +51,17 @@ const Beside = ({ upTo, children }: { upTo: number; children: ReactNode }) => (
 
 const paidWhen = (price: bigint) => <PaidWhen terms={{ price, schedule: [{ location: ROUTE.by, pct: 20, paid: false }] }} />;
 
-function Quote({ price, until }: { price: bigint; until: number }) {
-  const { date, deadline, gaju, list } = useFormat();
+function Quote({ price, until }: { price: bigint; until: typeof DELIVERY }) {
+  const { gaju, list } = useFormat();
   return (
     <section className="card stack">
       <h2><T id="counter.latest" /></h2>
       <p className="figure">{gaju(price)}</p>
       <dl className="facts">
         <Fact label="terms.paidWhen">{paidWhen(price)}</Fact>
-        <Fact label="terms.deliverBy">{date(DELIVERY)}</Fact>
+        <Fact label="terms.deliverBy"><By {...DELIVERY} /></Fact>
         <Fact label="terms.confirmers">{list([EXAMPLE.port, EXAMPLE.company])}</Fact>
-        <Fact label="terms.validUntil"><T id="terms.about" values={{ time: deadline(until) }} /></Fact>
+        <Fact label="terms.validUntil"><By {...until} /></Fact>
       </dl>
       <Soon id="quotes.accept" values={{ price: gaju(price) }} look="primary" />
     </section>
@@ -69,7 +72,7 @@ function Ask() {
   const { gaju, number } = useFormat();
   return (
     <Beside upTo={3}>
-      <Quote price={SECOND} until={new Date(2026, 9, 30, 18).getTime()} />
+      <Quote price={SECOND} until={SECOND_ENDS} />
       <section className="card stack">
         <h2><T id="counter.different" /></h2>
         <Field label="counter.target" hint="counter.target.hint" value={number(3_000)} />
@@ -96,17 +99,17 @@ function Waiting() {
 const Final = () => (
   <Beside upTo={TALK.length}>
     <Notice tone="warn" icon="alert" title="counter.final.title"><E id="counter.final.text" /></Notice>
-    <Quote price={LAST} until={new Date(2026, 9, 31, 12).getTime()} />
+    <Quote price={LAST} until={LAST_ENDS} />
   </Beside>
 );
 
 function Changed() {
-  const { date, gaju } = useFormat();
+  const { gaju } = useFormat();
   const mark = <> <Badge tone="warn"><T id="counter.changed.mark" /></Badge></>;
   const rows = [
     { id: 'counter.changed.price', saw: gaju(FIRST), now: gaju(SECOND), changed: true },
     { id: 'terms.paidWhen', saw: paidWhen(FIRST), now: paidWhen(SECOND), changed: true },
-    { id: 'terms.deliverBy', saw: date(DELIVERY), now: date(DELIVERY), changed: false },
+    { id: 'terms.deliverBy', saw: <By {...DELIVERY} />, now: <By {...DELIVERY} />, changed: false },
   ] as const;
   return (
     <>

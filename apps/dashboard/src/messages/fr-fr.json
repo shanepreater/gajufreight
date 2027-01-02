@@ -792,7 +792,7 @@
   "dispute.raise.fee.text": "{fee}, prélevés sur les {held} avant la répartition. Si personne ne vote, il n’y en a pas",
   "dispute.deposit": "À verser pour ouvrir le litige",
   "dispute.deposit.text": "Vous le récupérez si au moins la moitié de la somme répartie vous revient, par décision des arbitres ou selon la répartition fixée à la réservation. Sinon, il revient à {forwarder}.",
-  "dispute.flagged.title": "Ouvrez un litige avant le {time} environ, sinon {forwarder} pourra être payé",
+  "dispute.flagged.title": "Ouvrez un litige avant le {time} environ (bloc {height}), sinon {forwarder} pourra être payé",
   "dispute.flagged.text": "{receiver} indique qu’un colis n’est jamais arrivé. La livraison étant faite, seul le chargeur peut ouvrir un litige. Les derniers {held} ne peuvent pas être versés avant l’échéance ci-dessus. Le signalement ne prolonge pas le délai pour contester la livraison.",
   "dispute.wrong": "Ce qui s’est passé",
   "dispute.wrong.who": "Selon {receiver}, destinataire des marchandises. Signalé par {company}, qui les a livrées.",

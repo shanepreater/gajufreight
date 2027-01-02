@@ -792,7 +792,7 @@
   "dispute.raise.fee.text": "{fee}。分配の前に{held}から差し引かれます。誰も投票しなければ報酬はかかりません",
   "dispute.deposit": "申し立てに必要な金額",
   "dispute.deposit.text": "仲裁人の決定でも、予約時に決めた割合でも、分配額の半分以上を受け取る場合は返金されます。それ以外の場合は{forwarder}に支払われます。",
-  "dispute.flagged.title": "{time}頃までに申し立てないと、{forwarder}に支払われる可能性があります",
+  "dispute.flagged.title": "{time}頃（ブロック {height}）までに申し立てないと、{forwarder}に支払われる可能性があります",
   "dispute.flagged.text": "{receiver}から、荷物が1個届いていないと連絡がありました。すでに配達済みのため、申し立てができるのは荷主だけです。上記の時刻までは、残りの{held}は支払われません。問題が報告されても、配達に異議を申し立てられる期間は延びません。",
   "dispute.wrong": "問題の内容",
   "dispute.wrong.who": "荷受人の{receiver}からの連絡です。配達した{company}が報告しました。",

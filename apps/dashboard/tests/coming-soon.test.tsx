@@ -56,6 +56,20 @@ describe.each(PAGES)('%s', (path) => {
   });
 });
 
+// The time is only an estimate: the block is what the contract goes by.
+it.each([
+  ['counter/ask', ['1,218,780', '1,205,040']],
+  ['counter/final', ['1,218,780', '1,205,400']],
+  ['counter/changed', ['1,218,780']],
+  ['dispute/reported', ['1,206,447']],
+  ['dispute/deciding', ['1,206,882']],
+  ['refund/ready', ['1,219,740']],
+])('shows the block beside each deadline on %s', async (path, blocks) => {
+  open(`${COMING_SOON}/${path}`);
+  await screen.findByText(/made-up people and companies/);
+  for (const block of blocks) expect(page()).toHaveTextContent(`block ${block}`);
+});
+
 it('says who each button is about', async () => {
   open(`${COMING_SOON}/company/owner`);
   expect(await screen.findByRole('link', { name: 'Remove Jaap Bakker' })).toBeVisible();
