@@ -960,7 +960,7 @@
   "legs.quotes.all": "Accepter fixe les conditions et clôt les autres devis. Vous ne payez rien tant que vous n’avez pas verrouillé le prix.",
   "legs.quotes.counter": "Proposer un autre prix : {name}",
   "legs.waiting": "En attente du transporteur",
-  "legs.waiting.title": "{company} a jusqu’au {time} environ pour confirmer",
+  "legs.waiting.title": "{company} a jusqu’au {time} environ (bloc {height}) pour confirmer",
   "legs.waiting.text": "Vos {leg} sont verrouillés. Annulez avant leur confirmation, et tout vous revient. Sans confirmation à temps, l’argent reste verrouillé jusqu’à votre annulation.",
   "legs.cancel": "Annuler ce trajet",
   "legs.delivered": "Livré : payer le transporteur",

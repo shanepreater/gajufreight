@@ -6,7 +6,7 @@ import { Cell } from '../ui/table.tsx';
 import { RouteText } from '../ui/terms.tsx';
 import { EXAMPLE, ROUTE, gajus } from './example.ts';
 import { E, Field, Go, Notice, type Screen, Soon } from './parts.tsx';
-import { COLLECT, CONFIRM_BY, DELIVERED, DELIVER_BY, FEE, FIRST_QUOTE, FUND_BY, LEGS_COST, PAYMENTS, PRICE, positions } from './trip.ts';
+import { COLLECT, CONFIRM_BLOCK, CONFIRM_BY, DELIVERED, DELIVER_BY, FEE, FIRST_QUOTE, FUND_BY, LEGS_COST, PAYMENTS, PRICE, positions } from './trip.ts';
 
 const SEA = 'Tauwhare Lines';
 const ROAD = 'Peelland Transport';
@@ -162,9 +162,9 @@ function Quotes() {
 }
 
 function Waiting() {
-  const { deadline, gaju } = useFormat();
+  const { deadline, gaju, number } = useFormat();
   return (
-    <Notice tone="info" icon="clock" title="legs.waiting.title" values={{ time: deadline(CONFIRM_BY) }} action={<Soon id="legs.cancel" look="danger" />}>
+    <Notice tone="info" icon="clock" title="legs.waiting.title" values={{ time: deadline(CONFIRM_BY), height: number(CONFIRM_BLOCK) }} action={<Soon id="legs.cancel" look="danger" />}>
       <E id="legs.waiting.text" values={{ leg: gaju(LEGS_COST[1]) }} />
     </Notice>
   );

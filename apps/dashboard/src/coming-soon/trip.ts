@@ -4,6 +4,7 @@ import { gajus } from './example.ts';
 const at = (month: number, day: number, hour = 0, minute = 0) => new Date(2026, month - 1, day, hour, minute).getTime();
 export const COLLECT = at(11, 4, 8);
 export const CONFIRM_BY = at(11, 3, 9);
+export const CONFIRM_BLOCK = 1_206_780;
 export const COLLECTED = at(11, 4, 8, 40);
 export const DELIVERED = at(11, 5, 10, 50);
 export const DELIVER_BY = at(11, 5, 17);

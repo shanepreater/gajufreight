@@ -4,11 +4,12 @@ import { useFormat } from '../ui/format.ts';
 import { T, useText } from '../ui/language.tsx';
 import { Cell } from '../ui/table.tsx';
 import { BADGE_ENDS, EXAMPLE, INSURANCE_ENDS, gajus } from './example.ts';
-import { Field, Go, Notice, type Screen, Soon } from './parts.tsx';
+import { By, Field, Go, Notice, type Screen, Soon } from './parts.tsx';
 
 const ADMINS = ['GajuFreight Operations', 'GajuFreight Finance', 'GajuFreight Risk'] as const;
 const YOU = 2;
 const PROPOSAL_ENDS = new Date(2026, 10, 6, 16, 10).getTime();
+const PROPOSAL_BLOCK = 1_208_363;
 const ROUNDS = { from: 3, to: 2 };
 const LEAST = gajus(1);
 const WHY = 'Most deals settle after one or two.';
@@ -61,7 +62,6 @@ function Settings() {
 }
 
 function Review() {
-  const { deadline } = useFormat();
   return (
     <section className="card stack">
       <h2><T id="admin.review.title" values={ROUNDS} /></h2>
@@ -70,7 +70,7 @@ function Review() {
         <Fact label="charges.why">{WHY}</Fact>
         <Fact label="admin.review.affects"><T id="admin.review.affects.text" values={ROUNDS} /></Fact>
         <Fact label="admin.review.approvals"><T id="admin.review.approvals.text" values={{ count: 1, needed: 2 }} /></Fact>
-        <Fact label="admin.review.ends"><T id="terms.about" values={{ time: deadline(PROPOSAL_ENDS) }} /></Fact>
+        <Fact label="admin.review.ends"><By time={PROPOSAL_ENDS} block={PROPOSAL_BLOCK} /></Fact>
       </dl>
       <p className="irreversible"><T id="admin.review.last" /></p>
       <div><Soon id="admin.review.yes" look="primary" /></div>

@@ -66,6 +66,9 @@ it.each([
   ['dispute/reported', ['1,206,447']],
   ['dispute/deciding', ['1,206,882']],
   ['refund/ready', ['1,219,740']],
+  ['legs/waiting', ['1,206,780']],
+  ['job/confirm', ['1,206,780']],
+  ['admin/review', ['1,208,363']],
 ])('shows the block beside each deadline on %s', async (path, blocks) => {
   open(`${COMING_SOON}/${path}`);
   await screen.findByText(/made-up people and companies/);

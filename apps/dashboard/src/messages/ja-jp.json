@@ -960,7 +960,7 @@
   "legs.quotes.all": "承諾すると条件が確定し、他の見積もりは終了します。代金をロックするまで、支払いはありません。",
   "legs.quotes.counter": "別の価格を提案：{name}",
   "legs.waiting": "運送会社の引き受け待ち",
-  "legs.waiting.title": "{company}の引き受け期限は{time}頃です",
+  "legs.waiting.title": "{company}の引き受け期限は{time}頃（ブロック {height}）です",
   "legs.waiting.text": "{leg}はロック済みです。相手が引き受ける前に取り消せば、全額が戻ります。期限までに引き受けられなかった場合も、取り消すまでロックされたままです。",
   "legs.cancel": "この区間を取り消す",
   "legs.delivered": "配達済み：運送会社への支払い",

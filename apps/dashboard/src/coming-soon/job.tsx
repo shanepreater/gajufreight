@@ -3,8 +3,8 @@ import { useFormat } from '../ui/format.ts';
 import { T, useText } from '../ui/language.tsx';
 import { LoadText, RouteText } from '../ui/terms.tsx';
 import { PACKAGES, ROUTE } from './example.ts';
-import { E, Field, Notice, type Screen, Soon } from './parts.tsx';
-import { COLLECT, COLLECTED, CONFIRM_BY, DELIVER_BY, FIRST_QUOTE, LEGS_COST } from './trip.ts';
+import { By, E, Field, Notice, type Screen, Soon } from './parts.tsx';
+import { COLLECT, COLLECTED, CONFIRM_BLOCK, CONFIRM_BY, DELIVER_BY, FIRST_QUOTE, LEGS_COST } from './trip.ts';
 
 const AGREED = LEGS_COST[1];
 const UNITS = [{ count: PACKAGES.length, length_mm: 1200, width_mm: 1000, height_mm: 1500, weight_g: 450_000 }];
@@ -62,13 +62,13 @@ function Won() {
 }
 
 function Confirm() {
-  const { deadline, gaju } = useFormat();
+  const { gaju } = useFormat();
   return (
     <div className="card stack">
       <p className="m-0"><strong><T id="job.confirm.badge" values={{ leg: gaju(AGREED) }} /></strong></p>
       <Facts />
       <dl className="facts">
-        <Fact label="terms.confirmBy"><T id="terms.about" values={{ time: deadline(CONFIRM_BY) }} /></Fact>
+        <Fact label="terms.confirmBy"><By time={CONFIRM_BY} block={CONFIRM_BLOCK} /></Fact>
         <Fact label="sign.confirm.amount"><T id="request.nothing" /></Fact>
       </dl>
       <p className="irreversible"><E id="job.confirm.text" /></p>
